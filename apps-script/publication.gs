@@ -123,6 +123,7 @@ function traiter(p, corps) {
   if (p.action === 'declarerGardien') return declarerGardien(JSON.parse(corps || '{}'), membre);
   if (p.action === 'retirerGardien') return retirerGardien(JSON.parse(corps || '{}'), membre);
   if (p.action === 'soumettreResultat') return soumettreResultat(JSON.parse(corps || '{}'), membre);
+  if (p.action === 'supprimerResultat') return supprimerResultat(JSON.parse(corps || '{}'), membre);
   if (p.action === 'sauverAlignement') return sauverAlignement(JSON.parse(corps || '{}'), membre);
   if (p.action === 'sauverMarche') return sauverMarche(JSON.parse(corps || '{}'), membre);
   if (p.action === 'lancerEnchere') return lancerEnchere(JSON.parse(corps || '{}'), membre);
@@ -2033,6 +2034,29 @@ function soumettreResultat(d, membre) {
     // Score lisible directement dans le calendrier de la feuille.
     SpreadsheetApp.openById(SHEET_ID).getSheetByName(ONGLET_CALENDRIER).getRange(m.ligne, 6, 1, 2).setValues([[butsV, butsD]]);
     return { ok: true, match: m.num, photo: photo, correction: i >= 0 };
+  } finally {
+    verrou.releaseLock();
+  }
+}
+
+// Résultat entré par erreur (ex. le même match soumis sous deux numéros) : admins seulement.
+// La ligne RESULTATS est supprimée et le score effacé du calendrier : le match redevient
+// « à jouer ». La photo reste dans le dossier Drive.
+function supprimerResultat(d, membre) {
+  if (!peutModifier(membre)) return { ok: false, erreur: 'annonces' };
+  const m = lireCalendrierGardiens().find(x => x.num === String(d.match || '').trim());
+  if (!m) return { ok: false, erreur: 'match' };
+  const verrou = LockService.getScriptLock();
+  verrou.waitLock(30000);
+  try {
+    const o = ongletResultats();
+    const lignes = o.getLastRow() > 1 ? o.getRange(2, 1, o.getLastRow() - 1, 1).getDisplayValues() : [];
+    const i = lignes.findIndex(l => l[0] === m.num);
+    if (i < 0) return { ok: false, erreur: 'absent' };
+    o.deleteRow(i + 2);
+    SpreadsheetApp.openById(SHEET_ID).getSheetByName(ONGLET_CALENDRIER).getRange(m.ligne, 6, 1, 2).clearContent();
+    console.log('Résultat du match ' + m.num + ' (' + m.visiteur + ' @ ' + m.domicile + ') supprimé par ' + membre.courriel);
+    return { ok: true, match: m.num };
   } finally {
     verrou.releaseLock();
   }

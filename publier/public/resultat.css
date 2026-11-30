@@ -50,6 +50,12 @@
   font-weight:700; font-size:15px; cursor:pointer;
 }
 .res-envoyer:disabled{ opacity:0.45; cursor:not-allowed; }
+.res-supprimer{
+  min-height:42px; border:1px solid #E03131; border-radius:999px; background:transparent; color:#E03131;
+  font:inherit; font-weight:700; font-size:14px; cursor:pointer;
+}
+.res-supprimer:hover{ background:rgba(224,49,49,0.12); }
+.res-supprimer:disabled{ opacity:0.5; cursor:wait; }
 
 /* ?feuille=1 : feuille de match officielle (papier ligné, encre, tampon rouge), sortie de l'enveloppe du bureau. */
 body.feuille{ background:radial-gradient(circle at 50% 0, #4a3524, #241910 75%); background-attachment:fixed; }

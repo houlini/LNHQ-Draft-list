@@ -112,7 +112,7 @@ export default {
     if (gardien && request.method === 'POST') {
       return appelerScript(env, gardien, courriel, await request.text());
     }
-    const resultat = { '/api/resultat/lire': 'lire', '/api/resultat/soumettre': 'soumettreResultat' }[url.pathname];
+    const resultat = { '/api/resultat/lire': 'lire', '/api/resultat/soumettre': 'soumettreResultat', '/api/resultat/supprimer': 'supprimerResultat' }[url.pathname];
     if (resultat && request.method === 'POST') {
       const taille = Number(request.headers.get('Content-Length') || 0);
       if (!taille || taille > MAX_OCTETS_ENVOI) return json({ ok: false, erreur: 'taille' }, 413);

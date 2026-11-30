@@ -160,6 +160,29 @@
     const m = matchChoisi();
     // Photo facultative : un résultat peut être entré à la main (score obligatoire).
     $('envoyer').disabled = envoi || !m || $('butsV').value === '' || $('butsD').value === '';
+    // Mode admin : un résultat déjà enregistré peut être supprimé (match entré en double).
+    $('supprimer').hidden = !(m && modeAdmin() && resultats[m.num]);
+    $('supprimer').disabled = envoi;
+  }
+
+  async function supprimer(){
+    const m = matchChoisi();
+    if(envoi || !m || !resultats[m.num]) return;
+    const r0 = resultats[m.num];
+    if(!confirm(`Supprimer le résultat de ${m.codeVisiteur} ${r0.butsV} – ${r0.butsD} ${m.codeDomicile} (${jourCourt.format(date(m.date))}, match ${m.num}) ?\n\nLe match redeviendra « à jouer » dans le calendrier et le classement.`)) return;
+    envoi = true;
+    majBouton();
+    const r = await api('/api/resultat/supprimer', { match: m.num });
+    envoi = false;
+    if(r.ok || r.erreur === 'absent'){
+      afficher(`Résultat supprimé : ${m.codeVisiteur} @ ${m.codeDomicile} (${jourCourt.format(date(m.date))}) est de nouveau à jouer.`, false);
+      delete resultats[m.num];
+      remplirMatchs();
+      choisirMatch();
+    }else{
+      afficher(ERREURS[r.erreur] || 'La suppression a échoué. Réessaie dans un instant.', true);
+      majBouton();
+    }
   }
 
   // Photo réduite à 1600 px pour l'archive, et une copie à 1280 px pour la lecture
@@ -309,6 +332,7 @@
     $('photo').addEventListener('change', choisirPhoto);
     ['butsV', 'butsD'].forEach(id => $(id).addEventListener('input', majBouton));
     $('formulaire').addEventListener('submit', envoyer);
+    $('supprimer').addEventListener('click', supprimer);
     // Depuis l'enveloppe du bureau du DG : ?match=123 choisit le match d'office.
     const demande = params.get('match');
     if(demande && Array.from($('match').options).some(o => o.value === demande)){ $('match').value = demande; choisirMatch(); }
