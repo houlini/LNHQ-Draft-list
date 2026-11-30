@@ -105,7 +105,10 @@ function traiter(p, corps) {
   if (p.action === 'statutDemande') return statutDemande(p.courriel);
   const membre = trouverMembre(p.courriel);
   if (!membre) return { ok: false, erreur: 'inconnu' };
-  if (p.action === 'moi') return { ok: true, equipe: membre.equipe, code: codeDuMembre(membre), annonces: membre.annonces, discord: !!membre.discord, nomDiscord: membre.nomDiscord };
+  if (p.action === 'moi') {
+    remplirDiscordDg(membre, JSON.parse(corps || '{}').pseudo);
+    return { ok: true, equipe: membre.equipe, code: codeDuMembre(membre), annonces: membre.annonces, discord: !!membre.discord, nomDiscord: membre.nomDiscord };
+  }
   if (p.action === 'lierDiscord') return lierDiscord(JSON.parse(corps || '{}'), membre);
   if (p.action === 'migrationDiscord') return migrationDiscord(membre);
   if (p.action === 'deciderAcces') return deciderAcces(JSON.parse(corps || '{}'), membre);
@@ -298,7 +301,13 @@ function supprimerAcces(d, membre) {
     if (estMoi(l, membre)) return { ok: false, erreur: 'soi' };
     o.deleteRow(rangee);
     console.log('Accès supprimé (' + (l[1] || 'Ligue') + ', ' + (l[6] || masquerCourriel(String(l[0]).trim())) + ') par ' + membre.courriel);
-    return { ok: true };
+    // Fiche de l'équipe vidée, sauf s'il lui reste un autre DG approuvé (co-DG).
+    const equipe = String(l[1] || '').trim();
+    const code = CODES_EQUIPES[equipe];
+    const autreDg = o.getDataRange().getValues().slice(1).some(x => String(x[1] || '').trim() === equipe
+      && (String(x[0]).trim() || String(x[5] || '').trim()) && statutDe(x) === 'approuve');
+    const ficheVidee = !!code && !autreDg && viderFicheDg(code);
+    return { ok: true, ficheVidee: ficheVidee };
   } finally {
     verrou.releaseLock();
   }
@@ -320,6 +329,32 @@ function ligneDg(code) {
   const valeurs = o.getRange(2, 1, o.getLastRow() - 1, COL_DGS.twitch).getDisplayValues();
   const i = valeurs.findIndex(l => String(l[COL_DGS.code - 1]).trim().toUpperCase() === code);
   return i < 0 ? null : { onglet: o, rangee: i + 2, l: valeurs[i] };
+}
+
+// Connexion par Discord (espace DG) : le pseudo Discord du DG va dans la colonne DISCORD de
+// sa fiche, seulement si elle est vide (jamais une valeur déjà inscrite).
+function remplirDiscordDg(membre, pseudo) {
+  const p = String(pseudo || '').trim();
+  const code = codeDuMembre(membre);
+  if (!code || !/^[A-Za-z0-9_.]{2,32}$/.test(p)) return;
+  try {
+    const x = ligneDg(code);
+    if (!x || String(x.l[COL_DGS.discord - 1] || '').trim()) return;
+    x.onglet.getRange(x.rangee, COL_DGS.discord).setValue('@' + p);
+    console.log('Fiche DG ' + code + ' : Discord @' + p + ' ajouté à la connexion');
+  } catch (e) {
+    console.warn('Fiche DG ' + code + ' : Discord non ajouté (' + e.message + ')');
+  }
+}
+
+// DG mis dehors : nom, gamertag, Discord et Twitch effacés de la fiche de l'équipe (l'équipe
+// reste dans l'onglet DGs, prête pour le prochain DG).
+function viderFicheDg(code) {
+  const x = ligneDg(code);
+  if (!x) return false;
+  x.onglet.getRange(x.rangee, COL_DGS.dg).clearContent();
+  x.onglet.getRange(x.rangee, COL_DGS.gamertag, 1, COL_DGS.twitch - COL_DGS.gamertag + 1).clearContent();
+  return true;
 }
 
 function codeProfil(d, membre) {

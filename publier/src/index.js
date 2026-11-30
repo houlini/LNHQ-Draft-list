@@ -46,7 +46,8 @@ export default {
     }
 
     if (url.pathname === '/api/moi' && request.method === 'GET') {
-      return appelerScript(env, 'moi', courriel);
+      // Pseudo Discord de la session : ajouté à la fiche du DG (onglet DGs) s'il n'y est pas.
+      return appelerScript(env, 'moi', courriel, JSON.stringify({ pseudo: session?.pseudo || '' }));
     }
     // Lien du compte Discord, depuis publier.lnhq.ca (courriel vérifié par Access) : code
     // aléatoire de 10 minutes (le courriel reste dans KV, jamais dans l'adresse), repris
@@ -512,7 +513,7 @@ async function authentification(request, env, url) {
       retour = '/lier-discord.html?lie=1';
     }
 
-    const session = await signer(env, { id: utilisateur.id, nom: utilisateur.nom, exp: maintenant() + DUREE_SESSION });
+    const session = await signer(env, { id: utilisateur.id, nom: utilisateur.nom, pseudo: utilisateur.pseudo, exp: maintenant() + DUREE_SESSION });
     const rep = redirection(`https://${HOTE_DG}${retour}`, `${COOKIE_SESSION}=${session}; Path=/; Max-Age=${DUREE_SESSION}; Secure; HttpOnly; SameSite=Lax`);
     rep.headers.append('Set-Cookie', effacerEtat);
     return rep;
@@ -542,7 +543,7 @@ async function utilisateurDiscord(env, code) {
   const u = await fetch('https://discord.com/api/users/@me', { headers: { Authorization: 'Bearer ' + jeton.access_token } })
     .then(r => r.json());
   if (!/^\d{15,22}$/.test(String(u.id || ''))) throw new Error('utilisateur sans identifiant');
-  return { id: String(u.id), nom: String(u.global_name || u.username || '').slice(0, 64) };
+  return { id: String(u.id), nom: String(u.global_name || u.username || '').slice(0, 64), pseudo: String(u.username || '').slice(0, 32) };
 }
 
 async function lireSession(request, env) {

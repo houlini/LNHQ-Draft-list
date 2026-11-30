@@ -129,7 +129,7 @@
 
   // Mettre un DG dehors : la ligne de l'onglet ACCES est supprimée (pas d'annulation).
   async function supprimer(c, bouton){
-    if(!confirm(`Supprimer l'accès de ${qui(c)} ?\n\nSa ligne de l'onglet ACCES sera effacée et il ne pourra plus utiliser l'espace DG. Pour le reprendre, il devra refaire une demande d'accès.`)) return;
+    if(!confirm(`Supprimer l'accès de ${qui(c)} ?\n\nSa ligne de l'onglet ACCES sera effacée et il ne pourra plus utiliser l'espace DG. Sa fiche de l'onglet DGs (nom, gamertag, Discord, Twitch) sera vidée, sauf s'il reste un autre DG à l'équipe. Pour le reprendre, il devra refaire une demande d'accès.`)) return;
     bouton.disabled = true;
     let r;
     try{
@@ -147,7 +147,7 @@
       return;
     }
     m.className = 'adm-etat is-ok';
-    m.textContent = `Accès de ${qui(c)} supprimé.`;
+    m.textContent = `Accès de ${qui(c)} supprimé.` + (r.ficheVidee ? ` Fiche DG de ${c.equipe} vidée.` : '');
     await charger();
   }
 
