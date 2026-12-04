@@ -715,7 +715,7 @@ function enregistrerPhoto(photo) {
   const octets = Utilities.base64Decode(String(photo.data || ''));
   if (!octets.length || octets.length > MAX_OCTETS_PHOTO) throw new Error('Photo vide ou trop lourde');
   const fichier = dossierPhotos().createFile(Utilities.newBlob(octets, photo.mime, 'photo-' + Date.now()));
-  fichier.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  partagerParLien(fichier);
   return fichier.getId();
 }
 
@@ -799,6 +799,16 @@ function apercuDiscord(texte) {
 // Lien d'une publication sur le site (page d'accueil, onglet de son fil).
 function lienPage(flux, id) {
   return 'https://lnhq.ca/?fil=' + flux.toLowerCase() + '#n-' + id;
+}
+
+// Photo visible par lien (site public). Depuis le 3 décembre 2026, les envois échouent juste
+// après ce partage, qui est pourtant appliqué au fichier : une erreur ici ne bloque plus l'envoi.
+function partagerParLien(fichier) {
+  try {
+    fichier.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  } catch (e) {
+    console.warn('Partage par lien de ' + fichier.getName() + ' en erreur (' + e.message + '), on continue');
+  }
 }
 
 function urlPhoto(id) {
@@ -2054,7 +2064,8 @@ function soumettreResultat(d, membre) {
       if (!octets.length || octets.length > MAX_OCTETS_PHOTO) return { ok: false, erreur: 'photo' };
       const nom = 'match-' + m.num + '-' + m.visiteur + '-' + m.domicile + '-' + m.date + '.jpg';
       const fichier = dossierResultats().createFile(Utilities.newBlob(octets, d.photo.mime, nom));
-      fichier.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      console.log('Résultat ' + m.num + ' : photo créée dans Drive, partage par lien');
+      partagerParLien(fichier);
       photo = urlPhoto(fichier.getId());
     }
 
