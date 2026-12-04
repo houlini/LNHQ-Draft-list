@@ -1682,7 +1682,7 @@ body{ overflow-x:hidden; }
   const estDG = () => mode === 'dg' && !!equipe;
 
   async function charger(){
-    const url = 'https://docs.google.com/spreadsheets/d/1WEyoL9bgrGSQmX2HmEWxW7cCRp1hw9fQAQti6y9eD4A/gviz/tq?tqx=out:json&gid=1528349633&headers=0&t=' + Date.now();
+    const url = 'https://docs.google.com/spreadsheets/d/1YBEGww4PDPE2Tqn_vWrIgCbf7XMLhh6iJ9XSMoJDp38/gviz/tq?tqx=out:json&gid=1528349633&headers=0&t=' + Date.now();
     const [texte, res, d] = await Promise.all([fetch(url).then(r => r.text()), R.chargerResultats(), G.chargerDeclarations()]);
     const table = JSON.parse(texte.match(/setResponse\(([\s\S]*)\);\s*$/)[1]).table;
     const lignes = table.rows.map(r => (r.c || []).map(c => c ? (c.f != null ? c.f : (c.v != null ? String(c.v) : '')) : ''));
@@ -1784,7 +1784,7 @@ body{ overflow-x:hidden; }
   const memo = {};
   const unefois = (cle, fn) => memo[cle] || (memo[cle] = fn().catch(e => { delete memo[cle]; throw e; }));
   async function gvizTable(params){
-    const res = await fetch('https://docs.google.com/spreadsheets/d/1WEyoL9bgrGSQmX2HmEWxW7cCRp1hw9fQAQti6y9eD4A/gviz/tq?tqx=out:json&headers=1&' + params + '&t=' + Date.now());
+    const res = await fetch('https://docs.google.com/spreadsheets/d/1YBEGww4PDPE2Tqn_vWrIgCbf7XMLhh6iJ9XSMoJDp38/gviz/tq?tqx=out:json&headers=1&' + params + '&t=' + Date.now());
     return JSON.parse((await res.text()).match(/setResponse\(([\s\S]*)\);\s*$/)[1]).table;
   }
   const cellules = t => t.rows.map(r => (r.c || []).map(c => c ? (c.f != null ? String(c.f) : c.v != null ? String(c.v) : '') : ''));

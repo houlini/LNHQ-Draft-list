@@ -6,7 +6,7 @@
 (function(){
   const $ = id => document.getElementById(id);
   const A = window.LNHQ_ALIGNEMENT;
-  const SHEET_ID = '1WEyoL9bgrGSQmX2HmEWxW7cCRp1hw9fQAQti6y9eD4A';
+  const SHEET_ID = '1YBEGww4PDPE2Tqn_vWrIgCbf7XMLhh6iJ9XSMoJDp38';
   const GID_MASSE = '900003016';
   const MAX_JOUEURS = 28;
 

@@ -9,7 +9,7 @@
    - Rumeurs : générées ici à partir du marché, des joueurs et du classement.
    ========================================================================= */
 (function(){
-  const SHEET_ID = '1WEyoL9bgrGSQmX2HmEWxW7cCRp1hw9fQAQti6y9eD4A';
+  const SHEET_ID = '1YBEGww4PDPE2Tqn_vWrIgCbf7XMLhh6iJ9XSMoJDp38';
   const ENTETES = ['Équipe', 'Posture', 'Disponibles', 'Recherchés', 'Note', 'Modifié le', 'Par'];
   const MAX_DISPONIBLES = 12, MAX_RECHERCHES = 6, MAX_NOTE = 200;
 

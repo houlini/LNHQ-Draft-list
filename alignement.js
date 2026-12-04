@@ -10,7 +10,7 @@
      position puis overall.
    ========================================================================= */
 (function(){
-  const SHEET_ID = '1WEyoL9bgrGSQmX2HmEWxW7cCRp1hw9fQAQti6y9eD4A';
+  const SHEET_ID = '1YBEGww4PDPE2Tqn_vWrIgCbf7XMLhh6iJ9XSMoJDp38';
 
   // Ordre des places = ordre des colonnes de l'onglet ALIGNEMENTS (après « Équipe »).
   const PLACES = [];

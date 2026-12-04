@@ -5,7 +5,7 @@
    Les données sont chargées une seule fois, au premier survol. */
 (function(){
   if(window.LNHQ_STATS_JOUEUR) return;
-  const SHEET_ID = '1WEyoL9bgrGSQmX2HmEWxW7cCRp1hw9fQAQti6y9eD4A';
+  const SHEET_ID = '1YBEGww4PDPE2Tqn_vWrIgCbf7XMLhh6iJ9XSMoJDp38';
   const STATS = [['pj', 'PJ'], ['b', 'B'], ['a', 'A'], ['p', 'PTS'], ['pm', '+/-'], ['tgm', 'TG/M']];
   const STATS_G = [['pj', 'PJ'], ['v', 'V'], ['d', 'D'], ['dp', 'DP'], ['parr', '%ARR'], ['moy', 'MOY']];
   // Entêtes des onglets STATS_JOUEURS / STATS_GARDIENS → clés (lues par leur nom : l'ordre peut changer).

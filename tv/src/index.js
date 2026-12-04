@@ -4,7 +4,7 @@
 // tag LNHQ. Les clés Twitch restent ici (secrets) ; la réponse est gardée 30 s en cache
 // pour ne pas interroger Twitch à chaque visiteur.
 
-const SHEET_ID = '1WEyoL9bgrGSQmX2HmEWxW7cCRp1hw9fQAQti6y9eD4A';
+const SHEET_ID = '1YBEGww4PDPE2Tqn_vWrIgCbf7XMLhh6iJ9XSMoJDp38';
 const ONGLET = 'DGs';
 const TAG = 'lnhq';
 const DUREE_CACHE = 30;

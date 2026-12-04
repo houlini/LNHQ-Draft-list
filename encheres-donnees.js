@@ -6,7 +6,7 @@
    ce module sert seulement à afficher.
    ========================================================================= */
 (function(){
-  const SHEET_ID = '1WEyoL9bgrGSQmX2HmEWxW7cCRp1hw9fQAQti6y9eD4A';
+  const SHEET_ID = '1YBEGww4PDPE2Tqn_vWrIgCbf7XMLhh6iJ9XSMoJDp38';
   // Mise maximale 1000 : dès 981 la mise suivante est 1000 ; à 1000, les autres équipes
   // peuvent miser 1000 aussi (égalité → tirage au sort). Ouverture : mardi 6 octobre 2026,
   // 19 h heure de l'Est (même date que OUVERTURE_ENCHERES dans le script).

@@ -6,7 +6,7 @@
    l'autre sans recharger ; le fil choisi est dans l'adresse (?fil=nouvelles).
    ========================================================================= */
 (function(){
-  const SHEET_ID = '1WEyoL9bgrGSQmX2HmEWxW7cCRp1hw9fQAQti6y9eD4A';
+  const SHEET_ID = '1YBEGww4PDPE2Tqn_vWrIgCbf7XMLhh6iJ9XSMoJDp38';
   const HEADERS = ['Date', 'Équipe', 'Type', 'Titre', 'Texte', 'Photos', 'Visible', 'Épinglé'];
   const TYPE_CLASS = {
     'Transaction': 'type-transaction',

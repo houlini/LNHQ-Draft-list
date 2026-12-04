@@ -11,7 +11,7 @@
    Installation : choisir la fonction « installer » puis Exécuter, une seule fois.
    ========================================================================= */
 
-const SHEET_ID = '1WEyoL9bgrGSQmX2HmEWxW7cCRp1hw9fQAQti6y9eD4A';
+const SHEET_ID = '1YBEGww4PDPE2Tqn_vWrIgCbf7XMLhh6iJ9XSMoJDp38';
 const QUESTIONS = { titre: 'Titre', equipe: 'Équipe', type: 'Type', texte: 'Texte', photos: 'Photos' };
 const ENTETES = ['Date', 'Équipe', 'Type', 'Titre', 'Texte', 'Photos', 'Visible', 'Épinglé', 'ID Discord', 'ID réponse'];
 const COULEURS_TYPE = { 'Transaction': 0x1C7ED6, 'Résultat': 0x2F9E44, 'Blessure': 0xE03131, 'Général': 0xE8590C };

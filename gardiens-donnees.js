@@ -6,7 +6,7 @@
    Déclaré le), écrit seulement par le script ; une ligne par équipe et période.
    ========================================================================= */
 (function(){
-  const SHEET_ID = '1WEyoL9bgrGSQmX2HmEWxW7cCRp1hw9fQAQti6y9eD4A';
+  const SHEET_ID = '1YBEGww4PDPE2Tqn_vWrIgCbf7XMLhh6iJ9XSMoJDp38';
   const GID_CALENDRIER = '1528349633'; // onglet SCHEDULE
 
   // Nom complet (tel qu'écrit dans SCHEDULE) → code d'équipe.

@@ -11,7 +11,7 @@
    l'onglet public STATS_JOUEURS. */
 (function(){
   const $ = id => document.getElementById(id);
-  const SHEET_ID = '1WEyoL9bgrGSQmX2HmEWxW7cCRp1hw9fQAQti6y9eD4A';
+  const SHEET_ID = '1YBEGww4PDPE2Tqn_vWrIgCbf7XMLhh6iJ9XSMoJDp38';
 
   // Colonnes : clé interne, entêtes acceptées (export du jeu ou français), libellé.
   // Deux types d'export : patineurs (onglet STATS_JOUEURS) et gardiens (STATS_GARDIENS),

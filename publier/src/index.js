@@ -338,7 +338,7 @@ async function actionTransaction(env, action, courriel, corps) {
 // que s'il y a vraiment une enchère à fermer.
 async function cloturerEncheres(env) {
   try {
-    const rep = await fetch('https://docs.google.com/spreadsheets/d/1WEyoL9bgrGSQmX2HmEWxW7cCRp1hw9fQAQti6y9eD4A/gviz/tq?tqx=out:json&headers=1&sheet=ENCHERES');
+    const rep = await fetch('https://docs.google.com/spreadsheets/d/1YBEGww4PDPE2Tqn_vWrIgCbf7XMLhh6iJ9XSMoJDp38/gviz/tq?tqx=out:json&headers=1&sheet=ENCHERES');
     const m = (await rep.text()).match(/setResponse\(([\s\S]*)\);\s*$/);
     if (!m) return;
     const table = JSON.parse(m[1]).table;
