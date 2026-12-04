@@ -801,8 +801,8 @@ function lienPage(flux, id) {
   return 'https://lnhq.ca/?fil=' + flux.toLowerCase() + '#n-' + id;
 }
 
-// Photo visible par lien (site public). Depuis le 3 décembre 2026, les envois échouent juste
-// après ce partage, qui est pourtant appliqué au fichier : une erreur ici ne bloque plus l'envoi.
+// Photo visible par lien (site public). Une erreur de partage ne bloque pas l'envoi : la photo
+// est facultative, le résultat compte d'abord.
 function partagerParLien(fichier) {
   try {
     fichier.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
