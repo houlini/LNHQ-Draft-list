@@ -691,7 +691,9 @@ async function scriptJson(env, action, courriel, corps) {
   try {
     return JSON.parse(texte);
   } catch {
-    console.error('Réponse inattendue du script :', rep.status, texte.slice(0, 300));
+    // Page d'erreur de Google (HTML) : on garde le texte lisible, sans les scripts ni les balises.
+    const lisible = texte.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    console.error('Réponse inattendue du script :', action, rep.status, lisible.slice(0, 500));
     return { ok: false, erreur: 'script' };
   }
 }

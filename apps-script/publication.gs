@@ -2038,6 +2038,7 @@ function soumettreResultat(d, membre) {
   const stats = d.stats || {};
   const valeurStat = v => String(v == null ? '' : v).trim().slice(0, 12);
 
+  console.log('Résultat ' + m.num + ' (' + m.visiteur + ' @ ' + m.domicile + ') soumis par ' + (code || 'Ligue') + ' : attente du verrou');
   const verrou = LockService.getScriptLock();
   verrou.waitLock(30000);
   try {
@@ -2057,6 +2058,8 @@ function soumettreResultat(d, membre) {
       photo = urlPhoto(fichier.getId());
     }
 
+    console.log('Résultat ' + m.num + ' : photo ' + (photo ? 'prête' : 'absente') + ', écriture de la ligne ' + (i >= 0 ? i + 2 : o.getLastRow() + 1));
+
     const valeurs = [m.num, m.date, m.visiteur, m.domicile, String(butsV), String(butsD), fin]
       .concat(...RESULTATS_STATS.map(c => {
         const paire = Array.isArray(stats[c]) ? stats[c] : [];
@@ -2066,8 +2069,10 @@ function soumettreResultat(d, membre) {
     // Format texte forcé sur la ligne avant d'écrire : appendRow convertirait « 74.5% » en nombre.
     const rang = o.getRange(i >= 0 ? i + 2 : o.getLastRow() + 1, 1, 1, valeurs.length);
     rang.setNumberFormat('@').setValues([valeurs]);
+    console.log('Résultat ' + m.num + ' : ligne RESULTATS écrite, score au calendrier (ligne ' + m.ligne + ')');
     // Score lisible directement dans le calendrier de la feuille.
     SpreadsheetApp.openById(SHEET_ID).getSheetByName(ONGLET_CALENDRIER).getRange(m.ligne, 6, 1, 2).setValues([[butsV, butsD]]);
+    console.log('Résultat ' + m.num + ' : enregistré');
     return { ok: true, match: m.num, photo: photo, correction: i >= 0 };
   } finally {
     verrou.releaseLock();
