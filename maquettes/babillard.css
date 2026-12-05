@@ -972,3 +972,13 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
   /* Une feuille très longue, même à peine inclinée, déborde sur le côté et « se déplace » selon sa longueur : droite sur téléphone. */
   .bb-zoom .bb-grand{ rotate:none; }
 }
+/* Téléphone : « Babillard LNHQ » en plaque de laiton gravée, tout en haut (plutôt qu'en gros sur une feuille blanche). */
+@media (max-width:899px){
+  .bb-colonne > .bb-titre-mobile{
+    order:-1; justify-self:center; margin:-10px 0 0; padding:7px 18px 6px; rotate:none; border-radius:3px;
+    font:700 15px/1 'Cinzel', Georgia, serif; letter-spacing:.16em; text-transform:uppercase; color:#4d3410;
+    text-shadow:0 1px 0 rgba(255,236,170,.75), 0 -1px 0 rgba(0,0,0,.3);
+    background:linear-gradient(135deg, #8a6a2a, #e6c470 32%, #a47f32 58%, #f0d58b 80%, #8a6a2a);
+    box-shadow:0 4px 10px rgba(0,0,0,.45), inset 0 0 0 1px rgba(80,55,15,.55);
+  }
+}
