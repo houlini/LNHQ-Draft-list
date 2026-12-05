@@ -1,0 +1,422 @@
+/* =========================================================================
+   Babillard LNHQ — module « saison » : calendrier mural à spirale (et feuille
+   du 2e gardien), feuille de match officielle, mur des fiches de résultat,
+   classement tapé à la machine. Toutes les classes : .bbsa-
+   ========================================================================= */
+.bbsa-cache{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+:is(.bbsa-cal, .bbsa-res, .bbsa-fm, .bbsa-cl, .bbsa-vide, .bbsa-choix) :is(a, button, select, summary):focus-visible{
+  outline:3px solid #e0a800; outline-offset:2px;
+}
+.bbsa-long{ } .bbsa-court{ display:none; }
+@media (max-width:600px){ .bbsa-long{ display:none; } .bbsa-court{ display:inline; } }
+.bbsa-vide{ max-width:620px; text-align:center; }
+
+/* Badge vert « 2e G » (match déclaré pour le 2e gardien) */
+.bbsa-2eg{
+  flex:none; display:inline-block; padding:1px 6px; border-radius:999px; background:#2F9E44; color:#fff;
+  font:800 10px/1.4 system-ui, sans-serif; letter-spacing:.03em; white-space:nowrap; cursor:help;
+}
+
+/* Petit bouton « au crayon rouge » (Aujourd'hui, Cette semaine, Réessayer) */
+.bbsa-ajd{
+  min-height:40px; padding:4px 12px; border:1.5px dashed rgba(165,42,31,.7); border-radius:4px; background:none; cursor:pointer;
+  color:var(--rouge); font:400 15px var(--marqueur);
+}
+.bbsa-ajd:hover{ background:rgba(165,42,31,.07); }
+.bbsa-ajd:disabled{ opacity:.5; cursor:default; }
+
+/* =========================================================================
+   CALENDRIER : la feuille murale et, à côté, la carte rouge et le suivi du 2e gardien
+   ========================================================================= */
+.bbsa-cal{ max-width:1340px; margin:0 auto; display:grid; grid-template-columns:minmax(0, 1fr); gap:22px; }
+.bbsa-cal-cote{ display:flex; flex-direction:column; gap:26px; min-width:0; }
+@media (min-width:1100px){
+  .bbsa-cal{ grid-template-columns:minmax(0, 1fr) minmax(290px, 340px); column-gap:34px; align-items:start; }
+  .bbsa-cal > .bb-grand{ grid-column:1; grid-row:1; max-width:none; width:100%; }
+  .bbsa-cal-cote{ grid-column:2; grid-row:1; margin-top:30px; }
+}
+
+/* Carte rouge : soumettre un résultat (dg.lnhq.ca) */
+.bbsa-soumettre{
+  position:relative; --pin:16px; display:flex; align-items:center; justify-content:center; min-height:60px; padding:20px 18px 12px;
+  text-decoration:none; text-align:center; rotate:-1.2deg; color:#fff7ea; font:400 21px/1.15 var(--marqueur);
+  background:radial-gradient(ellipse 80% 60% at 50% 0, rgba(255,220,180,.25), transparent 70%), var(--fibre), linear-gradient(#d83a2e, #a9241a);
+  box-shadow:0 1px 1px rgba(0,0,0,.3), -8px 16px 14px -12px rgba(0,0,0,.6), 8px 16px 14px -12px rgba(0,0,0,.6), 0 22px 26px -18px rgba(20,8,0,.55);
+  transition:rotate .2s, filter .2s;
+}
+.bbsa-soumettre > .bb-punaise.haut{ top:10px; }
+.bbsa-soumettre:hover, .bbsa-soumettre:focus-visible{ rotate:0deg; filter:brightness(1.08); }
+
+/* Feuille de suivi du 2e gardien (lignée, deux punaises) */
+.bbsa-gar{
+  position:relative; --pin:15px; padding:26px 18px 20px; rotate:.5deg; color:#2a2622;
+  background:
+    radial-gradient(ellipse 80% 160px at 50% 0, rgba(255,226,170,.35), transparent 80%),
+    repeating-linear-gradient(180deg, transparent 0 27px, rgba(70,110,170,.16) 27px 28px),
+    var(--fibre), var(--grain), linear-gradient(#fbf6ea, #ece0c8);
+  box-shadow:0 1px 0 #cdb998, 0 2px 2px rgba(0,0,0,.3), -8px 18px 16px -14px rgba(0,0,0,.6), 8px 18px 16px -14px rgba(0,0,0,.6), 0 26px 30px -20px rgba(20,8,0,.5);
+}
+.bbsa-gar > .bb-punaise.tl{ left:18px; top:14px; }
+.bbsa-gar > .bb-punaise.tr{ left:calc(100% - 18px); top:14px; }
+.bbsa-gar-som{ display:flex; align-items:center; gap:10px; list-style:none; cursor:pointer; border-radius:3px; }
+.bbsa-gar-som::-webkit-details-marker{ display:none; }
+.bbsa-gar-titre{ flex:1; min-width:0; margin:0; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; font:400 25px/1.15 var(--marqueur); color:var(--rouge); }
+.bbsa-gar-sous, .bbsa-gar-resume{ font:700 14px/1.35 var(--main); color:#5a5047; }
+.bbsa-gar-resume{ display:none; }
+.bbsa-gar-resume .ill{ color:var(--rouge); }
+.bbsa-gar-chevron{ flex:none; font:700 20px var(--main); color:#5a5047; transition:rotate .2s; }
+.bbsa-gar-repli[open] .bbsa-gar-chevron{ rotate:180deg; }
+.bbsa-gar-repli[open] > .bbsa-gar-som{ margin-bottom:14px; }
+@media (max-width:1099px){ .bbsa-gar-sous{ display:none; } .bbsa-gar-resume{ display:block; flex-basis:100%; } }
+@media (min-width:1100px){ .bbsa-gar-som{ cursor:default; } .bbsa-gar-chevron{ display:none; } }
+.bbsa-gar-cartes{ display:grid; gap:20px; }
+@media (min-width:700px) and (max-width:1099px){ .bbsa-gar.a-deux .bbsa-gar-cartes{ grid-template-columns:minmax(0, 2fr) minmax(0, 1fr); } }
+.bbsa-gar-tete{
+  display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:2px 8px; margin:0 0 10px; padding-bottom:3px;
+  border-bottom:2px solid #2a2622; font:400 17px var(--machine); letter-spacing:.04em; text-transform:uppercase;
+}
+.bbsa-gar-tete small{ font:700 13px var(--main); text-transform:none; letter-spacing:0; color:#5a5047; }
+.bbsa-gar-carte.prec .bbsa-gar-tete{ color:var(--rouge); border-color:var(--rouge); }
+.bbsa-gar-carte.prec .bbsa-gar-tete > span{ background:linear-gradient(transparent 50%, rgba(224,49,49,.22) 50% 92%, transparent 92%); }
+.bbsa-gar-carte.retard .bbsa-gar-tete{ color:#6d5000; border-color:#b88a00; }
+.bbsa-gar-carte.retard .bbsa-gar-tete > span{ background:linear-gradient(transparent 50%, rgba(255,200,0,.45) 50% 92%, transparent 92%); }
+.bbsa-gar-declarer{
+  display:block; margin:0 0 14px; padding:8px 14px; text-align:center; text-decoration:none; font:700 16px var(--main); color:var(--encre);
+  border:2px solid var(--encre); border-radius:255px 15px 225px 15px / 15px 225px 15px 255px; transition:background .15s;
+}
+.bbsa-gar-declarer:hover{ background:rgba(31,58,110,.1); }
+.bbsa-gar-ligne + .bbsa-gar-ligne{ margin-top:14px; }
+.bbsa-gar-ligne > b{ display:block; margin-bottom:8px; font:700 14px var(--main); }
+.bbsa-gar-ligne.fait > b{ color:#2b7a3e; }
+.bbsa-gar-ligne.a-faire > b{ color:var(--encre); }
+.bbsa-gar-ligne.illegal > b{ color:var(--rouge); }
+.bbsa-gar-ligne.sans-match > b{ color:#6a5f55; }
+.bbsa-gar-ligne.sans-match .bbsa-gar-logos{ opacity:.55; }
+.bbsa-gar-logos{ display:grid; grid-template-columns:repeat(auto-fill, minmax(40px, 1fr)); gap:6px; }
+.bbsa-gar-logos span{ display:grid; place-items:center; aspect-ratio:1; border:1.5px solid rgba(0,0,0,.18); border-radius:50% 46% 52% 48% / 48% 52% 46% 50%; background:rgba(255,255,255,.25); }
+.bbsa-gar-logos img{ width:28px; height:28px; object-fit:contain; }
+.bbsa-gar-ligne.fait span{ border-color:rgba(43,122,62,.8); background:rgba(47,158,68,.13); }
+.bbsa-gar-ligne.illegal span{ border-color:rgba(165,42,31,.85); background:rgba(224,49,49,.13); }
+.bbsa-gar-vide{ font:700 14px var(--main); color:#6a5f55; }
+@media (max-width:600px){
+  .bbsa-gar-logos{ grid-template-columns:repeat(7, minmax(0, 1fr)); gap:5px; }
+  .bbsa-gar-logos img{ width:24px; height:24px; }
+  .bbsa-gar-titre{ font-size:22px; }
+}
+
+/* ---------- La feuille du calendrier : équipe, vues, navigation ---------- */
+.bbsa-kz-tete{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; }
+.bbsa-eq-btn{
+  display:inline-flex; align-items:center; gap:10px; max-width:100%; min-height:44px; padding:5px 14px; cursor:pointer;
+  color:var(--encre); font:700 18px var(--main); background:rgba(255,255,255,.4);
+  border:2px solid rgba(31,58,110,.55); border-radius:255px 15px 225px 15px / 15px 225px 15px 255px;
+}
+.bbsa-eq-btn:hover{ background:rgba(255,255,255,.7); }
+.bbsa-eq-btn img{ width:30px; height:30px; object-fit:contain; flex:none; }
+.bbsa-eq-nom{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bbsa-eq-fl{ flex:none; font-size:15px; }
+.bbsa-vues{ display:inline-flex; gap:4px 14px; }
+.bbsa-vues button, .bbsa-cl-vues button{ border:0; background:none; cursor:pointer; min-height:40px; padding:2px 8px; font:700 19px var(--main); color:var(--encre); }
+.bbsa-vues button[aria-pressed="true"]{ color:#1d1d1d; background:linear-gradient(transparent 55%, rgba(255,226,0,.6) 55% 92%, transparent 92%); }
+.bbsa-kz-compte{ margin:10px 0 0; font:14px var(--machine); color:#5a5047; }
+.bbsa-kz-nav{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 14px; margin-top:8px; }
+.bbsa-mois-nav{ flex-wrap:nowrap; }
+.bbsa-kz-nav .kz-mois{ margin:0; }
+@media (max-width:600px){
+  .bbsa-mois-nav{ gap:4px; }
+  .bbsa-kz-nav .kz-mois{ min-width:0; font-size:24px; }
+  .bbsa-kz-nav .kz-nav{ width:40px; flex:none; }
+}
+.bbsa-cl .cz-titre{ margin:0; font-weight:400; }
+.bbsa-sem-nav{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; width:100%; margin:6px 0; }
+.bbsa-sem-choix{
+  flex:1 1 200px; max-width:430px; min-width:0; min-height:44px; padding:4px 8px; cursor:pointer;
+  border:0; border-bottom:2px solid var(--encre); border-radius:0; background:transparent; font:700 18px var(--main); color:var(--encre);
+}
+.bbsa-sem-choix option{ font:16px system-ui, sans-serif; color:#222; }
+.bbsa-fleche{ flex:none; width:44px; height:44px; border:0; background:none; cursor:pointer; font:700 30px/1 var(--main); color:var(--encre); }
+.bbsa-fleche:disabled{ opacity:.25; cursor:default; }
+.bbsa-kz-maj{ margin:22px 0 0; font:12px var(--machine); color:#7a6f65; text-align:right; }
+
+/* Case du mois quand une équipe est choisie : l'adversaire (@ / vs) et le score */
+.bbsa-adv{ display:flex; flex-wrap:wrap; align-items:center; gap:2px 4px; margin-top:3px; font:700 12px var(--main); color:#5a5047; }
+.bbsa-adv img{ width:22px; height:22px; object-fit:contain; }
+.bbsa-adv b{ font:400 14px var(--marqueur); color:var(--encre); }
+.bbsa-adv b.v{ color:#2b7a3e; } .bbsa-adv b.p{ color:var(--rouge); }
+.bbsa-adv i{ font:11px var(--machine); font-style:normal; color:#6a5f55; white-space:nowrap; }
+@media (max-width:600px){
+  .bbsa-adv{ gap:1px 2px; }
+  .bbsa-adv img{ width:18px; height:18px; }
+  .bbsa-adv i, .bbsa-adv small{ display:none; }
+  .bbsa-adv b{ font-size:11px; }
+  .bbsa-eq-btn{ font-size:16px; }
+  .bbsa-vues button{ font-size:17px; }
+}
+
+/* ---------- Lignes de match ---------- */
+.bbsa-ms{ list-style:none; margin:0; padding:0; }
+.bbsa-m{
+  display:grid; grid-template-columns:58px minmax(0, 1fr) 26px 14px 26px minmax(0, 1fr); align-items:center; gap:4px 6px;
+  padding:7px 4px; border-bottom:1.5px dashed rgba(0,0,0,.2); font:700 16px var(--main); color:#2a2622;
+}
+.bbsa-m.a-fiche{ cursor:pointer; }
+.bbsa-m.a-fiche:hover{ background:rgba(255,226,0,.2); }
+.bbsa-m-h{ font:13px/1.15 var(--machine); color:#6a5f55; white-space:nowrap; }
+a.bbsa-m-h{ color:var(--rouge); text-decoration:underline; text-underline-offset:2px; }
+.bbsa-m-h small{ display:block; font:700 11px var(--machine); color:var(--encre); }
+.bbsa-m-eq{ display:flex; align-items:center; gap:6px; min-width:0; }
+.bbsa-m-eq img{ width:24px; height:24px; object-fit:contain; flex:none; }
+.bbsa-m-eq .bbsa-eq-lien{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:inherit; text-decoration:none; }
+.bbsa-m-eq a.bbsa-eq-lien:hover{ text-decoration:underline; }
+.bbsa-m.joue .bbsa-m-eq:not(.gagne){ opacity:.55; }
+.bbsa-m-eq.choisie .bbsa-eq-lien{ background:linear-gradient(transparent 55%, rgba(255,226,0,.6) 55% 92%, transparent 92%); }
+.bbsa-m-s{ text-align:center; font:400 20px var(--marqueur); color:var(--encre); }
+.bbsa-m-at{ text-align:center; font:12px var(--machine); color:#7a6f65; }
+.bbsa-m-note{ grid-column:2 / -1; font:italic 400 13px/1.3 var(--main); color:#6a5f55; }
+@media (max-width:600px){
+  .bbsa-m{ grid-template-columns:48px minmax(0, 1fr) 22px 10px 22px minmax(0, 1fr); gap:4px; padding:7px 2px; font-size:14.5px; }
+  .bbsa-m-eq{ gap:4px; }
+  .bbsa-m-eq img{ width:20px; height:20px; }
+  .bbsa-m-s{ font-size:17px; }
+  .bbsa-m-h{ font-size:11.5px; }
+  .bbsa-m .bbsa-2eg{ padding:0 4px; font-size:9px; }
+}
+
+/* ---------- Vue semaines ---------- */
+.bbsa-sem + .bbsa-sem{ margin-top:30px; }
+.bbsa-sem-titre{ margin:18px 0 12px; font:400 26px/1.15 var(--marqueur); color:var(--rouge); }
+.bbsa-sem-titre span{ display:inline-block; margin-left:10px; font:700 15px var(--main); color:#5a5047; }
+.bbsa-jours{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap:20px 28px; align-items:start; }
+.bbsa-jour-tete{
+  display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin:0; padding:2px 4px 3px;
+  border-bottom:2px solid #2a2622; font:400 17px var(--marqueur); color:var(--encre);
+}
+.bbsa-jour-tete .n{ display:inline-block; }
+.bbsa-jour-tete .n::first-letter{ text-transform:uppercase; }
+.bbsa-jour-tete .c{ flex:none; font:13px var(--machine); color:#6a5f55; }
+.bbsa-jour.auj{ background:rgba(255,226,0,.14); box-shadow:0 0 0 6px rgba(255,226,0,.14); }
+.bbsa-jour.auj .bbsa-jour-tete{ color:var(--rouge); border-color:var(--rouge); }
+@media (max-width:600px){ .bbsa-sem-titre{ font-size:22px; } .bbsa-sem-titre span{ display:block; margin:2px 0 0; font-size:14px; } }
+
+/* ---------- Choix de l'équipe : une fiche de logos ---------- */
+.bbsa-choix{
+  width:min(680px, calc(100vw - 24px)); max-height:min(82vh, 760px); box-sizing:border-box; padding:0; border:0; overflow:auto; color:#2a2622;
+  background:var(--fibre), var(--grain), linear-gradient(#fbf6ea, #ece0c8); box-shadow:0 30px 60px rgba(0,0,0,.55);
+}
+.bbsa-choix::backdrop{ background:rgba(20,10,0,.62); }
+.bbsa-choix-tete{
+  position:sticky; top:0; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:14px 18px 10px; background:linear-gradient(#fbf6ea, #f6eedc); border-bottom:2px solid #2a2622;
+}
+.bbsa-choix-tete h2{ margin:0; font:400 24px var(--marqueur); color:var(--rouge); }
+.bbsa-choix-fermer{ flex:none; width:44px; height:44px; border:0; border-radius:50%; background:none; cursor:pointer; font:700 20px system-ui, sans-serif; color:#5a5047; }
+.bbsa-choix-fermer:hover{ background:rgba(0,0,0,.07); }
+.bbsa-choix-grille{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(120px, 40%), 1fr)); gap:10px; padding:16px 18px 20px; }
+.bbsa-choix-grille button{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:92px; padding:10px 6px; cursor:pointer;
+  border:1.5px solid rgba(0,0,0,.16); border-radius:8px; background:rgba(255,255,255,.45); font:700 14px/1.15 var(--main); color:#2a2622; text-align:center;
+}
+.bbsa-choix-grille button:hover{ border-color:var(--encre); background:rgba(255,255,255,.75); }
+.bbsa-choix-grille button[aria-pressed="true"]{ border-color:var(--rouge); background:rgba(255,226,0,.35); }
+.bbsa-choix-grille img{ width:42px; height:42px; object-fit:contain; }
+
+/* =========================================================================
+   FEUILLE DE MATCH OFFICIELLE : formulaire imprimé (noir), rempli au stylo (bleu)
+   ========================================================================= */
+.bb-grand.bbsa-fm{
+  --papier-haut:#fbf8f1; --papier-bas:#efe8da; --imp:#1d1d1f; max-width:800px; color:var(--imp);
+  font-family:'Arial Narrow', 'Roboto Condensed', system-ui, sans-serif;
+}
+.bbsa-fm-tete{ display:grid; grid-template-columns:64px minmax(0, 1fr) auto; align-items:center; gap:14px; padding-bottom:12px; border-bottom:3px solid var(--imp); }
+.bbsa-fm-logo{ width:64px; height:64px; object-fit:contain; filter:grayscale(1) contrast(1.2); mix-blend-mode:multiply; }
+.bbsa-fm-org{ display:block; font:700 12px system-ui, sans-serif; letter-spacing:.18em; text-transform:uppercase; }
+.bbsa-fm-titres h2{ margin:2px 0 0; font:900 clamp(19px, 4vw, 28px)/1.05 system-ui, sans-serif; letter-spacing:.04em; text-transform:uppercase; }
+.bbsa-fm-num{ display:flex; flex-direction:column; align-items:center; min-width:86px; padding:4px 10px 6px; border:2px solid var(--imp); }
+.bbsa-fm-num small, .bbsa-fm-champ .lab, .bbsa-fm-fin .lab, .bbsa-fm-buts small{ font:700 10px system-ui, sans-serif; letter-spacing:.12em; text-transform:uppercase; }
+.bbsa-fm-num b{ font:400 30px/1.1 var(--marqueur); color:var(--encre); }
+.bbsa-fm-champs{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap:10px 18px; margin:16px 0 20px; }
+.bbsa-fm-champ{ display:flex; flex-direction:column; min-width:0; }
+.bbsa-fm-champ .val{
+  display:flex; align-items:center; gap:6px; min-height:30px; padding:2px 4px 0; border-bottom:1px solid var(--imp);
+  font:700 18px/1.35 var(--main); color:var(--encre); overflow-wrap:anywhere;
+}
+.bbsa-fm-champ .val img{ width:24px; height:24px; object-fit:contain; }
+.bbsa-fm-match{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(150px, auto) minmax(0, 1fr); gap:12px; align-items:stretch; }
+.bbsa-fm-eq{ position:relative; display:flex; flex-direction:column; min-width:0; border:2px solid var(--imp); }
+.bbsa-fm-role{ padding:3px 8px; background:var(--imp); color:#f8f3e8; font:700 11px system-ui, sans-serif; letter-spacing:.16em; text-transform:uppercase; text-align:center; }
+.bbsa-fm-eq-corps{ flex:1; display:flex; flex-direction:column; align-items:center; gap:8px; padding:12px 8px 10px; text-align:center; }
+.bbsa-fm-eq-corps > .bbsa-eq-lien{ display:flex; flex-direction:column; align-items:center; gap:4px; max-width:100%; color:inherit; text-decoration:none; }
+.bbsa-fm-eq-corps img{ width:64px; height:64px; object-fit:contain; }
+.bbsa-fm-nom{ font:700 18px/1.15 var(--main); color:var(--encre); overflow-wrap:anywhere; }
+a.bbsa-eq-lien:hover .bbsa-fm-nom{ text-decoration:underline; }
+.bbsa-fm .bbsa-fm-2eg{ font-size:12px; padding:2px 9px; rotate:-4deg; }
+.bbsa-fm-buts{ position:relative; display:flex; flex-direction:column; align-items:center; min-width:84px; margin-top:auto; padding:2px 10px 0; border:1.5px solid var(--imp); }
+.bbsa-fm-buts b{ min-height:58px; font:400 52px/1.1 var(--marqueur); color:var(--encre); }
+/* Le score gagnant, encerclé au crayon rouge. */
+.bbsa-fm-eq.gagne .bbsa-fm-buts::after{
+  content:''; position:absolute; inset:14px -7px -5px; pointer-events:none;
+  border:2.5px solid rgba(190,40,30,.8); border-radius:52% 46% 55% 48% / 56% 50% 46% 52%; rotate:-5deg;
+}
+.bbsa-fm-milieu{ display:flex; flex-direction:column; justify-content:center; gap:10px; padding:6px 2px; }
+.bbsa-fm-final{ text-align:center; font:400 26px/1.1 var(--marqueur); color:var(--encre); }
+.bbsa-fm-fin{ display:flex; flex-direction:column; gap:6px; }
+.bbsa-fm-case{ display:flex; align-items:center; gap:7px; font:700 12px system-ui, sans-serif; text-transform:uppercase; letter-spacing:.04em; }
+.bbsa-fm-case i{ flex:none; width:18px; height:18px; box-sizing:border-box; border:1.5px solid var(--imp); font:400 22px/14px var(--marqueur); font-style:normal; color:var(--encre); text-align:center; }
+.bbsa-fm-defile{ overflow-x:auto; margin-top:22px; }
+.bbsa-fm-stats{ width:100%; border-collapse:collapse; border:2px solid var(--imp); }
+.bbsa-fm-stats caption{ caption-side:top; padding:0 0 6px; text-align:left; font:700 11px system-ui, sans-serif; letter-spacing:.14em; text-transform:uppercase; }
+.bbsa-fm-stats thead th{ padding:5px 6px; background:var(--imp); color:#f8f3e8; font:700 11px system-ui, sans-serif; letter-spacing:.12em; text-transform:uppercase; white-space:nowrap; }
+.bbsa-fm-stats thead th img{ width:20px; height:20px; object-fit:contain; vertical-align:-5px; margin-right:6px; }
+.bbsa-fm-stats tbody th{
+  padding:6px; font:700 12px system-ui, sans-serif; text-transform:uppercase; letter-spacing:.05em; text-align:center;
+  border-top:1px solid rgba(0,0,0,.35); border-inline:1px solid rgba(0,0,0,.35);
+}
+.bbsa-fm-stats tbody td{ width:30%; height:32px; padding:3px 6px; text-align:center; border-top:1px solid rgba(0,0,0,.35); font:700 19px var(--main); color:var(--encre); }
+.bbsa-fm-stats tbody tr:nth-child(even){ background:rgba(0,0,0,.035); }
+/* site.css fige la 1re cellule de chaque rangée sur un fond de thème (foncé en mode sombre) : on l'annule. */
+.bbsa-fm .bbsa-fm-stats tbody td:first-child{ position:static; background:transparent; box-shadow:none; }
+.bbsa-fm-note{ margin:10px 0 0; font:700 14px var(--main); color:#5a5047; }
+/* La photo de l'écran de fin de match, collée au ruban. */
+.bbsa-fm-photo{
+  position:relative; max-width:560px; margin:30px auto 0; padding:10px 10px 8px; background:#fdfcf8; rotate:1deg;
+  box-shadow:0 2px 3px rgba(0,0,0,.25), 0 14px 22px -12px rgba(0,0,0,.5);
+}
+.bbsa-fm-photo::before, .bbsa-fm-photo::after{
+  content:''; position:absolute; top:-12px; width:90px; height:26px; background:rgba(240,232,200,.72); box-shadow:0 1px 2px rgba(0,0,0,.15); pointer-events:none;
+}
+.bbsa-fm-photo::before{ left:-16px; rotate:-24deg; }
+.bbsa-fm-photo::after{ right:-16px; rotate:22deg; }
+.bbsa-fm-photo a{ display:block; }
+.bbsa-fm-photo img{ display:block; width:100%; height:auto; }
+.bbsa-fm-photo.sans a{ min-height:60px; background:#e8e1d2; }
+.bbsa-fm-photo figcaption{ margin-top:6px; font:700 14px var(--main); color:#5a5047; text-align:center; }
+.bbsa-fm-bas{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap:10px 18px; margin-top:24px; }
+.bbsa-fm-tampon{
+  position:absolute; z-index:3; right:clamp(14px, 7%, 70px); top:96px; rotate:-12deg; padding:2px 14px; pointer-events:none;
+  border:4px double rgba(180,40,30,.75); border-radius:6px; font:700 clamp(20px, 4vw, 30px) var(--machine); letter-spacing:.12em;
+  text-transform:uppercase; color:rgba(180,40,30,.8); mix-blend-mode:multiply;
+}
+.bbsa-fm-tampon.a-jouer{ border-color:rgba(31,58,110,.6); color:rgba(31,58,110,.72); }
+@media (max-width:620px){
+  .bbsa-fm-tete{ grid-template-columns:44px minmax(0, 1fr); gap:10px; }
+  .bbsa-fm-logo{ width:44px; height:44px; }
+  .bbsa-fm-num{ grid-column:1 / -1; flex-direction:row; justify-content:center; gap:10px; }
+  .bbsa-fm-match{ grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:8px; }
+  .bbsa-fm-milieu{ grid-column:1 / -1; grid-row:2; }
+  .bbsa-fm-fin{ flex-direction:row; flex-wrap:wrap; justify-content:center; gap:6px 14px; }
+  .bbsa-fm-eq-corps img{ width:48px; height:48px; }
+  .bbsa-fm-nom{ font-size:16px; }
+  .bbsa-fm-buts b{ min-height:46px; font-size:42px; }
+  .bbsa-fm-stats tbody th{ font-size:10.5px; letter-spacing:.02em; }
+  .bbsa-fm-stats tbody td{ width:26%; font-size:16px; }
+  .bbsa-fm-tampon{ top:150px; }
+}
+
+/* =========================================================================
+   RÉSULTATS : bande de filtre épinglée, jours sur ruban, mur de fiches
+   ========================================================================= */
+.bbsa-res{ max-width:1100px; margin:0 auto; }
+.bbsa-res-bande{
+  position:relative; --pin:14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 22px;
+  width:fit-content; max-width:100%; box-sizing:border-box; margin:8px auto 30px; padding:24px 24px 14px; rotate:-.6deg; color:#2a2622;
+  background:var(--fibre), var(--grain), linear-gradient(#fbf6ea, #ece0c8);
+  box-shadow:0 1px 0 #cdb998, 0 2px 2px rgba(0,0,0,.3), -8px 18px 16px -14px rgba(0,0,0,.6), 8px 18px 16px -14px rgba(0,0,0,.6), 0 26px 30px -20px rgba(20,8,0,.5);
+}
+.bbsa-res-bande > .bb-punaise.haut, .bbsa-res-vide > .bb-punaise.haut{ top:11px; }
+.bbsa-res-lab{ display:flex; align-items:center; gap:8px; max-width:100%; font:400 17px var(--machine); }
+.bbsa-res-equipe{
+  min-width:0; max-width:100%; min-height:42px; padding:2px 6px; cursor:pointer;
+  border:0; border-bottom:2px solid var(--encre); border-radius:0; background:transparent; font:700 19px var(--main); color:var(--encre);
+}
+.bbsa-res-equipe option{ font:16px system-ui, sans-serif; color:#222; }
+.bbsa-res-compte{ font:400 21px var(--marqueur); color:var(--rouge); }
+.bbsa-res-maj{ font:12px var(--machine); color:#6a5f55; }
+.bbsa-res-soumettre{ font:700 15px var(--main); color:var(--rouge); text-decoration:underline; text-underline-offset:2px; }
+.bbsa-res-jour{ margin:0 0 36px; }
+.bbsa-res-jour-titre{
+  display:inline-flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; margin:0 0 18px; padding:4px 16px;
+  background:rgba(246,236,196,.95); rotate:-1.5deg; font:400 22px var(--marqueur); color:#2a2622; box-shadow:0 3px 8px rgba(0,0,0,.35);
+}
+.bbsa-res-jour-titre span{ font:700 14px var(--main); color:#5a5047; }
+.bbsa-fiche{ display:block; height:100%; color:inherit; text-decoration:none; }
+.bbsa-res .bbsa-fiche:focus-visible{ outline:3px solid #e0a800; outline-offset:-4px; }
+.bb-epingle:has(.bbsa-fiche:hover) > .bb-feuille{ scale:1.03; }
+.bbsa-fiche .fi-ligne{ position:relative; }
+.bbsa-fi-2eg{
+  position:absolute; left:-3cqi; top:-4cqi; padding:.4cqi 2.4cqi; border-radius:99px; background:#2F9E44; color:#fff;
+  font:800 6.4cqi/1.3 system-ui, sans-serif; rotate:-8deg; box-shadow:0 .4cqi 1cqi rgba(0,0,0,.25);
+}
+.bbsa-fi-pied{ margin-top:auto; display:flex; justify-content:space-between; align-items:flex-end; gap:2cqi; }
+.bbsa-fi-cal, .bbsa-fi-joue{ font:700 7.6cqi/1.15 var(--main); color:#5a5047; white-space:nowrap; }
+.bbsa-fi-joue{ text-align:right; }
+.bbsa-fi-pied small{ display:block; font:4.6cqi var(--machine); letter-spacing:.04em; color:#7a6f65; text-transform:uppercase; }
+.bbsa-plus{
+  display:block; margin:6px auto 0; padding:14px 22px; border:0; cursor:pointer; rotate:-1.5deg;
+  font:700 19px var(--main); color:#2a2622; background:linear-gradient(#fff59d, #fbe36a); box-shadow:0 10px 18px rgba(0,0,0,.35); transition:rotate .2s;
+}
+.bbsa-plus:hover, .bbsa-plus:focus-visible{ rotate:0deg; }
+.bbsa-res-vide{
+  position:relative; --pin:14px; max-width:520px; margin:0 auto; padding:30px 24px 22px; text-align:center; rotate:.6deg;
+  background:var(--fibre), var(--grain), linear-gradient(#fbf6ea, #ece0c8); box-shadow:0 14px 22px -12px rgba(0,0,0,.55);
+}
+.bbsa-res-vide p{ margin:0; font:700 18px var(--main); color:#5a5047; }
+
+/* =========================================================================
+   CLASSEMENT : feuille tapée à la machine
+   ========================================================================= */
+.bb-grand.bbsa-cl{ max-width:1180px; }
+.bbsa-cl-vues{ display:flex; justify-content:center; flex-wrap:wrap; gap:6px 20px; margin:0 0 22px; }
+.bbsa-cl-vues button[aria-pressed="true"]{ color:#1d1d1d; background:linear-gradient(transparent 55%, rgba(255,226,0,.6) 55% 92%, transparent 92%); }
+.bbsa-cl-grille{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap:28px 40px; align-items:start; }
+.bbsa-cl-grille.une{ grid-template-columns:minmax(0, 720px); justify-content:center; }
+.bbsa-cl-col{ display:flex; flex-direction:column; gap:22px; min-width:0; }
+.bbsa-cl-carte{ min-width:0; }
+.bbsa-cl-conf{ margin:0; padding-bottom:6px; border-bottom:3px double #2a2622; font:400 19px var(--machine); letter-spacing:.14em; text-transform:uppercase; text-align:center; color:#1f1b18; }
+/* Titre de division : tapé, suivi d'un trait à l'encre rouge. */
+.bbsa-cl-titre{ display:flex; align-items:center; gap:12px; margin:0 0 8px; font:400 15px var(--machine); letter-spacing:.14em; text-transform:uppercase; color:#1f1b18; }
+.bbsa-cl-titre::after{ content:""; flex:1; height:0; border-top:1.5px solid rgba(178,34,34,.6); }
+.bbsa-cl-defile{ overflow-x:auto; }
+.bbsa-cl-table{ width:100%; border-collapse:collapse; font:15px var(--machine); color:#2a2622; font-variant-numeric:tabular-nums; }
+/* On efface d'abord les styles de tableau de l'ancien site (bandes grises, en-tête et 1re colonne collants). */
+.bbsa-cl .bbsa-cl-table :is(thead th, tbody td){
+  position:static; background:transparent; box-shadow:none; color:inherit; cursor:default; user-select:auto;
+  vertical-align:middle; white-space:nowrap; text-align:right;
+}
+.bbsa-cl .bbsa-cl-table tbody tr{ background:transparent; }
+.bbsa-cl .bbsa-cl-table thead th{
+  padding:0 7px 6px; border-bottom:2px solid #2a2622; font:400 11.5px var(--machine); letter-spacing:.08em; color:#6a5f55;
+}
+.bbsa-cl .bbsa-cl-table thead th[title]{ cursor:help; }
+.bbsa-cl .bbsa-cl-table tbody td{ padding:7px 7px 6px; border-bottom:1px solid rgba(60,45,30,.16); }
+.bbsa-cl .bbsa-cl-table tbody tr:last-child td{ border-bottom:1.5px solid #2a2622; }
+/* Une ligne sur deux : à peine teintée, comme une feuille de registre. */
+.bbsa-cl .bbsa-cl-table tbody tr:nth-child(even){ background:rgba(140,105,55,.07); }
+.bbsa-cl .bbsa-cl-table tbody tr:hover{ background:rgba(255,226,0,.22); }
+.bbsa-cl .bbsa-cl-table .bbsa-cl-rang{ width:2.2em; padding-left:2px; text-align:center; color:#8a7e72; }
+.bbsa-cl .bbsa-cl-table .bbsa-cl-eq{ width:100%; text-align:left; color:#1f1b18; }
+.bbsa-cl-eq .bbsa-eq-lien{ display:flex; align-items:center; gap:10px; min-width:0; color:inherit; text-decoration:none; }
+.bbsa-cl-eq a.bbsa-eq-lien:hover .bbsa-long, .bbsa-cl-eq a.bbsa-eq-lien:hover .bbsa-court{ text-decoration:underline; text-decoration-color:rgba(178,34,34,.6); }
+.bbsa-cl-eq img{ width:24px; height:24px; object-fit:contain; flex:none; filter:drop-shadow(0 1px 0 rgba(0,0,0,.15)); }
+/* La colonne des points : surlignée en rouge pâle, chiffres plus gros. */
+.bbsa-cl .bbsa-cl-table .bbsa-cl-pts{ color:var(--rouge); background:rgba(200,40,30,.07); }
+.bbsa-cl .bbsa-cl-table tbody .bbsa-cl-pts{ font-size:17px; }
+.bbsa-cl .bbsa-cl-table .bbsa-cl-diff.pos{ color:#2b7a3e; }
+.bbsa-cl .bbsa-cl-table .bbsa-cl-diff.neg{ color:#b3261e; }
+/* Premier de la division : un coup de surligneur jaune. */
+.bbsa-cl .bbsa-cl-table tr.tete td{ background:linear-gradient(transparent 12%, rgba(255,226,0,.45) 12% 90%, transparent 90%); }
+.bbsa-cl .bbsa-cl-table tr.tete .bbsa-cl-rang{ color:#1f1b18; }
+.bbsa-cl-note{ margin:24px 0 0; padding-top:12px; border-top:1px dashed rgba(60,45,30,.3); font:13px/1.6 var(--machine); color:#5a5047; }
+@media (max-width:600px){
+  .bbsa-cl-table{ font-size:13.5px; }
+  .bbsa-cl .bbsa-cl-table :is(thead th, tbody td){ padding-inline:4px; }
+  .bbsa-cl .bbsa-cl-table tbody .bbsa-cl-pts{ font-size:15px; }
+  .bbsa-cl-eq .bbsa-eq-lien{ gap:7px; }
+  .bbsa-cl-eq img{ width:22px; height:22px; }
+  .bbsa-cl .bbsa-cl-table .bbsa-cl-cache-mobile{ display:none; }
+  .bbsa-cl-vues button{ font-size:17px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .bbsa-soumettre, .bbsa-plus, .bbsa-gar-chevron, .bbsa-gar-declarer{ transition:none; }
+  .bb-epingle:has(.bbsa-fiche:hover) > .bb-feuille{ scale:none; }
+}

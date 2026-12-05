@@ -1,0 +1,471 @@
+/* Habillage « écran » du module babillard-marche (voir ecran.css).
+   · agents    : petites annonces → liste de cartes joueur (OV en badge, position, salaire demandé)
+   · encheres  : fiches de mise → tableau d'enchères en direct (chrono DEL, mise en évidence, badge EN COURS)
+   · repechage : feuilles par ronde → tableaux d'interface
+   · masse     : grand livre → tableau financier
+   Aucun JS ne change : tout est préfixé .theme-ecran. */
+
+/* =========================================================================
+   Commun : outils, états, boutons, décompte
+   ========================================================================= */
+/* Recherche « au stylo » → champ d'interface avec loupe */
+.theme-ecran .bbm-cherche{
+  align-items:center; gap:6px; padding:0 10px; border:1.5px solid var(--e-ligne-forte); border-radius:10px; background:#fff;
+}
+.theme-ecran .bbm-cherche:focus-within{ border-color:var(--e-accent); box-shadow:0 0 0 3px var(--e-accent-doux); }
+.theme-ecran .bbm-cherche-mot{
+  width:18px; height:18px; font-size:0; color:transparent;
+  background:no-repeat center / 18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10' cy='10' r='6.5' fill='none' stroke='%235a6a7e' stroke-width='2.4'/%3E%3Cpath d='M15 15l5.5 5.5' stroke='%235a6a7e' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.theme-ecran .bbm-cherche-champ{ min-height:40px; padding:0 2px; border:0; font:500 16px var(--ui); color:var(--e-texte); }
+.theme-ecran .bbm-cherche-champ::placeholder{ color:#7b8a9c; font-weight:400; }
+.theme-ecran .bbm-cherche-champ:focus{ border:0; background:transparent; }
+.theme-ecran .bb-zoom .bbm-cherche-champ:focus-visible{ outline:none; }
+
+/* Étiquettes en ruban-cache → petites majuscules ; listes → champs */
+.theme-ecran .bbm-filtre-etiquette{
+  padding:0 2px; background:none; box-shadow:none; font:700 11px var(--ui); letter-spacing:.08em; text-transform:uppercase; color:var(--e-doux);
+}
+.theme-ecran .bbm-select{
+  min-height:40px; padding:0 32px 0 10px; border:1.5px solid var(--e-ligne-forte); border-radius:10px; box-shadow:none;
+  font:500 14.5px var(--ui); color:var(--e-texte);
+  background:linear-gradient(45deg, transparent 50%, var(--e-doux) 50%) calc(100% - 15px) 55% / 6px 6px no-repeat,
+             linear-gradient(-45deg, transparent 50%, var(--e-doux) 50%) calc(100% - 10px) 55% / 6px 6px no-repeat, #fff;
+}
+.theme-ecran .bbm-select:hover{ border-color:#9fb0c3; }
+.theme-ecran .bbm-select:focus{ border-color:var(--e-accent); box-shadow:0 0 0 3px var(--e-accent-doux); }
+.theme-ecran .bbm-curseur{ accent-color:var(--e-accent); }
+.theme-ecran .bbm-curseur-valeur{ font:700 14px var(--ui); font-variant-numeric:tabular-nums; color:var(--e-accent-fonce); }
+/* Case « Enchères en cours » (post-it) → puce à bascule */
+.theme-ecran .bbm-case{
+  align-self:flex-end; min-height:40px; box-sizing:border-box; padding:0 14px 0 10px; border-radius:999px;
+  background:#e8edf3; box-shadow:none;
+}
+.theme-ecran .bbm-case:has(input:checked){ background:var(--e-accent-doux); box-shadow:inset 0 0 0 1.5px var(--e-accent); }
+.theme-ecran .bbm-case input{ accent-color:var(--e-accent); }
+.theme-ecran .bbm-case span{ font:600 13.5px var(--ui); color:var(--e-texte); }
+
+.theme-ecran .bbm-compte{ font:600 14px var(--ui); color:var(--e-texte); }
+.theme-ecran .bbm-maj{ font:500 12.5px var(--ui); color:var(--e-doux); }
+
+/* Post-it « Actualiser » → bouton secondaire */
+.theme-ecran .bbm-actualiser{
+  min-height:40px; padding:0 16px; border-radius:999px; background:#fff; box-shadow:inset 0 0 0 1.5px var(--e-ligne-forte);
+  font:600 14px var(--ui); color:var(--e-texte); transition:background .15s, box-shadow .15s;
+}
+.theme-ecran .bbm-actualiser:hover{ background:var(--e-accent-doux); box-shadow:inset 0 0 0 1.5px var(--e-accent); color:var(--e-accent-fonce); }
+.theme-ecran .bbm-actualiser-icone{ font-size:17px; color:var(--e-accent); }
+
+/* Tampon rouge → bouton principal */
+.theme-ecran .bbm-bouton{
+  min-height:38px; padding:0 16px; border:0; border-radius:999px; background:var(--e-accent);
+  font:700 13px var(--ui); letter-spacing:.06em; color:#fff; box-shadow:0 2px 6px rgba(11,95,214,.3);
+}
+.theme-ecran .bbm-bouton:hover{ background:var(--e-accent-fonce); color:#fff; }
+
+/* Chargement au crayon → squelettes ; erreur → bandeau d'alerte */
+.theme-ecran .bbm-charge span{ font:600 15px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbm-charge i{
+  height:12px; margin:12px 0; border-radius:6px; opacity:1;
+  background:linear-gradient(90deg, #e8edf3 30%, #f5f8fb 50%, #e8edf3 70%) 0 0 / 300% 100%;
+  animation:bbme-lueur 1.4s linear infinite;
+}
+@keyframes bbme-lueur{ from{ background-position:100% 0; } to{ background-position:0 0; } }
+.theme-ecran .bbm-erreur{ padding:10px 14px; border-radius:12px; background:#fdecec; box-shadow:inset 0 0 0 1px #f4c2c2; }
+.theme-ecran .bbm-erreur p{ font:600 14.5px var(--ui); color:#a51f1f; }
+.theme-ecran .bbm-vide{ font:500 15px var(--ui); color:var(--e-doux); }
+/* Bout de papier sur le liège → carte claire sur le fond sombre */
+.theme-ecran .bbm-sur-liege{ border-radius:14px; background:var(--e-carte); box-shadow:0 0 0 1px var(--e-ligne), 0 12px 28px rgba(0,0,0,.45); }
+.theme-ecran .bbm-note .sans-contrat-note{ font:400 13px/1.5 var(--ui); color:var(--e-doux); }
+
+/* Défilement horizontal : focus bleu */
+.theme-ecran .bbm-defile:focus-visible{ outline:2px solid var(--e-accent); outline-offset:2px; }
+
+/* Petit tableau d'affichage → décompte en chiffres DEL */
+.theme-ecran .bbm-decompte{
+  padding:14px 16px; border:0; border-radius:14px; color:var(--e-texte); background:var(--e-carte);
+  box-shadow:0 0 0 1px var(--e-ligne), 0 8px 22px rgba(10,25,50,.18);
+}
+.theme-ecran .bbm-decompte-titre{ font:800 15px var(--ui-titre); letter-spacing:.1em; color:var(--e-doux); }
+.theme-ecran .bbm-decompte-case{ padding:8px 6px 6px; border-radius:10px; background:#0f1d33; box-shadow:inset 0 0 0 1px #24385a; }
+.theme-ecran .bbm-decompte-case strong{ font:800 clamp(24px, 6.4vw, 38px)/1.05 var(--del); color:#9fd0ff; text-shadow:0 0 10px rgba(110,180,255,.45) !important; }
+.theme-ecran .bbm-decompte-case span{ margin-top:2px; font:600 10.5px var(--ui); letter-spacing:.08em; color:#b9c7d8; opacity:1; }
+.theme-ecran .bbm-decompte-date{ font:600 14px var(--ui); color:var(--e-texte); opacity:1; }
+
+/* Post-its de bas de feuille : puces (dans l'écran clair / sur le fond sombre) */
+.theme-ecran :is(.bbm-pa, .bbm-livre) .bb-postits{ gap:10px; margin-top:26px; }
+.theme-ecran :is(.bbm-pa, .bbm-livre) .bb-postit{
+  padding:8px 16px; border-radius:999px; background:var(--e-accent-doux); box-shadow:inset 0 0 0 1px #c9dcfb;
+  font:600 14px var(--ui); color:var(--e-accent-fonce);
+}
+.theme-ecran :is(.bbm-pa, .bbm-livre) .bb-postit:hover{ background:var(--e-accent); color:#fff; }
+.theme-ecran :is(.bbm-ench, .bbm-rep) > .bb-postits{ gap:10px; margin-top:30px; }
+.theme-ecran :is(.bbm-ench, .bbm-rep) > .bb-postits .bb-postit{
+  padding:8px 16px; border-radius:999px; background:rgba(255,255,255,.08); box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);
+  font:600 14px var(--ui); color:#e3ebf5;
+}
+.theme-ecran :is(.bbm-ench, .bbm-rep) > .bb-postits .bb-postit:hover{ background:rgba(11,95,214,.5); color:#fff; }
+
+/* =========================================================================
+   1. AGENTS LIBRES : petites annonces → liste de cartes joueur
+   Colonnes (ordre fixe du JS) : 1 joueur, 2 OV, 3 âge, 4 NAT, 5 PO, 6 SH, 7 taille,
+   8 poids, 9 ans, 10 salaire 2026-27, 11+ saisons suivantes (les vides sont retirées par le JS).
+   ========================================================================= */
+.theme-ecran .bbm-pa-tete{ padding-bottom:14px; border-bottom:1px solid var(--e-ligne); }
+.theme-ecran .bbm-pa-rubrique{ font:700 11.5px var(--ui); letter-spacing:.14em; color:var(--e-accent); }
+.theme-ecran .bbm-pa-titre{ font:800 clamp(28px, 5.4vw, 44px)/1.05 var(--ui-titre); letter-spacing:.05em; text-transform:uppercase; color:var(--e-texte); }
+.theme-ecran .bbm-pa-sous{ font:400 14.5px var(--ui); font-style:normal; color:var(--e-doux); }
+
+.theme-ecran .bbm-tab-pa{ display:block; width:100%; font:500 14px var(--ui); color:var(--e-texte); }
+/* En-tête : rangée de puces de tri */
+.theme-ecran .bbm-tab-pa thead{ display:block; margin-bottom:12px; }
+.theme-ecran .bbm-tab-pa thead tr{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.theme-ecran .bbm-tab-pa thead tr::before{
+  content:'Trier'; margin-right:2px; font:700 11px var(--ui); letter-spacing:.08em; text-transform:uppercase; color:var(--e-doux);
+}
+.theme-ecran .bbm-tab-pa thead th,
+.theme-ecran .bbm-tab-pa thead th.bbm-col-nom{
+  display:block; position:static; padding:0; border:0; box-shadow:none; background:none; background-image:none;
+}
+.theme-ecran .bbm-tab-pa .bbm-tri{
+  padding:5px 11px; border-radius:999px; background:#e8edf3; font:600 12.5px var(--ui); letter-spacing:.02em; color:var(--e-doux); white-space:nowrap;
+}
+.theme-ecran .bbm-tab-pa .bbm-tri:hover{ color:var(--e-texte); background:#dde4ec; }
+.theme-ecran .bbm-tab-pa th[aria-sort] .bbm-tri{ color:#fff; background:var(--e-accent); }
+.theme-ecran .bbm-tab-pa th[aria-sort] .bbm-tri-marque{ color:#fff; }
+.theme-ecran .bbm-tab-pa .bbm-tri:focus-visible{ outline:2px solid var(--e-accent); outline-offset:2px; }
+
+/* Corps : grille de cartes */
+.theme-ecran .bbm-tab-pa tbody{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap:14px; }
+.theme-ecran .bbm-tab-pa tbody tr{
+  display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); gap:8px 4px; align-content:start; min-width:0;
+  padding:12px; border-radius:14px; background:var(--e-carte);
+  box-shadow:0 0 0 1px var(--e-ligne), 0 2px 6px rgba(20,40,70,.06); transition:box-shadow .15s;
+}
+.theme-ecran .bbm-tab-pa tbody tr:hover{ background:var(--e-carte); box-shadow:0 0 0 1px #b8cbe4, 0 8px 20px rgba(20,40,70,.12); }
+.theme-ecran .bbm-tab-pa tbody tr td,
+.theme-ecran .bbm-tab-pa tbody tr:hover td,
+.theme-ecran .bbm-tab-pa tbody tr td.bbm-col-nom{
+  display:block; position:static; min-width:0; padding:0; border:0; box-shadow:none; text-align:left; white-space:normal;
+  background:none; background-image:none; font:500 13.5px/1.25 var(--ui); color:var(--e-texte);
+}
+/* Joueur à l'enchère : liseré orange */
+.theme-ecran .bbm-tab-pa tbody tr.a-enchere{ box-shadow:0 0 0 1.5px #e8590c, 0 2px 6px rgba(20,40,70,.06); }
+.theme-ecran .bbm-tab-pa tbody tr.a-enchere td.bbm-col-nom{ box-shadow:none; }
+
+/* Rangée 1 : badge OV · nom (+ pastille) · position */
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(2){
+  grid-column:1 / 3; grid-row:1; align-self:start; display:grid; place-items:center; min-height:44px; border-radius:10px;
+  font:800 19px/1 var(--del); font-variant-numeric:tabular-nums; color:#fff; background:var(--e-accent);
+}
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(1){ grid-column:3 / 11; grid-row:1; align-self:center; padding-left:6px; }
+.theme-ecran .bbm-tab-pa .bbm-nom{ font:700 17px/1.15 var(--ui-titre); letter-spacing:.02em; color:var(--e-texte); overflow-wrap:anywhere; }
+.theme-ecran .bbm-tab-pa .bbm-nom:hover{ color:var(--e-accent); text-decoration:none; }
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(5){
+  grid-column:11 / 13; grid-row:1; align-self:start; justify-self:end; padding:3px 8px; border-radius:999px;
+  font:700 12.5px var(--ui); letter-spacing:.04em; color:var(--e-accent-fonce); background:var(--e-accent-doux); white-space:nowrap;
+}
+/* Rangée 2 : bande de statistiques (âge, NAT, SH, taille, poids, ans) */
+.theme-ecran .bbm-tab-pa tbody tr td:is(:nth-child(3), :nth-child(4), :nth-child(6), :nth-child(7), :nth-child(8), :nth-child(9)){
+  grid-row:2; padding:5px 4px; border-radius:8px; background:#f3f6fa; text-align:center; font:600 13px/1.2 var(--ui); font-variant-numeric:tabular-nums;
+  overflow:hidden; text-overflow:ellipsis;
+}
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(3){ grid-column:1 / 3; }
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(4){ grid-column:3 / 5; }
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(6){ grid-column:5 / 7; }
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(7){ grid-column:7 / 9; }
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(8){ grid-column:9 / 11; }
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(9){ grid-column:11 / 13; }
+.theme-ecran .bbm-tab-pa tbody tr td:is(:nth-child(3), :nth-child(4), :nth-child(6), :nth-child(7), :nth-child(8), :nth-child(9), :nth-child(n+11))::before{
+  display:block; margin-bottom:1px; font:700 9.5px/1.2 var(--ui); letter-spacing:.06em; text-transform:uppercase; color:var(--e-doux);
+}
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(3)::before{ content:'Âge'; }
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(4)::before{ content:'Nat'; }
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(6)::before{ content:'Tir'; }
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(7)::before{ content:'Taille'; }
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(8)::before{ content:'Poids'; }
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(9)::before{ content:'Ans'; }
+.theme-ecran .bbm-tab-pa tbody tr td:is(:nth-child(3), :nth-child(4), :nth-child(6), :nth-child(7), :nth-child(8), :nth-child(9)):empty::after{ content:'—'; color:#8a98a8; }
+.theme-ecran .bbm-drapeau{ filter:none; vertical-align:-3px; }
+/* Rangée 3 : salaire demandé, en évidence */
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(10){
+  grid-column:1 / -1; grid-row:3; display:flex; align-items:baseline; gap:4px 8px; flex-wrap:wrap; padding:8px 12px; border-radius:10px;
+  background:var(--e-accent-doux); font:800 19px/1.15 var(--ui-titre); letter-spacing:.02em; font-variant-numeric:tabular-nums; color:var(--e-accent-fonce);
+}
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(10)::before{
+  content:'Salaire demandé'; margin-right:auto; font:700 11px var(--ui); letter-spacing:.08em; text-transform:uppercase; color:var(--e-doux);
+}
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(10):empty::after{ content:'—'; color:var(--e-doux); }
+/* Rangées suivantes : saisons à venir, petites tuiles (3 par rangée) */
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(n+11){
+  grid-column:span 4; padding:4px 8px; border-radius:8px; background:#f7f9fc; box-shadow:inset 0 0 0 1px #edf1f5;
+  font:600 12.5px/1.2 var(--ui); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(n+11):empty{ display:none; }
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(11)::before{ content:'2027-28'; }
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(12)::before{ content:'2028-29'; }
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(13)::before{ content:'2029-30'; }
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(14)::before{ content:'2030-31'; }
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(15)::before{ content:'2031-32'; }
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(16)::before{ content:'2032-33'; }
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(17)::before{ content:'2033-34'; }
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(18)::before{ content:'2034-35'; }
+.theme-ecran .bbm-tab-pa tbody tr td:nth-child(19)::before{ content:'2035-36'; }
+/* Contrat fictif LNHQ : l'étiquette prend le ::before, l'astérisque passe après la valeur. */
+.theme-ecran .bbm-tab-pa tbody tr td.sans-contrat:nth-child(n+10)::after{ content:'*'; font-weight:700; }
+
+/* Pastille d'enchère : autocollant → badge en direct */
+.theme-ecran .bbm-pastille{
+  margin-top:5px; padding:3px 9px 3px 4px; border-radius:999px; background:#c2410c; box-shadow:none;
+  font:600 11.5px/1.3 var(--ui); color:#fff; white-space:normal;
+}
+.theme-ecran .bbm-pastille:hover{ filter:none; background:#9a3412; }
+.theme-ecran .bbm-pastille.is-tirage{ background:#6741d9; }
+.theme-ecran .bbm-pastille.is-tirage:hover{ background:#5232b8; }
+.theme-ecran .bbm-pastille img{ background:#fff; }
+.theme-ecran .bbm-pastille-temps{ font-weight:700; }
+
+/* =========================================================================
+   2. ENCHÈRES : tableau d'enchères en direct
+   ========================================================================= */
+/* Avis tapé à la machine → en-tête d'écran */
+.theme-ecran .bbm-avis-sur{ font:700 11.5px var(--ui); letter-spacing:.14em; color:var(--e-accent); }
+.theme-ecran .bbm-avis-titre{ font:800 clamp(26px, 5vw, 40px)/1.05 var(--ui-titre); letter-spacing:.05em; color:var(--e-texte); }
+.theme-ecran .bbm-regles{
+  max-width:none; padding:9px 14px; border:0; border-radius:10px; background:var(--e-accent-doux); box-shadow:inset 3px 0 0 var(--e-accent);
+  font:500 14px/1.5 var(--ui); color:var(--e-texte);
+}
+/* Post-it rose « Lancer une enchère » → bouton d'action principal */
+.theme-ecran .bbm-lancer{
+  min-height:44px; box-sizing:border-box; padding:0 20px 0 14px; border-radius:999px; background:var(--e-accent);
+  box-shadow:0 4px 14px rgba(11,95,214,.35); font:700 16px var(--ui); color:#fff; transition:background .15s;
+}
+.theme-ecran .bbm-lancer:hover{ background:var(--e-accent-fonce); }
+.theme-ecran .bbm-lancer-plus{ font:700 22px/1 var(--ui); color:#fff; }
+
+/* Titres de bloc (ruban adhésif) posés sur le fond sombre → texte clair, filet bleu */
+.theme-ecran .bbm-ench .bb-ruban.bbm-h{
+  display:block; padding:0 0 10px; box-shadow:inset 0 -1px 0 rgba(255,255,255,.14);
+  background:linear-gradient(var(--e-accent), var(--e-accent)) left bottom / 56px 3px no-repeat;
+  font:800 21px/1.1 var(--ui-titre); letter-spacing:.08em; text-transform:uppercase; color:#fff; white-space:normal;
+}
+.theme-ecran .bbm-h-compte{ font:500 15px var(--ui); letter-spacing:.02em; text-transform:none; color:#b9c7d8; }
+
+/* Fiche de mise cartonnée → carte d'enchère en direct */
+.theme-ecran .bbm-fiches{ gap:16px; padding-top:4px; }
+.theme-ecran .bbm-fiche{
+  gap:10px; padding:14px 16px 16px; border-radius:14px; color:var(--e-texte); background:var(--e-carte);
+  box-shadow:0 0 0 1px var(--e-ligne), 0 10px 26px rgba(0,0,0,.35);
+}
+.theme-ecran .bbm-fiche.is-tirage{ background:var(--e-carte); box-shadow:0 0 0 1.5px #b9a6f2, 0 10px 26px rgba(0,0,0,.35); }
+/* Badge EN COURS / TIRAGE */
+.theme-ecran .bbm-fiche::before{
+  content:'EN COURS'; align-self:flex-start; display:inline-flex; align-items:center; gap:6px; padding:3px 10px 3px 8px; border-radius:999px;
+  font:700 11px/1.3 var(--ui); letter-spacing:.1em; color:#fff; background:var(--e-vert);
+  background-image:radial-gradient(circle at 9px 50%, #fff 0 3.2px, transparent 3.8px); padding-left:20px;
+  animation:bbme-direct 1.6s ease-in-out infinite;
+}
+.theme-ecran .bbm-fiche.is-tirage::before{ content:'TIRAGE AU SORT'; background-color:#6741d9; }
+@keyframes bbme-direct{ 50%{ box-shadow:0 0 0 4px rgba(20,135,74,.18); } }
+.theme-ecran .bbm-fiche.is-ciblee, .theme-ecran .bbm-groupe.is-ciblee{ box-shadow:0 0 0 3px var(--e-accent), 0 0 0 7px rgba(11,95,214,.25), 0 10px 26px rgba(0,0,0,.35); }
+.theme-ecran .bbm-fiche-joueur .bbm-joueur{ font:800 22px/1.1 var(--ui-titre); letter-spacing:.02em; text-transform:uppercase; color:var(--e-texte); }
+.theme-ecran .bbm-fiche-joueur > span{ font:600 13px var(--ui); color:var(--e-doux); }
+/* Équipe en tête + mise actuelle : panneau mis en évidence */
+.theme-ecran .bbm-meneur{ padding:10px 12px; border-radius:12px; background:var(--e-accent-doux); box-shadow:inset 0 0 0 1px #c9dcfb; }
+.theme-ecran .bbm-etiq{ font:700 10.5px var(--ui); letter-spacing:.08em; color:var(--e-doux); }
+.theme-ecran .bbm-qui strong{ font:700 16px var(--ui); color:var(--e-texte); }
+.theme-ecran .bbm-montant strong{ font:800 30px/1 var(--del); font-variant-numeric:tabular-nums; color:var(--e-accent-fonce); }
+.theme-ecran .bbm-montant span{ font:700 10.5px var(--ui); letter-spacing:.08em; text-transform:uppercase; color:var(--e-doux); }
+.theme-ecran .bbm-egalite-eq{ padding:3px 10px 3px 4px; border-radius:999px; background:#f3f6fa; box-shadow:inset 0 0 0 1px var(--e-ligne); font:600 13.5px var(--ui); color:var(--e-texte); }
+/* Ruban-cache du chrono → bandeau DEL */
+.theme-ecran .bbm-chrono{ align-items:center; padding:8px 12px; border-radius:10px; background:#0f1d33; box-shadow:inset 0 0 0 1px #24385a; }
+.theme-ecran .bbm-chrono > span:first-child{ font:700 10.5px var(--ui); letter-spacing:.1em; color:#b9c7d8; }
+.theme-ecran .bbm-reste{ font:800 18px/1.1 var(--del); letter-spacing:.02em; color:#9fd0ff; text-shadow:0 0 8px rgba(110,180,255,.45) !important; }
+.theme-ecran .bbm-fin{ font:500 12.5px var(--ui); color:#cfd9e6; }
+.theme-ecran .bbm-tirage-titre{ font:700 14.5px var(--ui); color:#5232b8; }
+/* Dernières mises → mini tableau */
+.theme-ecran .bbm-mises{ border-radius:10px; overflow:hidden; box-shadow:0 0 0 1px var(--e-ligne); font:500 13px var(--ui); font-variant-numeric:tabular-nums; }
+.theme-ecran .bbm-mises li{ padding:5px 10px; border-bottom:1px solid #edf1f5; background:#fff; }
+.theme-ecran .bbm-mises li:nth-child(even){ background:#f7f9fc; }
+.theme-ecran .bbm-mises li:last-child{ border-bottom:0; }
+.theme-ecran .bbm-mises li:first-child{ font-weight:700; color:var(--e-texte); background:#eef4ff; box-shadow:inset 3px 0 0 var(--e-accent); }
+.theme-ecran .bbm-mises time{ color:var(--e-doux); }
+.theme-ecran .bbm-pied{ padding-top:10px; border-top:1px solid var(--e-ligne); font:500 13px/1.4 var(--ui); color:var(--e-doux); }
+
+/* Feuille de jetons quadrillée → carte de tuiles d'équipe */
+.theme-ecran .bb-zoom .bb-grand.bbm-jetons-feuille{
+  padding:16px; border:0; border-radius:14px; background:var(--e-carte); box-shadow:0 0 0 1px var(--e-ligne), 0 10px 26px rgba(0,0,0,.35);
+}
+.theme-ecran .bbm-jetons{ gap:8px; }
+.theme-ecran .bbm-tuile{ padding:8px 10px; border:0; border-radius:10px; background:#f3f6fa; }
+.theme-ecran .bbm-tuile-nom{ font:600 12.5px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbm-dispo{ font:800 19px/1.15 var(--del); font-variant-numeric:tabular-nums; color:var(--e-texte); }
+/* « Encerclé au crayon » (jetons engagés) → tuile accentuée */
+.theme-ecran .bbm-tuile.is-active{ background:var(--e-accent-doux); box-shadow:inset 3px 0 0 var(--e-accent); }
+.theme-ecran .bbm-tuile.is-active .bbm-dispo{ padding:0; border:0; border-radius:0; color:var(--e-accent-fonce); }
+.theme-ecran .bbm-tuile-detail{ font:500 11px var(--ui); color:var(--e-doux); }
+
+/* Carnet à spirale → panneau d'historique */
+.theme-ecran .bbm-carnet{
+  padding:16px 14px; border-radius:14px; color:var(--e-texte); background:var(--e-carte);
+  box-shadow:0 0 0 1px var(--e-ligne), 0 10px 26px rgba(0,0,0,.35);
+}
+.theme-ecran .bbm-carnet-titre{ margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--e-ligne); font:800 20px var(--ui-titre); letter-spacing:.08em; text-transform:uppercase; color:var(--e-texte); }
+.theme-ecran .bbm-fil{ gap:6px; }
+.theme-ecran .bbm-groupe{ padding-left:0; border-left:0; border-radius:10px; background:#f7f9fc; box-shadow:inset 4px 0 0 #b3bfcd; overflow:hidden; }
+.theme-ecran .bbm-groupe.is-en-cours{ box-shadow:inset 4px 0 0 var(--e-vert); }
+.theme-ecran .bbm-groupe.is-terminee{ box-shadow:inset 4px 0 0 var(--e-accent); }
+.theme-ecran .bbm-groupe.is-annulee{ opacity:.7; }
+.theme-ecran .bbm-groupe-tete{ padding:8px 10px 8px 12px; border-radius:10px; }
+.theme-ecran .bbm-groupe-tete:hover{ background:#eef2f7; }
+.theme-ecran .bbm-groupe-tete::after{ color:var(--e-doux); }
+.theme-ecran .bbm-groupe-tete:focus-visible{ outline:2px solid var(--e-accent); outline-offset:-2px; }
+.theme-ecran .bbm-groupe-titre .bbm-joueur{ font:700 14.5px var(--ui); color:var(--e-texte); }
+.theme-ecran .bbm-groupe-titre span{ font:500 12px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbm-montant-petit{ font:800 14px var(--del); font-variant-numeric:tabular-nums; color:var(--e-accent-fonce); }
+.theme-ecran .bbm-fil-mises{ padding:0 10px 6px 16px; }
+.theme-ecran .bbm-evt{ border-bottom:1px solid #e6ebf1; }
+.theme-ecran .bbm-evt-corps{ font:400 13px/1.3 var(--ui); color:var(--e-texte); }
+.theme-ecran .bbm-evt time{ font:500 11.5px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbm-evt .bbm-montant-petit{ font-size:13px; }
+.theme-ecran .bbm-lien-carnet{ margin:2px 10px 10px 16px; font:600 13.5px var(--ui); color:var(--e-accent); text-decoration:none; }
+.theme-ecran .bbm-lien-carnet:hover{ color:var(--e-accent-fonce); text-decoration:underline; }
+.theme-ecran .bbm-lien-carnet:focus-visible{ outline:2px solid var(--e-accent); }
+
+/* Tirage au sort (dialog hors de .bb-zoom) : boîte dorée → fenêtre d'appli */
+.theme-ecran .bbm-tirage{ color:var(--e-texte); }
+.theme-ecran .bbm-tirage::backdrop{ background:rgba(4,8,14,.85); }
+.theme-ecran .bbm-tirage-boite{
+  padding:22px 18px 18px; border-radius:18px; background:var(--e-carte);
+  box-shadow:0 0 0 1px var(--e-ligne), 0 0 0 8px #0b0f15, 0 30px 70px rgba(0,0,0,.7);
+}
+.theme-ecran .bbm-tirage-sur{ font:800 15px var(--ui-titre); letter-spacing:.14em; text-transform:uppercase; color:#5232b8; }
+.theme-ecran .bbm-tirage-boite > .bbm-joueur{ font:800 clamp(24px, 6vw, 34px)/1.1 var(--ui-titre); letter-spacing:.03em; text-transform:uppercase; color:var(--e-texte); }
+.theme-ecran .bbm-tirage-fenetre{ border-radius:12px; background:radial-gradient(120% 90% at 50% 0, #1e3a66, #0b1424 75%); box-shadow:inset 0 0 0 1px #2b4470, inset 0 8px 22px rgba(0,0,0,.6); }
+.theme-ecran .bbm-tirage-case{ font:600 13px var(--ui); color:#e8eef6; }
+.theme-ecran .bbm-tirage-case.is-gagnant{ background:rgba(11,95,214,.35); box-shadow:inset 0 0 0 3px #8db8ff; border-radius:10px; }
+.theme-ecran .bbm-tirage-repere{ background:#ff5a5a; box-shadow:0 0 10px #ff5a5a; }
+.theme-ecran .bbm-tirage-repere::before{ border-top-color:#ff5a5a; }
+.theme-ecran .bbm-tirage-repere::after{ border-bottom-color:#ff5a5a; }
+.theme-ecran .bbm-tirage-etat{ font:600 15px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbm-tirage.is-fini .bbm-tirage-etat{ font-weight:700; color:var(--e-texte); }
+.theme-ecran .bbm-tirage-fermer{
+  min-height:40px; padding:0 24px; border-radius:999px; background:var(--e-accent); box-shadow:0 4px 12px rgba(11,95,214,.35);
+  font:700 14px/1 var(--ui); letter-spacing:.04em; color:#fff; text-shadow:none;
+}
+.theme-ecran .bbm-tirage-fermer:hover{ filter:none; background:var(--e-accent-fonce); }
+.theme-ecran .bbm-tirage-fermer:focus-visible{ outline:2px solid var(--e-accent); outline-offset:3px; }
+
+/* =========================================================================
+   3. REPÊCHAGE : un tableau d'interface par ronde
+   ========================================================================= */
+.theme-ecran .bbm-rep-sur{ font:700 11.5px var(--ui); letter-spacing:.14em; color:var(--e-accent); }
+.theme-ecran .bbm-rep-titre{ font:800 clamp(32px, 7vw, 54px)/1 var(--ui-titre); letter-spacing:.05em; text-transform:uppercase; color:var(--e-texte); }
+.theme-ecran .bbm-rep-sous{ font:500 15px var(--ui); color:var(--e-doux); }
+.theme-ecran .bb-mur.bbm-rondes{ gap:18px; margin-top:22px; }
+.theme-ecran .bbm-rondes > .bb-epingle > .bb-feuille{ border-radius:14px; }
+.theme-ecran .bbm-ronde{ padding:14px 14px 10px; color:var(--e-texte); }
+.theme-ecran .bbm-ronde-tete{ align-items:center; padding-bottom:10px; border-bottom:0; }
+.theme-ecran .bbm-ronde-nom{ font:800 22px/1 var(--ui-titre); letter-spacing:.08em; text-transform:uppercase; color:var(--e-texte); }
+.theme-ecran .bbm-ronde-nom::before{ content:''; display:inline-block; width:4px; height:.9em; margin-right:8px; vertical-align:-1px; border-radius:2px; background:var(--e-accent); }
+.theme-ecran .bbm-ronde-compte{ padding:2px 10px; border-radius:999px; background:#eef2f7; font:600 12.5px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbm-tab-rep{
+  border-collapse:separate; border-spacing:0; border-radius:10px; overflow:hidden; box-shadow:0 0 0 1px var(--e-ligne);
+  font:500 14px var(--ui); color:var(--e-texte);
+}
+.theme-ecran .bbm-tab-rep thead th,
+.theme-ecran .bbm-tab-rep thead th:hover{
+  padding:7px 6px 6px; background:#eef2f7; border-bottom:1px solid var(--e-ligne-forte);
+  font:700 11px var(--ui); letter-spacing:.06em; text-transform:uppercase; color:var(--e-doux);
+}
+.theme-ecran .bbm-tab-rep tbody td{ background:#fff; border-bottom:1px solid #edf1f5; box-shadow:none; }
+.theme-ecran .bbm-tab-rep tbody tr:nth-child(even) td{ background:#f7f9fc; }
+.theme-ecran .bbm-tab-rep tbody tr:last-child td{ border-bottom:0; }
+.theme-ecran .bbm-tab-rep tbody tr:hover,
+.theme-ecran .bbm-tab-rep tbody tr:hover td,
+.theme-ecran .bbm-tab-rep tbody tr:hover td:first-child{ background:var(--e-surligne); }
+.theme-ecran .bbm-choix{ font:600 13px var(--ui); color:#6b7b8f; }
+.theme-ecran .bbm-eq-lien{ font-weight:700; color:var(--e-texte); }
+.theme-ecran a.bbm-eq-lien:hover{ color:var(--e-accent); }
+.theme-ecran .bbm-rep-joueur{ font:600 14.5px var(--ui); color:var(--e-texte); }
+.theme-ecran .bbm-rep-pos{ font:600 12.5px var(--ui); color:var(--e-doux); }
+/* OVR au marqueur → badge */
+.theme-ecran .bbm-tab-rep td.bbm-rep-ovr{ text-align:right; }
+.theme-ecran .bbm-rep-ovr{ font:800 13px var(--del); font-variant-numeric:tabular-nums; color:var(--e-accent-fonce); }
+
+/* =========================================================================
+   4. MASSE SALARIALE : grand livre → tableau financier
+   ========================================================================= */
+.theme-ecran .bbm-livre-tete{ padding-bottom:14px; border-bottom:1px solid var(--e-ligne); }
+.theme-ecran .bbm-livre-sur{ font:700 11.5px var(--ui); letter-spacing:.14em; color:var(--e-accent); }
+.theme-ecran .bbm-livre-titre{ font:800 clamp(26px, 4.8vw, 40px)/1.05 var(--ui-titre); letter-spacing:.05em; text-transform:uppercase; color:var(--e-texte); }
+.theme-ecran .bbm-livre-sous{ font:400 14.5px var(--ui); font-style:normal; color:var(--e-doux); }
+.theme-ecran .bbm-defile-livre{ border-radius:12px; background:#fff; box-shadow:0 0 0 1px var(--e-ligne); }
+.theme-ecran .bbm-tab-livre{ --bbm-papier:#fff; font:500 14px var(--ui); font-variant-numeric:tabular-nums; color:var(--e-texte); }
+.theme-ecran .bbm-tab-livre thead th,
+.theme-ecran .bbm-tab-livre thead th.bbm-col-nom{
+  border:0; border-bottom:1px solid var(--e-ligne-forte); background:#eef2f7; background-image:none;
+}
+.theme-ecran .bbm-tab-livre .bbm-tri{ font:700 11.5px var(--ui); letter-spacing:.06em; text-transform:uppercase; color:var(--e-doux); }
+.theme-ecran .bbm-tab-livre .bbm-tri:hover{ color:var(--e-accent); }
+.theme-ecran .bbm-tab-livre .bbm-tri:focus-visible{ outline:2px solid var(--e-accent); outline-offset:-3px; }
+.theme-ecran .bbm-tab-livre .bbm-tri-marque{ color:inherit; }
+.theme-ecran .bbm-tab-livre thead th[aria-sort],
+.theme-ecran .bbm-tab-livre thead th.bbm-col-nom[aria-sort]{ background:var(--e-accent); }
+.theme-ecran .bbm-tab-livre thead th[aria-sort] .bbm-tri{ color:#fff; }
+.theme-ecran .bbm-tab-livre tbody td{ border:0; border-bottom:1px solid #edf1f5; background-color:#fff; background-image:none; }
+.theme-ecran .bbm-tab-livre tbody tr:nth-child(even) td{ background-color:#f7f9fc; }
+.theme-ecran .bbm-tab-livre tbody tr:last-child td{ border-bottom:0; }
+.theme-ecran .bbm-tab-livre tbody tr:hover td,
+.theme-ecran .bbm-tab-livre tbody tr:hover td.bbm-col-nom{ background-color:var(--e-surligne); }
+.theme-ecran .bbm-tab-livre tbody td.bbm-col-nom{ font:600 14.5px var(--ui); box-shadow:3px 0 6px -4px rgba(20,40,70,.25); }
+.theme-ecran .bbm-tab-livre .bbm-eq-lien{ font:inherit; color:var(--e-texte); }
+.theme-ecran .bbm-tab-livre a.bbm-eq-lien:hover{ color:var(--e-accent); }
+/* Colonne MASSE (surligneur) → colonne vedette */
+.theme-ecran .bbm-tab-livre th.bbm-masse{ background:#dfe9fb; }
+.theme-ecran .bbm-tab-livre th.bbm-masse .bbm-tri{ color:var(--e-accent-fonce); }
+.theme-ecran .bbm-tab-livre thead th.bbm-masse[aria-sort]{ background:var(--e-accent); }
+.theme-ecran .bbm-tab-livre thead th.bbm-masse[aria-sort] .bbm-tri{ color:#fff; }
+.theme-ecran .bbm-tab-livre tbody td.bbm-masse{ font:800 15px var(--ui-titre); letter-spacing:.02em; color:var(--e-accent-fonce); background-color:#eef4ff; background-image:none; }
+.theme-ecran .bbm-tab-livre tbody tr:nth-child(even) td.bbm-masse{ background-color:#e5eefe; }
+.theme-ecran .bbm-tab-livre tbody tr:hover td.bbm-masse{ background-color:var(--e-surligne); background-image:none; }
+/* Espace sous le plafond (vert) / au-dessus du plancher (rouge) : valeur + barre de jauge.
+   La barre n'apparaît que si la cellule reçoit --bbm-pct (0 à 100) : le JS actuel ne la fournit pas,
+   aucune longueur n'est donc inventée (la piste grise reste aussi cachée tant que --bbm-pct manque). */
+.theme-ecran .bbm-tab-livre tbody td:is(.bbm-vert, .bbm-rouge){
+  font-weight:700;
+  background-image:
+    linear-gradient(var(--bbm-barre), var(--bbm-barre)),
+    linear-gradient(#e3e9f0, #e3e9f0);
+  background-size:calc(var(--bbm-pct, 0) * (100% - 18px) / 100) 4px, calc(min(var(--bbm-pct, 0), 1) * (100% - 18px)) 4px;
+  background-position:9px calc(100% - 3px), 9px calc(100% - 3px);
+  background-repeat:no-repeat;
+}
+.theme-ecran .bbm-tab-livre tbody td.bbm-vert{ --bbm-barre:var(--e-vert); color:var(--e-vert); }
+.theme-ecran .bbm-tab-livre tbody td.bbm-rouge{ --bbm-barre:var(--e-rouge); color:var(--e-rouge); }
+.theme-ecran .bbm-vert{ color:var(--e-vert); }
+.theme-ecran .bbm-rouge{ color:var(--e-rouge); }
+
+/* ---------- Téléphone ---------- */
+@media (max-width:600px){
+  .theme-ecran .bbm-tab-pa thead tr{ flex-wrap:nowrap; overflow-x:auto; padding-bottom:4px; scrollbar-width:thin; }
+  .theme-ecran .bbm-tab-pa thead tr::before{ flex:none; }
+  .theme-ecran .bbm-tab-pa thead th{ flex:none; }
+  .theme-ecran .bbm-tab-pa tbody tr{ padding:10px; }
+  .theme-ecran .bbm-tab-pa tbody tr td:is(:nth-child(3), :nth-child(4), :nth-child(6), :nth-child(7), :nth-child(8), :nth-child(9)){ padding:4px 2px; font-size:12px; }
+  .theme-ecran .bbm-tab-pa tbody tr td:is(:nth-child(3), :nth-child(4), :nth-child(6), :nth-child(7), :nth-child(8), :nth-child(9))::before{ font-size:8.5px; letter-spacing:.03em; }
+  .theme-ecran .bbm-montant strong{ font-size:25px; }
+  .theme-ecran .bbm-reste{ font-size:16px; }
+  .theme-ecran .bbm-regles{ font-size:13px; }
+  .theme-ecran .bbm-lancer{ font-size:15px; }
+  .theme-ecran .bbm-ronde{ padding:12px 10px 8px; }
+  .theme-ecran .bbm-tab-rep{ font-size:13px; }
+  .theme-ecran .bbm-rep-joueur{ font-size:13.5px; }
+  .theme-ecran .bbm-tab-livre{ font-size:13px; }
+}
+
+/* ---------- Mouvement réduit ---------- */
+@media (prefers-reduced-motion: reduce){
+  .theme-ecran .bbm-charge i, .theme-ecran .bbm-fiche::before{ animation:none; }
+  .theme-ecran .bbm-tab-pa tbody tr, .theme-ecran .bbm-actualiser, .theme-ecran .bbm-lancer{ transition:none; }
+}

@@ -1,0 +1,288 @@
+/* =========================================================================
+   Babillard LNHQ — module « nouvelles » (voir babillard-nouvelles.js).
+   La Gazette LNHQ : papier journal (.bb-grand.jz du noyau), cahiers en onglets,
+   articles en colonnes d'imprimerie. Le mur des transactions : notes de service
+   tapées à la machine, en copies carbone (blanche, rose, jaune).
+   ========================================================================= */
+
+/* ---------- Couleurs des types (étiquette encrée ; --bbn-ci : texte lisible ≥ 4,5:1) ----------
+   Sélecteur doublé : doit battre la couleur par défaut de .bbn-art, déclarée plus bas. */
+.bbn-t-transaction.bbn-t-transaction{ --bbn-c:#1971C2; --bbn-ci:#fff; }
+.bbn-t-resultat.bbn-t-resultat{ --bbn-c:#2F9E44; --bbn-ci:#181B20; }
+.bbn-t-blessure.bbn-t-blessure{ --bbn-c:#E03131; --bbn-ci:#fff; }
+.bbn-t-general.bbn-t-general{ --bbn-c:#E8590C; --bbn-ci:#181B20; }
+.bbn-t-chronique.bbn-t-chronique{ --bbn-c:#C2255C; --bbn-ci:#fff; }
+.bbn-t-reglement.bbn-t-reglement{ --bbn-c:#7048E8; --bbn-ci:#fff; }
+.bbn-t-calendrier.bbn-t-calendrier{ --bbn-c:#1098AD; --bbn-ci:#181B20; }
+.bbn-t-evenement.bbn-t-evenement{ --bbn-c:#E0A800; --bbn-ci:#181B20; }
+
+/* =========================================================================
+   La Gazette
+   ========================================================================= */
+.bbn-gazette{ color:#1d1813; }
+.bbn-gazette :focus-visible, .bbn-tx :focus-visible{ outline:2px solid #1f3a6e; outline-offset:3px; }
+.bbn-edition{ align-items:baseline; }
+.bbn-edition > span:first-child::first-letter{ text-transform:uppercase; }
+.bbn-compte:empty, .bbn-maj:empty{ display:none; }
+.bbn-maj{ font-style:italic; color:#5a5047; }
+
+/* Bandeau : les cahiers (onglets) et « Publier » */
+.bbn-bandeau{
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 18px;
+  margin:-8px 0 6px; padding-bottom:12px; border-bottom:3px double #2b241d;
+}
+.bbn-onglets{ display:flex; flex-wrap:wrap; gap:6px; }
+.bbn-onglet{
+  display:flex; flex-direction:column; align-items:flex-start; gap:1px; min-height:44px; padding:5px 14px 6px; cursor:pointer;
+  border:1.5px solid #2b241d; border-radius:0; background:transparent; color:#1d1813; text-align:left;
+  font:900 16px/1.05 var(--journal); text-transform:uppercase; letter-spacing:.05em;
+  transition:background .15s, color .15s;
+}
+.bbn-onglet small{ font:italic 400 11.5px var(--journal); text-transform:none; letter-spacing:0; opacity:.8; }
+.bbn-onglet:hover{ background:rgba(43,36,29,.08); }
+/* Cahier ouvert : bandeau imprimé en négatif, comme un titre de section. */
+.bbn-onglet[aria-selected="true"]{ background:#1d1813; color:#f1ece0; }
+.bbn-onglet[aria-selected="true"] small{ opacity:.75; }
+.bbn-publier{
+  display:inline-flex; align-items:center; gap:8px; min-height:44px; box-sizing:border-box; padding:4px 16px; rotate:-2deg;
+  border:2.5px solid rgba(165,42,31,.85); border-radius:4px; color:rgba(165,42,31,.95); text-decoration:none;
+  font:700 18px var(--machine); letter-spacing:.12em; text-transform:uppercase; mix-blend-mode:multiply;
+  box-shadow:inset 0 0 0 1.5px rgba(165,42,31,.25); transition:rotate .15s, background .15s;
+}
+.bbn-publier .bbn-plus{ font:400 26px/1 var(--marqueur); letter-spacing:0; }
+.bbn-publier:hover, .bbn-publier:focus-visible{ rotate:0deg; background:rgba(165,42,31,.08); }
+
+/* Sous presse (chargement) */
+.bbn-presse{ padding:12px 0; }
+.bbn-presse-texte{ margin:0 0 14px; text-align:center; font:italic 17px var(--journal); color:#5a5047; }
+.bbn-presse-bloc{ display:flex; flex-direction:column; gap:10px; padding:16px 0 22px; border-bottom:1px solid rgba(43,36,29,.35); }
+.bbn-presse-bloc i{ display:block; height:11px; width:100%; background:linear-gradient(90deg, rgba(43,36,29,.12), rgba(43,36,29,.22), rgba(43,36,29,.12)) 0 0 / 200% 100%; animation:bbn-encre 1.6s linear infinite; }
+.bbn-presse-bloc i.h{ height:26px; width:72%; }
+.bbn-presse-bloc i.c{ width:58%; }
+@keyframes bbn-encre{ to{ background-position:-200% 0; } }
+
+/* Erreur / vide */
+.bbn-erreur{
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px 18px; margin:24px auto; padding:16px 18px; max-width:520px;
+  border:2px dashed rgba(165,42,31,.7); color:#5b1d16; font:700 17px var(--main); text-align:center;
+}
+.bbn-erreur p{ margin:0; }
+.bbn-reessayer{
+  min-height:40px; padding:4px 18px; border:0; cursor:pointer; rotate:-1.5deg;
+  background:linear-gradient(#fff59d, #fbe36a); box-shadow:0 5px 10px rgba(0,0,0,.25); font:700 17px var(--main); color:#2a2622;
+}
+.bbn-reessayer:hover{ rotate:0deg; }
+.bbn-vide{ margin:30px 0 10px; text-align:center; font:italic 19px var(--journal); color:#5a5047; }
+
+/* ---------- Articles ---------- */
+.bbn-fil{ container-type:inline-size; }
+.bbn-art{
+  --bbn-c:#E8590C; --bbn-ci:#181B20; --pin:17px;
+  position:relative; padding:22px 0 24px; border-bottom:1px solid #2b241d; scroll-margin-top:76px;
+}
+.bbn-art:last-child{ border-bottom:0; }
+.bbn-art + .bbn-art{ border-top:2px solid #2b241d; margin-top:-1px; }
+/* Publication épinglée : une vraie punaise dans le coin. */
+.bbn-art > .bbn-art-punaise{ left:auto; right:2px; top:18px; translate:0; }
+.bbn-art.is-epingle .bbn-meta{ padding-right:24px; }
+
+.bbn-couverture{ position:relative; display:block; margin-bottom:14px; background:#cfc6b2; border:1px solid #2b241d; overflow:hidden; }
+.bbn-couverture img{ display:block; width:100%; height:auto; max-height:60vh; object-fit:contain; filter:sepia(.12) saturate(.85) contrast(1.04); }
+/* Trame d'imprimerie sur les photos. */
+.bbn-couverture::after{ content:''; position:absolute; inset:0; pointer-events:none; mix-blend-mode:multiply; opacity:.16; background:radial-gradient(circle, #000 .8px, transparent 1.2px) 0 0 / 4px 4px; }
+.bbn-couverture:hover img{ filter:none; }
+
+/* Grand format : photo à gauche (elle reste visible pendant la lecture), article à droite. */
+@container (min-width:680px){
+  .bbn-art:has(> .bbn-couverture){ display:grid; grid-template-columns:minmax(240px, 36%) minmax(0, 1fr); gap:0 26px; align-items:start; }
+  .bbn-art > .bbn-couverture{ position:sticky; top:76px; margin:0; max-height:480px; }
+  .bbn-art > .bbn-couverture img{ max-height:none; }
+  .bbn-art.is-deplie > .bbn-couverture{ max-height:none; }
+}
+.bbn-corps{ min-width:0; }
+
+.bbn-meta{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; font:italic 14px var(--journal); color:#4a4036; }
+.bbn-equipe{ display:inline-flex; align-items:center; gap:6px; color:#1d1813; font:700 14px var(--journal); font-style:normal; text-decoration:none; }
+a.bbn-equipe:hover{ text-decoration:underline; text-underline-offset:3px; }
+.bbn-equipe img{ width:24px; height:24px; object-fit:contain; }
+.bbn-type, .bbn-epingle{
+  font:700 11px/1.4 system-ui, sans-serif; font-style:normal; text-transform:uppercase; letter-spacing:.06em; padding:2px 7px; border-radius:2px;
+}
+.bbn-type{ background:var(--bbn-c); color:var(--bbn-ci); }
+.bbn-epingle{ border:1.5px solid var(--rouge); color:var(--rouge); padding:1px 6px; }
+.bbn-date{ margin-left:auto; }
+
+.bbn-titre{ margin:10px 0 10px; font:900 clamp(23px, 1.4vw + 17px, 32px)/1.08 var(--journal); color:#14100c; overflow-wrap:anywhere; }
+.bbn-art.is-une .bbn-titre{ font-size:clamp(28px, 3vw + 18px, 46px); }
+.bbn-art.is-une .bbn-texte > p:first-child::first-letter{ float:left; margin:5px 8px 0 0; font:900 3.3em/.8 var(--journal); }
+
+/* ---------- Texte Markdown, en caractères d'imprimerie ---------- */
+.bbn-texte{ display:flow-root; font:16.5px/1.6 Georgia, 'Times New Roman', serif; color:#231d17; overflow-wrap:anywhere; }
+.bbn-texte.is-brut{ white-space:pre-line; }
+.bbn-texte > :first-child{ margin-top:0; }
+.bbn-texte > :last-child{ margin-bottom:0; }
+.bbn-texte p{ text-align:justify; hyphens:auto; }
+.bbn-texte p, .bbn-texte ul, .bbn-texte ol, .bbn-texte blockquote, .bbn-texte table, .bbn-texte pre{ margin:0 0 .8em; }
+.bbn-texte ul, .bbn-texte ol{ padding-left:1.3em; }
+.bbn-texte li::marker{ color:#5a5047; }
+.bbn-texte h1, .bbn-texte h2, .bbn-texte h3, .bbn-texte h4, .bbn-texte h5, .bbn-texte h6{ margin:1em 0 .4em; font-family:var(--journal); font-weight:700; line-height:1.2; color:#14100c; }
+.bbn-texte :is(h1, h2, h3, h4, h5, h6) strong{ font-weight:900; }
+.bbn-texte h1, .bbn-texte h2{ font-size:1.45em; }
+.bbn-texte h3{ font-size:1.2em; }
+.bbn-texte h4, .bbn-texte h5, .bbn-texte h6{ font-size:1.05em; }
+.bbn-texte a{ color:#7c1f14; text-decoration:underline; text-underline-offset:2px; }
+.bbn-texte img{ display:block; max-width:100%; height:auto; margin:.6em 0; border:1px solid rgba(43,36,29,.5); }
+/* Logo d'équipe inséré par l'éditeur (adresse terminée par #logo) : dans la ligne, comme un emoji. */
+.bbn-texte img[src$="#logo"]{ display:inline; width:auto !important; height:1.4em; max-width:none; margin:0 .1em; vertical-align:-.3em; border:0; float:none; }
+/* Image placée à gauche, à droite ou au centre dans l'éditeur ; tailles -30 / -45 / -60 (comme publier.css). */
+@media (min-width:560px){
+  .bbn-texte img[src*="#gauche"]{ float:left; width:300px; max-width:60%; margin:.3em 1.1em .6em 0; }
+  .bbn-texte img[src*="#droite"]{ float:right; width:300px; max-width:60%; margin:.3em 0 .6em 1.1em; }
+  .bbn-texte img[src*="#centre"]{ width:420px; max-width:100%; margin:.6em auto; }
+  .bbn-texte img[src*="#"][src$="-30"]{ width:200px; }
+  .bbn-texte img[src*="#"][src$="-45"]{ width:300px; }
+  .bbn-texte img[src*="#"][src$="-60"]{ width:420px; }
+  .bbn-texte table, .bbn-texte hr{ clear:both; }
+}
+.bbn-texte blockquote{ padding:6px 14px; border-left:4px solid #2b241d; font-style:italic; background:rgba(43,36,29,.05); }
+.bbn-texte blockquote > :last-child{ margin-bottom:0; }
+.bbn-texte code{ font:.9em 'IBM Plex Mono', monospace; background:rgba(43,36,29,.08); padding:1px 5px; }
+.bbn-texte pre{ overflow-x:auto; padding:8px 10px; background:rgba(43,36,29,.08); }
+.bbn-texte pre code{ background:none; padding:0; }
+.bbn-texte hr{ border:0; border-top:1px solid #2b241d; margin:1em 0; }
+/* Tableaux Markdown : défilent dans leur cadre ; on annule le style des tableaux de site.css. */
+.bbn-texte table{ display:block; max-width:100%; overflow-x:auto; border-collapse:collapse; font:14px Georgia, serif; }
+.bbn-texte th, .bbn-texte td{ border:1px solid rgba(43,36,29,.55); padding:4px 10px; white-space:nowrap; background:transparent; }
+.bbn-texte thead th{ position:static; cursor:default; color:inherit; background:rgba(43,36,29,.08); border-bottom:2px solid #2b241d; font-weight:700; }
+.bbn-texte tbody tr:nth-child(even), .bbn-texte tbody tr:hover{ background:transparent; }
+
+/* Articles longs repliés */
+.bbn-texte.is-replie{
+  max-height:420px; overflow:hidden;
+  -webkit-mask-image:linear-gradient(to bottom, #000 70%, transparent);
+  mask-image:linear-gradient(to bottom, #000 70%, transparent);
+}
+.bbn-suite{
+  display:inline-flex; align-items:center; min-height:40px; margin-top:6px; padding:0 16px; cursor:pointer;
+  border:1.5px solid #2b241d; border-radius:0; background:transparent; color:#1d1813; font:italic 700 15px var(--journal);
+}
+.bbn-suite::after{ content:'▾'; margin-left:8px; font-style:normal; font-size:12px; }
+.bbn-suite[aria-expanded="true"]::after{ content:'▴'; }
+.bbn-suite:hover{ background:#1d1813; color:#f1ece0; }
+
+/* Galerie (photos 2 et suivantes) : petites photos collées */
+.bbn-galerie{ display:grid; grid-template-columns:repeat(auto-fill, minmax(88px, 1fr)); gap:10px; margin-top:16px; }
+.bbn-galerie a{ display:block; aspect-ratio:1; padding:4px; background:#f7f3ea; box-shadow:0 1px 3px rgba(0,0,0,.35); }
+.bbn-galerie a:nth-child(odd){ rotate:-1.2deg; } .bbn-galerie a:nth-child(even){ rotate:1deg; }
+.bbn-galerie a:hover{ rotate:0deg; }
+.bbn-galerie img{ display:block; width:100%; height:100%; object-fit:cover; }
+
+/* ---------- Transactions : cartes des joueurs échangés (base : alignement.css) ---------- */
+.bbn-ech{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap:14px; margin-top:16px; }
+.bbn-ech-equipe{
+  min-width:0; display:flex; flex-direction:column; gap:8px; padding:10px;
+  background:rgba(255,255,255,.32); border:1px solid rgba(43,36,29,.55); border-top:4px solid var(--al-couleur);
+}
+.bbn-ech-titre{ display:flex; align-items:center; gap:8px; margin:0; font:900 17px/1.15 var(--journal); color:#14100c; }
+.bbn-ech-titre img{ width:30px; height:30px; object-fit:contain; flex:none; }
+.al-cartes.bbn-ech-cartes{ grid-template-columns:repeat(auto-fill, minmax(124px, 1fr)); }
+.bbn-ech-cartes .al-carte, .bbn-ech-cartes .al-carte.a-photo{ min-height:126px; }
+.al-infos > .bbn-salaire{ padding:1px 6px; margin-bottom:2px; border-radius:5px; background:rgba(0,0,0,.5); font-weight:700; font-size:11px; white-space:nowrap; }
+.al-infos > .bbn-salaire.is-espoir{ background:rgba(47,158,68,.85); }
+.bbn-choix .bbn-choix-logo{ height:70%; max-width:52%; bottom:8%; right:4%; }
+.bbn-de{
+  position:absolute !important; top:8px; right:8px; z-index:3 !important; display:flex; align-items:center; gap:3px;
+  padding:1px 5px 1px 6px; border-radius:999px; background:rgba(0,0,0,.55); font-size:9.5px; font-weight:800; text-transform:uppercase;
+}
+.bbn-de img{ width:16px; height:16px; object-fit:contain; }
+.bbn-rien{ margin:0; color:#5a5047; font:italic 15px var(--journal); }
+
+/* =========================================================================
+   Le mur des transactions : notes de service épinglées (copies carbone)
+   ========================================================================= */
+.bbn-tx{ max-width:1160px; margin:0 auto; }
+.bbn-tx-tete{
+  --pin:16px; position:relative; width:max-content; max-width:100%; box-sizing:border-box; margin:6px auto 30px; padding:22px 34px 14px; rotate:-.6deg;
+  text-align:center; font-family:var(--machine); color:#2a2622; text-shadow:0 0 .6px rgba(30,20,10,.55);
+  background:var(--fibre), var(--grain), linear-gradient(#f8f1e2, #ebdfc7);
+  box-shadow:0 2px 2px rgba(0,0,0,.3), 0 16px 22px -14px rgba(0,0,0,.6);
+}
+.bbn-tx-tete > .bb-punaise.tl{ left:16px; top:14px; } .bbn-tx-tete > .bb-punaise.tr{ left:calc(100% - 16px); top:14px; }
+.bbn-tx-tete h2{ margin:0; font:400 clamp(20px, 3.4vw, 28px) var(--machine); letter-spacing:.12em; text-transform:uppercase; border-bottom:3px solid #2a2622; padding-bottom:6px; }
+.bbn-tx-ligne{ display:flex; flex-wrap:wrap; justify-content:center; gap:2px 16px; margin:8px 0 0; font-size:14px; color:#6a5f55; }
+.bbn-tx-charge, .bbn-tx-vide{
+  width:max-content; max-width:100%; box-sizing:border-box; margin:20px auto; padding:14px 22px; rotate:1deg;
+  background:linear-gradient(#fff59d, #fbe36a); box-shadow:0 10px 18px rgba(0,0,0,.35); font:700 19px var(--main); color:#2a2622; text-align:center;
+}
+.bbn-tx-erreur{ background:var(--fibre), linear-gradient(#f8f1e2, #ebdfc7); box-shadow:0 10px 18px rgba(0,0,0,.35); }
+
+.bbn-memos{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap:38px 28px; align-items:start; }
+.bbn-memo{
+  --pin:16px; --pt:#f9f4e7; --pb:#ebe1cb;
+  position:relative; min-width:0; box-sizing:border-box; padding:36px 26px 24px; rotate:var(--bbn-rot, 0deg);
+  font-family:var(--machine); color:#2a2622;
+  background:radial-gradient(ellipse 80% 40% at 50% 0, rgba(255,226,170,.3), transparent 80%), var(--fibre), var(--grain), linear-gradient(var(--pt), var(--pb));
+  box-shadow:0 1px 0 #cdb998, 0 2px 2px rgba(0,0,0,.3), -8px 18px 16px -14px rgba(0,0,0,.6), 8px 18px 16px -14px rgba(0,0,0,.6), 0 26px 30px -20px rgba(20,8,0,.5);
+}
+.bbn-memo.is-c1{ --pt:#f3e6ee; --pb:#e6d3dc; }   /* copie carbone rose */
+.bbn-memo.is-c2{ --pt:#f4efcf; --pb:#e7dfb3; }   /* et jaune */
+.bbn-memo > .bbn-memo-punaise{ left:50%; top:16px; }
+/* Note épinglée : punaise rouge. */
+.bbn-memo.is-epingle > .bbn-memo-punaise{ background:radial-gradient(circle at 34% 28%, #ffe1dc 0 10%, #e0463a 30%, #9e1d14 62%, #5a0d08 90%); }
+.bbn-memo-tete{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 12px; padding-bottom:6px; border-bottom:3px solid #2a2622; }
+.bbn-memo-entete{ font-size:21px; letter-spacing:.12em; text-shadow:0 0 .6px rgba(30,20,10,.55); }
+.bbn-memo-copie{ font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:#7a6f65; }
+.bbn-memo-champs{ display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:baseline; gap:6px 12px; margin:12px 0 0; font-size:15px; }
+.bbn-memo-champs dt{ font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:#6a5f55; }
+.bbn-memo-champs dd{ margin:0; min-width:0; }
+.bbn-memo-de{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
+.bbn-memo .bbn-equipe{ font:15px var(--machine); }
+.bbn-memo-objet{ margin:0; font:400 18px/1.3 var(--machine); overflow-wrap:anywhere; text-shadow:0 0 .6px rgba(30,20,10,.55); }
+.bbn-memo-equipes{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 14px; margin:14px 0 4px; }
+.bbn-memo-logo{ display:block; border-radius:50%; transition:scale .15s; }
+.bbn-memo-logo:hover{ scale:1.1; }
+.bbn-memo-logo img{ display:block; width:56px; height:56px; object-fit:contain; }
+.bbn-fl{ font:400 30px var(--marqueur); color:var(--rouge); }
+.bbn-memo .bbn-texte{ margin-top:12px; font:15px/1.55 var(--machine); color:#2a2622; }
+.bbn-memo .bbn-texte p{ text-align:left; hyphens:manual; }
+.bbn-memo .bbn-texte :is(h1, h2, h3, h4, h5, h6){ font-family:var(--machine); font-weight:400; text-decoration:underline; }
+.bbn-memo .bbn-ech-equipe{ background:rgba(255,255,255,.28); border-style:dashed; border-top-style:solid; }
+.bbn-memo .bbn-ech-titre{ font:400 16px var(--machine); text-transform:uppercase; letter-spacing:.04em; }
+.bbn-memo-pied{ display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:10px 20px; margin-top:18px; }
+.bbn-memo-lien{ font:700 17px var(--main); color:var(--encre); text-decoration:underline; text-decoration-style:wavy; text-decoration-thickness:1px; text-underline-offset:4px; }
+.bbn-memo-lien:hover{ color:var(--rouge); }
+.bbn-tampon{
+  margin-left:auto; padding:1px 12px; rotate:-10deg; border:3px solid rgba(40,130,60,.7); border-radius:6px; pointer-events:none;
+  font:700 19px var(--machine); letter-spacing:.06em; color:rgba(40,130,60,.85); mix-blend-mode:multiply;
+}
+.bbn-tx-plus{
+  display:block; margin:36px auto 0; min-height:44px; padding:10px 24px; border:0; cursor:pointer; rotate:-1.5deg;
+  background:linear-gradient(#ffd6e7, #fbb9d3); box-shadow:0 10px 18px rgba(0,0,0,.35); font:700 18px var(--main); color:#2a2622;
+}
+.bbn-tx-plus:hover, .bbn-tx-plus:focus-visible{ rotate:0deg; }
+
+/* ---------- Téléphone ---------- */
+@media (max-width:600px){
+  .bbn-bandeau{ gap:10px; }
+  .bbn-onglets{ width:100%; gap:4px; }
+  .bbn-onglet{ flex:1 1 auto; padding:5px 8px 6px; font-size:15px; text-transform:none; letter-spacing:0; }
+  .bbn-onglet small{ font-size:10.5px; }
+  .bbn-publier{ margin-left:auto; font-size:15px; padding:2px 12px; }
+  .bbn-texte{ font-size:15.5px; }
+  .bbn-texte p{ text-align:left; }
+  .bbn-date{ margin-left:0; }
+  .al-cartes.bbn-ech-cartes{ grid-template-columns:repeat(auto-fill, minmax(100px, 1fr)); }
+  .bbn-ech-cartes .al-carte, .bbn-ech-cartes .al-carte.a-photo{ min-height:116px; }
+  .al-infos > .bbn-salaire{ font-size:9.5px; padding:1px 4px; }
+  .bbn-memo{ padding:32px 14px 20px; rotate:calc(var(--bbn-rot, 0deg) * .5); }
+  .bbn-memo-entete{ font-size:17px; }
+  .bbn-memo-champs{ grid-template-columns:minmax(0, 1fr); gap:0; }
+  .bbn-memo-champs dd{ margin-bottom:8px; }
+  .bbn-memo-logo img{ width:44px; height:44px; }
+  .bbn-tx-tete{ padding:22px 16px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .bbn-presse-bloc i{ animation:none; }
+  .bbn-onglet, .bbn-publier, .bbn-reessayer, .bbn-galerie a, .bbn-memo-logo, .bbn-tx-plus{ transition:none; }
+}

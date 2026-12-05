@@ -1553,7 +1553,7 @@ body{ overflow-x:hidden; }
   <site-header class="app-header" current-page="calendrier"></site-header>
 
   <div class="filter-band ce-bande">
-    <a class="ce-retour" href="index.html" title="Retour au site">← LNHQ</a>
+    <a class="ce-retour" href="maquettes/babillard.html" title="Retour au babillard de la ligue">← LNHQ</a>
     <button type="button" class="ce-equipe-btn" id="equipeBtn"><img id="equipeLogo" alt=""><span id="equipeNom">Choisir mon équipe</span> ▾</button>
     <div class="ce-seg ce-mode" role="group" aria-label="Accès">
       <button type="button" data-mode="public" aria-pressed="false">👁 Public</button>
@@ -1680,6 +1680,8 @@ body{ overflow-x:hidden; }
   let mode = 'dg';       // 'public' (visiteur, n'importe quelle équipe) ou 'dg' (DG connecté de cette équipe)
   let onglet = 'apercu';
   const estDG = () => mode === 'dg' && !!equipe;
+  // Écrans du bureau : les sections de la ligue (mêmes que le babillard), habillées en écrans. Jamais l'ancien site.
+  const ECRAN = (id, p) => { const q = p ? new URLSearchParams(Object.entries(p).filter(([, v]) => v != null && v !== '')).toString() : ''; return 'maquettes/ecran.html#' + id + (q ? '?' + q : ''); };
 
   async function charger(){
     const url = 'https://docs.google.com/spreadsheets/d/1YBEGww4PDPE2Tqn_vWrIgCbf7XMLhh6iJ9XSMoJDp38/gviz/tq?tqx=out:json&gid=1528349633&headers=0&t=' + Date.now();
@@ -2117,7 +2119,7 @@ body{ overflow-x:hidden; }
     pied.append(el('span', 'ce-serie', entre.length ? `Série cette saison : ${gagnes}-${entre.length - gagnes} ${gagnes >= entre.length - gagnes ? 'pour ' + nom(equipe) : 'pour ' + nom(adv)}` : 'Premier duel de la saison'));
     const soum = el('a', 'ce-btn is-principal', '📷 Soumettre le résultat');
     soum.href = '#'; soum.addEventListener('click', ev => { ev.preventDefault(); toast('Maquette : ouvrirait la soumission du match nº ' + prochain.num + ', déjà rempli.'); });
-    const tv = el('a', 'ce-btn', '📺 LNHQ TV'); tv.href = '../tv.html';
+    const tv = el('a', 'ce-btn', '📺 LNHQ TV'); tv.href = ECRAN('tv');
     if(estDG()) pied.append(soum);
     pied.append(tv);
     h.append(el('div', 'ce-hero-etiquette', 'Prochain match · nº ' + prochain.num), corps, pied);
@@ -4202,7 +4204,7 @@ body{ overflow-x:hidden; }
     };
     const iconeCalendrier = () => { const i = el('i', 'mb-cal'), d = new Date(); i.append(el('small', null, d.toLocaleDateString('fr-CA', { weekday: 'short' }).replace('.', '')), el('b', null, String(d.getDate()))); return i; };
     const depister = (b, adv) => { advDepistage = adv || ''; ouvrirZoom('depistage', b); };
-    const versAlignement = b => estDG() ? page(b, 'Alignement', DG + 'alignement.html') : page(b, 'Alignement', 'equipe.html?team=' + slug + '&vue=alignement');
+    const versAlignement = b => estDG() ? page(b, 'Alignement', DG + 'alignement.html') : page(b, 'Alignement', ECRAN('equipe', { team: slug, vue: 'alignement' }));
 
     // 1. Soumettre un résultat (en tête, et au centre du dock) : rouge s'il y a un match en retard.
     const ret = retards(), prochain = prochainMatch();
@@ -4245,7 +4247,7 @@ body{ overflow-x:hidden; }
     const we = el('button', 'mb-widget'); we.type = 'button';
     we.append(el('small', null, 'Mon équipe'), logo(equipe, 'mb-widget-logo'), el('span', 'mb-grand', fiche(t)),
       el('span', 'mb-widget-sous', (t ? t.pts : 0) + ' pts' + (rangDiv ? ' · ' + ordinal(rangDiv) + ' ' + div.nom.replace('Division ', '') : '')), forme());
-    we.addEventListener('click', () => page(we, nom(equipe), 'equipe.html?team=' + slug));
+    we.addEventListener('click', () => page(we, nom(equipe), ECRAN('equipe', { team: slug })));
     widgets.append(we);
     // Dernier match : résultat en gros, l'adversaire en filigrane.
     const dernier = mesMatchs().filter(x => x.joue).sort((a, b) => b.date.localeCompare(a.date) || Number(b.num) - Number(a.num))[0];
@@ -4259,7 +4261,7 @@ body{ overflow-x:hidden; }
     }
     // À la une : la dernière annonce, avec sa photo (remplie quand le fil arrive).
     const une = el('button', 'mb-widget large mb-une'); une.type = 'button'; une.hidden = true;
-    une.addEventListener('click', () => page(une, 'Annonces', './?fil=annonces'));
+    une.addEventListener('click', () => page(une, 'Annonces', ECRAN('journal', { fil: 'annonces' })));
     widgets.append(une);
     blocs.push(titre('En bref'), widgets);
 
@@ -4272,10 +4274,10 @@ body{ overflow-x:hidden; }
       blocs.push(titre('Mes outils'), g);
     }
     const ligue = el('div', 'mb-apps');
-    [[iconeCalendrier(), 'Calendrier', '', 'calendrier.html'], ['🏆', 'Classement', '#f59f00', 'classement.html'], ['📈', 'Stats', '#12b886', 'stats.html'],
-      ['🚨', 'Résultats', '#e03131', 'resultats.html?equipe=' + equipe], ['📢', 'Annonces', '#fa5252', './?fil=annonces'], ['📰', 'Nouvelles', '#339af0', './?fil=nouvelles'],
-      ['🔄', 'Échanges', '#845ef7', './?fil=transactions'], ['🗞️', 'Gazette', '#5c4033', 'journal'], ['👕', 'Mon équipe', 'var(--ce-couleur)', 'equipe.html?team=' + slug + '&vue=alignement'],
-      ...(estDG() ? [] : [['💰', 'Enchères', '#2f9e44', 'encheres.html']]), ['💵', 'Masse', '#37b24d', 'masse.html'], ['📒', 'Règlements', '#a0522d', 'reglements.html'], ['📺', 'LNHQ TV', '#343a40', 'tv.html'],
+    [[iconeCalendrier(), 'Calendrier', '', ECRAN('calendrier')], ['🏆', 'Classement', '#f59f00', ECRAN('classement')], ['📈', 'Stats', '#12b886', ECRAN('stats')],
+      ['🚨', 'Résultats', '#e03131', ECRAN('resultats', { equipe })], ['📢', 'Annonces', '#fa5252', ECRAN('journal', { fil: 'annonces' })], ['📰', 'Nouvelles', '#339af0', ECRAN('journal', { fil: 'nouvelles' })],
+      ['🔄', 'Échanges', '#845ef7', ECRAN('transactions')], ['🗞️', 'Gazette', '#5c4033', 'journal'], ['👕', 'Mon équipe', 'var(--ce-couleur)', ECRAN('equipe', { team: slug, vue: 'alignement' })],
+      ...(estDG() ? [] : [['💰', 'Enchères', '#2f9e44', ECRAN('encheres')]]), ['💵', 'Masse', '#37b24d', ECRAN('masse')], ['📒', 'Règlements', '#a0522d', ECRAN('reglements')], ['📺', 'LNHQ TV', '#343a40', ECRAN('tv')],
     ].forEach(([icone, nomApp, couleur, url]) => ligue.append(app(icone, nomApp, couleur, b => url === 'journal' ? ouvrirZoom('journal', b) : page(b, nomApp, url))));
     blocs.push(titre('La ligue'), ligue);
 
@@ -4283,8 +4285,8 @@ body{ overflow-x:hidden; }
     const dock = el('nav', 'mb-dock'); dock.setAttribute('aria-label', 'Raccourcis');
     const res = app('📷', 'Résultat', '', b => page(b, ...feuilleMatch()));
     res.classList.add('resultat'); if(ret.length){ res.classList.add('urgent'); res.pastille(ret.length); }
-    dock.append(app(iconeCalendrier(), 'Calendrier', '', b => page(b, 'Calendrier', 'calendrier.html')), app('🔎', 'Dépistage', '#f59f00', b => depister(b)),
-      res, app('📋', 'Alignement', '#1c7ed6', versAlignement), app('🏆', 'Classement', '#f59f00', b => page(b, 'Classement', 'classement.html')));
+    dock.append(app(iconeCalendrier(), 'Calendrier', '', b => page(b, 'Calendrier', ECRAN('calendrier'))), app('🔎', 'Dépistage', '#f59f00', b => depister(b)),
+      res, app('📋', 'Alignement', '#1c7ed6', versAlignement), app('🏆', 'Classement', '#f59f00', b => page(b, 'Classement', ECRAN('classement'))));
     blocs.push(dock);
 
     // Les alertes : notifications et pastilles des apps.
@@ -4374,7 +4376,7 @@ body{ overflow-x:hidden; }
         c.append(tableau(['Équipe', 'PJ', 'V', 'D', 'DP', 'PTS'], R.classement(resultats, dv.equipes).map(x => rangee([[avecLogo(x.code, nom(x.code))], [String(x.pj)], [String(x.v)], [String(x.d)], [String(x.dp)], [String(x.pts), 'fort']], x.code === equipe ? 'moi' : ''))));
         cl.append(c);
       });
-      ligue.after(cl, Object.assign(el('a', 'z-lien', 'Toutes les stats de la ligue →'), { href: 'stats.html' }));
+      ligue.after(cl, Object.assign(el('a', 'z-lien', 'Toutes les stats de la ligue →'), { href: ECRAN('stats') }));
     }).catch(() => zone.replaceChildren(el('p', 'ce-vide', 'Stats indisponibles pour le moment.')));
     return blocs;
   }
@@ -4531,7 +4533,7 @@ body{ overflow-x:hidden; }
     h2h.append(entre.length ? tableau(['Date', 'Match', 'Score'], entre.map(x => rangee([[fCourt.format(parse(x.date))], [x.v + ' @ ' + x.d], [x.bv + ' – ' + x.bd + (x.fin ? ' ' + (R.FINS[x.fin] || '') : ''), 'fort']]))) : el('p', 'ce-vide', 'Premier duel de la saison.'));
     const bas = el('div', 'dz-grille dz-grille-3'); bas.append(joueurs, gardiens, h2h);
     const eq = EQUIPES.get(adv) || {};
-    const lien = Object.assign(el('a', 'z-lien', 'Page de ' + nom(adv) + ' →'), { href: 'equipe.html?team=' + (eq.slug || '') });
+    const lien = Object.assign(el('a', 'z-lien', 'Page de ' + nom(adv) + ' →'), { href: ECRAN('equipe', { team: eq.slug || '' }) });
     return [titreZoom('Dépistage', 'rapport sur l’adversaire'), choix, duel, haut, milieu, bas, lien];
   }
 
@@ -4631,7 +4633,7 @@ body{ overflow-x:hidden; }
       const regl = r ? [el('p', null, r.titre), el('p', null, sansBalises(r.texte))] : [el('p', 'ce-vide', '—')];
       const params = el('dl', 'fiche-infos'); params.style.margin = '0';
       parametres.forEach(x => params.append(el('dt', null, x.libelle), el('dd', null, x.valeur)));
-      const lien = Object.assign(el('a', 'z-lien', 'Tous les règlements →'), { href: 'reglements.html' });
+      const lien = Object.assign(el('a', 'z-lien', 'Tous les règlements →'), { href: ECRAN('reglements') });
       grille.replaceChildren(papier('📅 Dates importantes', -1, ul), papier('📖 Règlement du jour', 1.2, ...regl, lien), papier('⚙️ Paramètres de la ligue', 0.6, params));
       grille.lastChild.style.gridColumn = '1 / -1';
     }).catch(() => grille.replaceChildren(el('p', 'ce-vide', 'Règlements indisponibles pour le moment.')));
@@ -4651,7 +4653,7 @@ body{ overflow-x:hidden; }
     }).catch(() => infos.replaceChildren(el('dd', null, 'Fiche indisponible pour le moment.')));
     const liens = el('div', 'ce-actions');
     const eq = EQUIPES.get(equipe) || {};
-    liens.append(Object.assign(el('a', 'ce-bouton', 'Page de l’équipe'), { href: 'equipe.html?team=' + (eq.slug || '') }));
+    liens.append(Object.assign(el('a', 'ce-bouton', 'Page de l’équipe'), { href: ECRAN('equipe', { team: eq.slug || '' }) }));
     if(estDG()) liens.append(Object.assign(el('a', 'ce-bouton is-principal', 'Modifier ma fiche DG'), { href: 'https://dg.lnhq.ca/profil.html' }));
     return [titreZoom('Fiche', 'l’équipe et son DG'), tete, infos, carteChandail(), liens];
   }
@@ -4719,19 +4721,19 @@ body{ overflow-x:hidden; }
   function pageObjet(type, cible){
     const slug = code => (EQUIPES.get(code) || {}).slug || '';
     if(type === 'tele'){
-      if($('o-tele').querySelector('.tv-live')) return ['LNHQ TV', 'tv.html'];
-      if(cible && cible.closest('#tv-tx')) return ['Transactions', './?fil=transactions'];
-      return ['Annonces et nouvelles', './?fil=annonces'];
+      if($('o-tele').querySelector('.tv-live')) return ['LNHQ TV', ECRAN('tv')];
+      if(cible && cible.closest('#tv-tx')) return ['Transactions', ECRAN('transactions')];
+      return ['Annonces et nouvelles', ECRAN('journal', { fil: 'annonces' })];
     }
     return ({
-      resultats: ['Résultats', 'resultats.html?equipe=' + equipe],
-      meneurs: ['Stats des joueurs', 'stats.html'],
-      calendrier: ['Calendrier', 'calendrier.html'],
-      cartable: estDG() ? ['Alignement', DG + 'alignement.html'] : ['Alignement', 'equipe.html?team=' + slug(equipe) + '&vue=alignement'],
-      effectif: ['Masse salariale', 'masse.html'],
-      reglements: ['Règlements', 'reglements.html'],
+      resultats: ['Résultats', ECRAN('resultats', { equipe })],
+      meneurs: ['Stats des joueurs', ECRAN('stats')],
+      calendrier: ['Calendrier', ECRAN('calendrier')],
+      cartable: estDG() ? ['Alignement', DG + 'alignement.html'] : ['Alignement', ECRAN('equipe', { team: slug(equipe), vue: 'alignement' })],
+      effectif: ['Masse salariale', ECRAN('masse')],
+      reglements: ['Règlements', ECRAN('reglements')],
       ordinateur: ['Espace DG', DG],
-      cellulaire: ['Enchères', 'encheres.html'],
+      cellulaire: ['Enchères', ECRAN('encheres')],
       console: feuilleMatch(),
       enveloppe: estDG() ? feuilleMatch() : null,
       postit: ['2e gardien', DG + 'gardien.html'],
@@ -4881,7 +4883,7 @@ body{ overflow-x:hidden; }
       if(!live.length){ tv.append(el('p', 'ce-vide', 'Aucun match en direct pour l’instant.')); return; }
       const g = el('div', 'tv-live'); g.dataset.n = String(Math.min(4, live.length)); g.style.cssText = `--n:${Math.min(2, live.length)};font-size:16px;container-type:inline-size;aspect-ratio:16/9`;
       live.slice(0, 4).forEach(c => {
-        const a = el('a', 'tv-flux'); a.href = 'tv.html?chaine=' + encodeURIComponent(c.chaine); a.style.color = '#fff';
+        const a = el('a', 'tv-flux'); a.href = ECRAN('tv', { chaine: c.chaine }); a.style.color = '#fff';
         if(c.vignette) a.style.backgroundImage = `url("${c.vignette}")`;
         const qui = el('div', 'tv-qui'); qui.append(logo(c.code), el('b', null, c.dg || c.nom || c.chaine), el('small', null, c.titre || ''));
         a.append(el('span', 'tv-direct', '● DIRECT'), el('span', 'tv-vues', '👁 ' + (c.spectateurs || 0)), qui);
@@ -5030,6 +5032,15 @@ body{ overflow-x:hidden; }
     }
   });
   $('zoomFermer').addEventListener('click', fermerZoom);
+  // L'écran ouvert (maquettes/ecran.html, dans le panneau) demande à revenir au bureau : ✕, ← Bureau ou Échap.
+  window.addEventListener('message', ev => { if(ev.origin === location.origin && ev.data && ev.data.lnhq === 'fermer') fermerZoom(); });
+  // Un lien vers un écran (stats, règlements, page d'équipe…) s'ouvre dans le panneau, le bureau reste derrière.
+  document.addEventListener('click', ev => {
+    const a = ev.target.closest && ev.target.closest('a[href*="maquettes/ecran.html"]');
+    if(!a || ev.defaultPrevented || ev.button || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+    ev.preventDefault();
+    ouvrirZoom('page', a, [a.textContent.replace(/[→›]/g, '').trim() || 'LNHQ', a.getAttribute('href')]);
+  });
   $('zoomFond').addEventListener('click', fermerZoom);
   document.addEventListener('keydown', ev => {
     if(ev.key === 'Escape' && zoomActuel) fermerZoom();
@@ -5047,7 +5058,25 @@ body{ overflow-x:hidden; }
   document.title = 'Centre d’équipe — maquette';
   appliquerTheme();
   appliquerCouleurs();
-  charger().then(() => {
+  // DG connecté (dg.lnhq.ca, session Discord) : le bureau s'ouvre sur SON équipe, sans le choix d'équipe.
+  // Même source que l'accueil de l'Espace DG (/api/moi). Ailleurs (maquette locale, visiteur) : rien, on garde le choix.
+  async function equipeConnectee(){
+    try{
+      const r = await fetch('/api/moi', { cache: 'no-store', credentials: 'same-origin' });
+      if(!r.ok) return '';
+      const m = await r.json();
+      const code = String((m && m.ok && m.code) || '').toUpperCase();
+      return EQUIPES.has(code) ? code : '';
+    }catch(e){ return ''; }
+  }
+  Promise.all([charger(), equipeConnectee()]).then(([, codeDG]) => {
+    if(codeDG){
+      equipe = codeDG; mode = 'dg'; vue = 'equipe';
+      try{ localStorage.setItem('ce_equipe', codeDG); }catch(e){}
+      document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.mode === 'dg')));
+      document.querySelectorAll('[data-vue]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.vue === 'equipe')));
+      appliquerCouleurs();
+    }
     if(!equipe){ vue = 'ligue'; document.querySelectorAll('[data-vue]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.vue === 'ligue'))); ouvrirModal(); }
     semaine = semaineCourante();
     rendreTout();

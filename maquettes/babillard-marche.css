@@ -1,0 +1,443 @@
+/* =========================================================================
+   Babillard LNHQ — module « marché » (préfixe .bbm-)
+   · agents    : page de petites annonces « Joueurs disponibles »
+   · encheres  : avis tapé à la machine, fiches de mise cartonnées, carnet à spirale, feuille de jetons
+   · repechage : feuilles de sélection épinglées, une par ronde
+   · masse     : grand livre comptable (papier vert pâle, filets rouges)
+   ========================================================================= */
+[class*="bbm-"][hidden]{ display:none !important; }
+
+/* ---------- Commun : outils « au stylo » ---------- */
+.bbm-outils{ display:flex; flex-wrap:wrap; align-items:flex-end; gap:14px 24px; margin:20px 0 6px; }
+.bbm-cherche{ flex:1 1 260px; min-width:0; display:flex; align-items:baseline; gap:8px; }
+.bbm-cherche-mot{ flex:none; font:400 17px var(--marqueur); color:var(--rouge); rotate:-3deg; }
+.bbm-cherche-champ{
+  flex:1; min-width:0; width:100%; box-sizing:border-box; padding:2px 4px 3px; border:0; border-radius:0;
+  border-bottom:2px solid rgba(31,58,110,.75); background:transparent; -webkit-appearance:none; appearance:none;
+  font:700 20px/1.25 var(--main); color:var(--encre);
+}
+.bbm-cherche-champ::placeholder{ color:rgba(31,58,110,.45); font-weight:400; }
+.bbm-cherche-champ:focus{ outline:none; border-bottom-color:var(--encre); background:rgba(255,236,150,.25); }
+.bbm-cherche-champ:focus-visible{ outline:2px dashed var(--encre); outline-offset:3px; }
+
+.bbm-filtres{ display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px 18px; }
+.bbm-filtre{ display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-width:0; }
+.bbm-filtre-etiquette{
+  display:inline-block; padding:1px 10px; rotate:-2deg; white-space:nowrap;
+  background:rgba(246,236,196,.95); box-shadow:0 2px 4px rgba(0,0,0,.25);
+  font:700 13.5px var(--main); color:#2a2622;
+}
+.bbm-select{
+  max-width:240px; min-height:36px; padding:4px 28px 4px 9px; border:1.5px solid #6a5f55; border-radius:3px; cursor:pointer;
+  -webkit-appearance:none; appearance:none; font:700 15px var(--main); color:var(--encre);
+  background:linear-gradient(45deg, transparent 50%, #6a5f55 50%) calc(100% - 13px) 55% / 6px 6px no-repeat,
+             linear-gradient(-45deg, transparent 50%, #6a5f55 50%) calc(100% - 8px) 55% / 6px 6px no-repeat, #fffdf6;
+  box-shadow:1px 2px 0 rgba(0,0,0,.12);
+}
+.bbm-select:focus-visible, .bbm-curseur:focus-visible, .bbm-case input:focus-visible{ outline:3px solid #ffd43b; outline-offset:2px; }
+.bbm-filtre.is-curseur{ min-width:200px; }
+.bbm-curseur{ width:100%; min-width:160px; accent-color:var(--rouge); margin:4px 0 0; }
+.bbm-curseur-valeur{ font:700 15px var(--main); color:var(--encre); }
+.bbm-case{ flex-direction:row; align-items:center; gap:8px; cursor:pointer; padding:6px 10px 6px 8px; background:rgba(255,245,157,.75); box-shadow:0 3px 6px rgba(0,0,0,.2); rotate:1deg; }
+.bbm-case input{ width:18px; height:18px; margin:0; accent-color:var(--rouge); cursor:pointer; }
+.bbm-case span{ font:700 15px var(--main); color:#2a2622; white-space:nowrap; }
+
+.bbm-ligne-compte{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 16px; margin:10px 0 2px; }
+.bbm-compte{ font:700 16px var(--main); color:var(--encre); }
+.bbm-maj{ font:12.5px var(--machine); color:#7a6f65; }
+
+.bbm-actualiser{
+  display:inline-flex; align-items:center; gap:7px; min-height:40px; padding:6px 14px; border:0; cursor:pointer; rotate:-1.5deg;
+  background:linear-gradient(#fff59d, #fbe36a); box-shadow:0 6px 12px rgba(0,0,0,.28); font:700 16px var(--main); color:#2a2622;
+  transition:rotate .15s;
+}
+.bbm-actualiser:hover{ rotate:0deg; }
+.bbm-actualiser:focus-visible{ outline:3px solid var(--encre); outline-offset:3px; }
+.bbm-actualiser-icone{ display:inline-block; font-size:19px; line-height:1; }
+.bbm-actualiser.is-loading .bbm-actualiser-icone{ animation:bbm-tourne .9s linear infinite; }
+@keyframes bbm-tourne{ to{ rotate:360deg; } }
+
+.bbm-bouton{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:40px; padding:4px 14px; box-sizing:border-box;
+  border:2.5px solid var(--rouge); border-radius:4px; background:rgba(255,255,255,.35); cursor:pointer; rotate:-1deg;
+  font:700 14px var(--machine); letter-spacing:.06em; text-transform:uppercase; color:var(--rouge); text-decoration:none;
+  transition:background .15s, color .15s;
+}
+.bbm-bouton:hover{ background:var(--rouge); color:#fff8ec; }
+.bbm-bouton:focus-visible{ outline:3px solid #ffd43b; outline-offset:2px; }
+
+/* Chargement : lignes au crayon ; erreur à l'encre rouge. */
+.bbm-charge{ padding:14px 0 4px; }
+.bbm-charge span{ font:700 17px var(--main); color:#8a7d70; }
+.bbm-charge i{ display:block; height:2px; margin:16px 0; opacity:.55; background:repeating-linear-gradient(90deg, #8a7d70 0 14px, transparent 14px 20px); }
+.bbm-charge i:nth-child(3){ width:82%; } .bbm-charge i:nth-child(4){ width:64%; }
+.bbm-erreur{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; padding:12px 0; }
+.bbm-erreur p{ margin:0; font:15px var(--machine); color:var(--rouge); }
+.bbm-vide{ margin:18px 0 0; text-align:center; font:700 17px var(--main); color:#6a5f55; }
+/* Ces mêmes messages posés directement sur le liège : un bout de papier. */
+.bbm-sur-liege{
+  max-width:520px; margin:26px auto 0; box-sizing:border-box; padding:16px 20px; rotate:-.8deg;
+  background:var(--fibre), var(--grain), linear-gradient(#f8eedc, #e9d8bd); box-shadow:0 10px 18px rgba(0,0,0,.35);
+}
+.bbm-note .sans-contrat-note{ margin:12px 2px 0; font:700 14px/1.45 var(--main); color:#5a5047; }
+
+/* Tableaux : on annule le style général de site.css (thead th, tbody td, rayures…). */
+.bbm-defile{ position:relative; max-width:100%; overflow-x:auto; margin-top:10px; overscroll-behavior-x:contain; }
+.bbm-defile:focus-visible{ outline:3px solid #ffd43b; outline-offset:2px; }
+.bbm-tab{ --bbm-papier:#f2e5ce; width:100%; border-collapse:separate; border-spacing:0; font:14px/1.3 var(--machine); color:#2a2622; }
+.bbm-tab thead th{
+  position:static; padding:0; background:transparent; color:inherit; font-weight:400; text-align:center; white-space:nowrap;
+  border-bottom:2px solid #2a2622; cursor:default; user-select:none;
+}
+.bbm-tab thead th:hover{ color:inherit; }
+.bbm-tab tbody td{
+  padding:6px 9px; background:transparent; vertical-align:top; white-space:nowrap; text-align:center;
+  border-bottom:1px dotted rgba(0,0,0,.3);
+}
+.bbm-tab tbody tr:nth-child(even), .bbm-tab tbody tr:hover{ background:transparent; }
+.bbm-tab tbody tr:hover td{ background-image:linear-gradient(rgba(255,220,0,.2), rgba(255,220,0,.2)); }
+/* Colonne joueur / équipe collante pendant le défilement horizontal. */
+.bbm-tab thead th.bbm-col-nom, .bbm-tab tbody td.bbm-col-nom{
+  position:sticky; left:0; z-index:2; text-align:left; background-color:var(--bbm-papier);
+  box-shadow:3px 0 4px -3px rgba(0,0,0,.35);
+}
+.bbm-tab thead th.bbm-col-nom{ z-index:3; }
+.bbm-tab tbody tr:hover td.bbm-col-nom{ background-color:var(--bbm-papier); }
+.bbm-tab .is-num{ font-variant-numeric:tabular-nums; }
+.bbm-tri{
+  all:unset; box-sizing:border-box; display:block; width:100%; padding:7px 9px 6px; cursor:pointer;
+  font:13px var(--machine); letter-spacing:.04em; color:#4a4038; text-align:inherit;
+}
+.bbm-tri:hover{ color:var(--rouge); }
+.bbm-tri:focus-visible{ outline:2px solid var(--encre); outline-offset:-3px; }
+.bbm-tri-marque{ margin-left:4px; color:var(--rouge); }
+
+/* Décompte avant l'ouverture des enchères : petit tableau d'affichage. */
+.bbm-decompte{
+  margin:18px auto 4px; max-width:560px; padding:14px 16px 12px; text-align:center; border-radius:4px;
+  background:linear-gradient(#231a14, #120c08); border:5px solid #5b3a1c; box-shadow:0 10px 20px rgba(0,0,0,.45), inset 0 0 18px rgba(0,0,0,.8);
+  color:#f6e7c8;
+}
+.bbm-decompte-titre{ margin:0 0 10px; font:15px var(--machine); letter-spacing:.08em; text-transform:uppercase; }
+.bbm-decompte-cases{ display:flex; justify-content:center; gap:clamp(6px, 2vw, 14px); }
+.bbm-decompte-case{ display:flex; flex-direction:column; align-items:center; min-width:58px; padding:6px 4px; background:#0a0705; border-radius:3px; box-shadow:inset 0 0 6px #000; }
+.bbm-decompte-case strong{ font:700 clamp(26px, 7vw, 40px)/1.05 'Courier New', monospace; color:#ffb43b; text-shadow:0 0 8px rgba(255,160,40,.7); font-variant-numeric:tabular-nums; }
+.bbm-decompte-case span{ font:11px var(--machine); text-transform:uppercase; letter-spacing:.06em; opacity:.8; }
+.bbm-decompte-date{ margin:10px 0 0; font:700 14px var(--main); opacity:.9; }
+
+/* =========================================================================
+   1. Agents libres : page de petites annonces
+   ========================================================================= */
+.bb-grand.bbm-pa{ max-width:1180px; --papier-haut:#f4efe3; --papier-bas:#e6ddc9; }
+.bbm-pa-tete{ text-align:center; padding-bottom:12px; border-bottom:4px double #2b241d; }
+.bbm-pa-rubrique{ margin:0; font:700 12px system-ui, sans-serif; letter-spacing:.16em; text-transform:uppercase; color:var(--rouge); }
+.bbm-pa-titre{ margin:4px 0 2px; font:900 clamp(30px, 6.5vw, 58px)/1 var(--journal); color:#1d1813; letter-spacing:-.01em; }
+.bbm-pa-sous{ margin:6px 0 0; font:italic 15px var(--journal); color:#5a5047; }
+.bbm-tab-pa{ --bbm-papier:#efe8d8; }
+.bbm-tab-pa .bbm-nom{ font:700 15.5px var(--journal); color:#1d1813; text-decoration:none; }
+.bbm-tab-pa .bbm-nom:hover{ color:var(--rouge); text-decoration:underline; }
+.bbm-tab-pa .bbm-nom:focus-visible{ outline:2px solid var(--encre); outline-offset:2px; }
+.bbm-tab-pa .is-salaire{ text-align:right; }
+.bbm-tab td.bbm-surligne, .bbm-tab th.bbm-surligne{
+  background-image:linear-gradient(transparent 14%, rgba(255,226,0,.55) 14% 88%, transparent 88%);
+}
+.bbm-tab td.bbm-surligne{ font-size:16px; color:#1d1813; }
+.bbm-tab tbody tr:hover td.bbm-surligne{ background-image:linear-gradient(transparent 14%, rgba(255,226,0,.7) 14% 88%, transparent 88%); }
+.bbm-tab tbody tr.a-enchere td.bbm-col-nom{ box-shadow:inset 4px 0 0 #e8590c, 3px 0 4px -3px rgba(0,0,0,.35); }
+.bbm-drapeau{ display:inline-block; vertical-align:middle; border-radius:2px; box-shadow:0 0 0 1px rgba(0,0,0,.15); filter:sepia(.15); }
+/* Pastille d'enchère : autocollant orange sous le nom (violet pour un tirage au sort). */
+.bbm-pastille{
+  display:flex; align-items:center; gap:4px; width:max-content; margin-top:4px; padding:2px 8px 2px 4px; border-radius:999px;
+  background:#e8590c; color:#fff; text-decoration:none; font:600 11.5px/1.3 system-ui, sans-serif; rotate:-1deg;
+  box-shadow:0 1px 2px rgba(0,0,0,.3);
+}
+.bbm-pastille:hover{ filter:brightness(1.08); }
+.bbm-pastille:focus-visible{ outline:2px solid var(--encre); outline-offset:2px; }
+.bbm-pastille img{ width:16px; height:16px; object-fit:contain; background:rgba(255,255,255,.85); border-radius:50%; }
+.bbm-pastille.is-tirage{ background:#7048e8; }
+.bbm-pastille-temps{ font-variant-numeric:tabular-nums; }
+
+/* =========================================================================
+   2. Enchères : avis, fiches de mise, jetons, carnet d'historique
+   ========================================================================= */
+.bbm-ench{ max-width:1240px; margin:0 auto; }
+.bb-grand.bbm-avis{ max-width:1000px; }
+.bbm-avis-sur{ margin:0; font:13px var(--machine); letter-spacing:.14em; text-transform:uppercase; color:#6a5f55; text-align:center; }
+.bbm-avis-titre{ margin:6px 0 10px; font:400 clamp(22px, 4.6vw, 34px)/1.15 var(--machine); letter-spacing:.1em; text-transform:uppercase; text-align:center; }
+.bbm-regles{ margin:0 auto; max-width:64ch; padding:8px 0; border-top:1px dashed #6a5f55; border-bottom:1px dashed #6a5f55; text-align:center; font:15px/1.5 var(--machine); }
+.bbm-avis-barre{ display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px 24px; margin-top:20px; }
+.bbm-lancer{
+  display:inline-flex; align-items:center; gap:6px; padding:12px 18px; rotate:-2deg; text-decoration:none;
+  background:linear-gradient(#ffd6e7, #fbb9d3); box-shadow:0 8px 14px rgba(0,0,0,.3); font:700 19px var(--main); color:#2a2622; transition:rotate .2s;
+}
+.bbm-lancer:hover{ rotate:0deg; }
+.bbm-lancer:focus-visible{ outline:3px solid var(--encre); outline-offset:3px; }
+.bbm-lancer-plus{ font:400 24px/1 var(--marqueur); color:var(--rouge); }
+.bbm-avis .bbm-ligne-compte{ margin-top:16px; }
+
+.bbm-ench-page{ display:grid; grid-template-columns:minmax(0, 1fr); gap:34px; align-items:start; margin-top:34px; }
+.bbm-ench-principal{ display:flex; flex-direction:column; gap:34px; min-width:0; }
+.bbm-bloc{ min-width:0; }
+.bbm-h{ margin:0 0 18px; font-size:19px; }
+.bbm-h-compte{ font-weight:400; font-size:15px; color:#6a5f55; }
+
+/* Fiche de mise : fiche cartonnée lignée, épinglée. */
+.bbm-fiches{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap:30px 22px; padding-top:6px; }
+.bbm-fiche{
+  --pin:16px; position:relative; display:flex; flex-direction:column; gap:11px; min-width:0; box-sizing:border-box; padding:34px 16px 16px;
+  scroll-margin-top:96px; color:#2a2622; rotate:-.7deg; transition:box-shadow .3s;
+  background:
+    linear-gradient(transparent 24px, rgba(190,50,40,.45) 24px 25.5px, transparent 25.5px),
+    repeating-linear-gradient(180deg, transparent 0 23px, rgba(70,110,170,.16) 23px 24px) 0 26px / 100% calc(100% - 26px) no-repeat,
+    radial-gradient(ellipse 80% 40% at 50% 0, rgba(255,226,170,.3), transparent 80%),
+    var(--fibre), linear-gradient(#fdfbf4, #efeadc);
+  box-shadow:0 1px 0 #d6cdb6, 0 2px 2px rgba(0,0,0,.3), -8px 18px 16px -14px rgba(0,0,0,.6), 8px 18px 16px -14px rgba(0,0,0,.6), 0 26px 30px -20px rgba(20,8,0,.5);
+}
+.bbm-fiche:nth-child(3n+2){ rotate:.6deg; } .bbm-fiche:nth-child(3n){ rotate:-.2deg; }
+.bbm-fiche > .bb-punaise.haut{ top:13px; }
+.bbm-fiche.is-tirage{
+  background:
+    linear-gradient(transparent 24px, rgba(112,72,232,.45) 24px 25.5px, transparent 25.5px),
+    repeating-linear-gradient(180deg, transparent 0 23px, rgba(112,72,232,.13) 23px 24px) 0 26px / 100% calc(100% - 26px) no-repeat,
+    var(--fibre), linear-gradient(#f4effc, #e5dcf5);
+}
+.bbm-fiche.is-ciblee, .bbm-groupe.is-ciblee{ box-shadow:0 0 0 4px #ffd43b, 0 0 22px 6px rgba(255,212,59,.65), 0 20px 28px -16px rgba(0,0,0,.6); }
+.bbm-fiche-joueur .bbm-joueur{ display:block; font:400 21px/1.15 var(--marqueur); color:var(--encre); overflow-wrap:anywhere; }
+.bbm-fiche-joueur > span{ font:13px var(--machine); color:#6a5f55; }
+.bbm-logo{ width:40px; height:40px; object-fit:contain; flex-shrink:0; }
+.bbm-meneur{ display:flex; align-items:center; gap:12px; }
+.bbm-qui{ flex:1; min-width:0; }
+.bbm-qui strong{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:700 17px var(--main); }
+.bbm-etiq{ display:block; font:11px var(--machine); text-transform:uppercase; letter-spacing:.06em; color:#6a5f55; }
+.bbm-montant{ text-align:right; }
+.bbm-montant strong{ display:block; font:400 31px/1 var(--marqueur); color:var(--rouge); }
+.bbm-montant span{ font:12px var(--machine); color:#6a5f55; }
+.bbm-egalite{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; }
+.bbm-egalite .bbm-etiq{ width:100%; }
+.bbm-egalite-eq{ display:inline-flex; align-items:center; gap:6px; font:700 15px var(--main); }
+.bbm-egalite-eq .bbm-logo{ width:24px; height:24px; }
+/* Compte à rebours : bande de ruban-cache. */
+.bbm-chrono{
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; padding:6px 10px; rotate:-.6deg;
+  background:rgba(246,236,196,.92); box-shadow:0 2px 4px rgba(0,0,0,.2);
+}
+.bbm-chrono > span:first-child{ font:11.5px var(--machine); text-transform:uppercase; letter-spacing:.05em; color:#6a5f55; }
+.bbm-reste{ font:700 18px var(--machine); color:var(--rouge); font-variant-numeric:tabular-nums; }
+.bbm-fin{ margin-left:auto; font:700 13.5px var(--main); color:#5a5047; }
+.bbm-tirage-titre{ font:700 15.5px var(--main); color:#6741d9; }
+.bbm-mises{ list-style:none; margin:0; padding:0; font:12.5px var(--machine); }
+.bbm-mises li{ display:grid; grid-template-columns:minmax(0, 1fr) auto auto; gap:10px; padding:3px 0; border-bottom:1px dotted rgba(0,0,0,.3); }
+.bbm-mises li > span:first-child{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bbm-mises li:first-child{ color:#1d1813; text-shadow:0 0 .7px #1d1813; }
+.bbm-mises time{ color:#7a6f65; min-width:7.5em; text-align:right; }
+.bbm-pied{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; font:700 14px/1.35 var(--main); color:#5a5047; }
+
+/* Jetons des équipes : comptés sur une feuille quadrillée. */
+.bb-grand.bbm-jetons-feuille{ max-width:none; margin:0; rotate:.3deg; padding-bottom:30px; }
+.bbm-jetons{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px 14px; }
+.bbm-tuile{ display:flex; align-items:center; gap:8px; min-width:0; padding:4px 2px 6px; border-bottom:1.5px dashed rgba(31,58,110,.3); }
+.bbm-tuile .bbm-logo{ width:28px; height:28px; }
+.bbm-tuile-texte{ display:flex; flex-direction:column; min-width:0; line-height:1.15; }
+.bbm-tuile-nom{ font:700 13px var(--main); color:#5a5047; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bbm-dispo{ align-self:flex-start; font:400 21px/1.1 var(--marqueur); color:var(--encre); }
+.bbm-tuile.is-active .bbm-dispo{ padding:0 6px; border:2px solid rgba(190,40,30,.75); border-radius:52% 46% 55% 48% / 56% 50% 46% 52%; color:var(--rouge); }
+.bbm-tuile-detail{ font:11px var(--machine); color:#6a5f55; }
+
+/* Historique : carnet à spirale. */
+.bbm-carnet{
+  position:relative; min-width:0; order:2; box-sizing:border-box; padding:40px 14px 16px; color:#2a2622;
+  background:
+    radial-gradient(circle at 50% 78%, #3a2a1a 0 3.4px, transparent 4px) 4% 0 / 24px 22px repeat-x,
+    linear-gradient(90deg, transparent 0 8px, #6f757b 8px 9.5px, #eef1f3 9.5px 12px, #8e959b 12px 14.5px, transparent 14.5px) 4% 2px / 24px 20px repeat-x,
+    repeating-linear-gradient(180deg, transparent 0 25px, rgba(70,110,170,.22) 25px 26px) 0 36px / 100% calc(100% - 36px) no-repeat,
+    var(--fibre), var(--grain), linear-gradient(#fbf7ec, #ece2cc);
+  box-shadow:0 2px 2px rgba(0,0,0,.3), -10px 22px 18px -16px rgba(0,0,0,.6), 10px 22px 18px -16px rgba(0,0,0,.6);
+  rotate:-.4deg;
+}
+.bbm-carnet-titre{ margin:0 0 10px; font:400 25px var(--marqueur); color:var(--rouge); }
+.bbm-fil{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; }
+.bbm-groupe{ border-left:4px solid #b4a99a; padding-left:6px; scroll-margin-top:96px; }
+.bbm-groupe.is-en-cours{ border-left-color:#e8590c; }
+.bbm-groupe.is-terminee{ border-left-color:#2f9e44; }
+.bbm-groupe.is-annulee{ opacity:.6; }
+.bbm-groupe-tete{ display:flex; align-items:center; gap:9px; padding:6px 2px; cursor:pointer; list-style:none; }
+.bbm-groupe-tete::-webkit-details-marker{ display:none; }
+.bbm-groupe-tete::after{ content:'▸'; font-size:12px; color:#7a6f65; transition:transform .15s; }
+details[open] > .bbm-groupe-tete::after{ transform:rotate(90deg); }
+.bbm-groupe-tete:focus-visible{ outline:2px solid var(--encre); outline-offset:1px; }
+.bbm-groupe-tete .bbm-logo{ width:28px; height:28px; }
+.bbm-groupe-titre{ flex:1; min-width:0; line-height:1.25; }
+.bbm-groupe-titre .bbm-joueur{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:700 15px var(--main); color:var(--encre); }
+.bbm-groupe-titre span{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:12px var(--machine); color:#6a5f55; }
+.bbm-montant-petit{ font:400 17px var(--marqueur); color:var(--rouge); }
+.bbm-fil-mises{ list-style:none; margin:0; padding:0 4px 6px 14px; }
+.bbm-evt{ display:flex; align-items:center; gap:9px; padding:5px 0; border-bottom:1px dotted rgba(0,0,0,.22); }
+.bbm-evt:last-child{ border-bottom:0; }
+.bbm-evt .bbm-logo{ width:20px; height:20px; }
+.bbm-evt-corps{ flex:1; min-width:0; font:13.5px/1.3 var(--main); }
+.bbm-evt-texte{ display:block; overflow-wrap:anywhere; }
+.bbm-evt time{ display:block; font:11.5px var(--machine); color:#7a6f65; }
+.bbm-evt .bbm-montant-petit{ font-size:15px; }
+.bbm-lien-carnet{
+  all:unset; display:block; margin:0 6px 8px 14px; cursor:pointer; font:700 14px var(--main); color:var(--encre);
+  text-decoration:underline; text-decoration-style:wavy; text-decoration-color:rgba(31,58,110,.4); text-underline-offset:3px;
+}
+.bbm-lien-carnet:hover{ color:var(--rouge); }
+.bbm-lien-carnet:focus-visible{ outline:2px solid var(--encre); outline-offset:2px; }
+@media (min-width:1000px){
+  .bbm-ench-page{ grid-template-columns:320px minmax(0, 1fr); }
+  .bbm-carnet{ order:0; position:sticky; top:64px; max-height:calc(100vh - 96px); overflow-y:auto; overscroll-behavior:contain; }
+}
+
+/* ---------- Tirage au sort en direct (plein écran) ---------- */
+.bbm-tirage{
+  position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:16px; box-sizing:border-box;
+  border:0; background:transparent; display:flex; align-items:center; justify-content:center; overflow:hidden; color:#2a2622;
+}
+.bbm-tirage:not([open]){ display:none; }
+.bbm-tirage::backdrop{ background:rgba(10,6,3,.88); }
+.bbm-tirage-boite{
+  position:relative; z-index:1; width:min(640px, 100%); box-sizing:border-box; padding:24px 18px 18px; text-align:center;
+  display:flex; flex-direction:column; align-items:center; gap:12px; border-radius:5px;
+  background:radial-gradient(ellipse 70% 200px at 50% 0, rgba(255,226,170,.5), transparent 80%), var(--fibre), var(--grain), linear-gradient(#fbf3df, #ecdcbc);
+  box-shadow:0 0 0 6px #b98a35, 0 0 0 8px #6e4a0e, 0 24px 50px rgba(0,0,0,.6);
+}
+.bbm-tirage-sur{ margin:0; font:400 21px var(--marqueur); color:#6741d9; letter-spacing:.04em; }
+.bbm-tirage-boite > .bbm-joueur{ font:400 clamp(22px, 6vw, 32px)/1.15 var(--marqueur); color:var(--encre); }
+.bbm-tirage-fenetre{
+  position:relative; width:100%; height:150px; overflow:hidden; border-radius:6px;
+  background:linear-gradient(#2a1d12, #140d07); box-shadow:inset 0 0 0 4px #b98a35, inset 0 0 0 6px #6e4a0e, inset 0 6px 18px rgba(0,0,0,.8);
+  -webkit-mask-image:linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+  mask-image:linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+}
+.bbm-tirage-ruban{ position:absolute; top:0; left:0; height:100%; display:flex; will-change:transform; }
+.bbm-tirage-case{
+  flex:0 0 132px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+  font:700 13px var(--main); color:#f6ead6; white-space:nowrap;
+}
+.bbm-tirage-case .bbm-logo{ width:76px; height:76px; transition:transform .12s ease; filter:drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+.bbm-tirage-case.is-sous .bbm-logo{ transform:scale(1.12); }
+.bbm-tirage-case.is-gagnant{ background:rgba(255,212,59,.22); box-shadow:inset 0 0 0 3px #ffd43b; border-radius:8px; }
+.bbm-tirage-case.is-gagnant .bbm-logo{ animation:bbm-pop .6s ease 2; }
+@keyframes bbm-pop{ 50%{ transform:scale(1.18); } }
+.bbm-tirage-repere{ position:absolute; top:0; bottom:0; left:50%; width:3px; transform:translateX(-50%); background:var(--rouge); box-shadow:0 0 10px #ff5a3a; }
+.bbm-tirage-repere::before, .bbm-tirage-repere::after{ content:''; position:absolute; left:50%; transform:translateX(-50%); border-left:9px solid transparent; border-right:9px solid transparent; }
+.bbm-tirage-repere::before{ top:0; border-top:11px solid var(--rouge); }
+.bbm-tirage-repere::after{ bottom:0; border-bottom:11px solid var(--rouge); }
+.bbm-tirage-etat{ margin:0; min-height:1.4em; font:700 16px var(--main); color:#5a5047; }
+.bbm-tirage.is-fini .bbm-tirage-etat{ font-size:clamp(18px, 4.6vw, 24px); color:#1d1813; }
+.bbm-tirage.is-fini .bbm-tirage-repere{ opacity:.35; }
+.bbm-tirage-fermer{
+  min-height:40px; padding:7px 20px; border:0; border-radius:3px; cursor:pointer;
+  font:700 14px/1 'Cinzel', Georgia, serif; letter-spacing:.06em; color:#4d3410; text-shadow:0 1px 0 rgba(255,236,170,.7);
+  background:linear-gradient(135deg, #8a6a2a, #e6c470 32%, #a47f32 58%, #f0d58b 80%, #8a6a2a); box-shadow:0 4px 10px rgba(0,0,0,.45);
+}
+.bbm-tirage-fermer:hover{ filter:brightness(1.1); }
+.bbm-tirage-fermer:focus-visible{ outline:3px solid var(--encre); outline-offset:3px; }
+.bbm-confetti{ position:absolute; top:-12px; z-index:2; width:9px; height:14px; border-radius:2px; pointer-events:none; animation:bbm-chute linear forwards; }
+@keyframes bbm-chute{ to{ top:105%; transform:rotate(720deg) translateX(40px); } }
+
+/* =========================================================================
+   3. Repêchage : feuilles de sélection, une par ronde
+   ========================================================================= */
+.bbm-rep{ max-width:1200px; margin:0 auto; }
+.bb-grand.bbm-rep-tete{ max-width:1000px; text-align:center; }
+.bbm-rep-sur{ margin:0; font:13px var(--machine); letter-spacing:.14em; text-transform:uppercase; color:#6a5f55; }
+.bbm-rep-titre{ margin:4px 0 0; font:400 clamp(36px, 8vw, 64px)/1 var(--marqueur); color:var(--rouge); rotate:-1.5deg; }
+.bbm-rep-sous{ margin:8px 0 0; font:700 16px var(--main); color:#5a5047; }
+.bbm-rep-tete .bbm-outils, .bbm-rep-tete .bbm-ligne-compte{ text-align:left; }
+.bb-mur.bbm-rondes{ grid-template-columns:repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap:34px 24px; align-items:start; margin-top:30px; }
+.bbm-rondes > .bb-epingle > .bb-feuille{ --pt:#faf6ec; --pb:#eee5d2; }
+.bbm-ronde{ padding:34px 14px 16px; color:#2a2622; }
+.bbm-ronde-tete{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding-bottom:6px; border-bottom:2.5px solid #2a2622; }
+.bbm-ronde-nom{ margin:0; font:400 26px/1 var(--marqueur); color:var(--rouge); }
+.bbm-ronde-compte{ font:700 14px var(--main); color:#6a5f55; }
+.bbm-tab-rep{ width:100%; table-layout:fixed; border-collapse:collapse; font:14px var(--machine); }
+.bbm-tab-rep thead th{
+  position:static; padding:7px 6px 5px; background:transparent; color:#6a5f55; font:12px var(--machine); text-align:left;
+  border-bottom:1px solid rgba(0,0,0,.45); cursor:default; box-shadow:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.bbm-tab-rep thead th:hover{ color:#6a5f55; }
+.bbm-tab-rep tbody td{
+  position:static; padding:5px 6px; background:transparent; box-shadow:none; vertical-align:middle; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis; border-bottom:1px solid rgba(70,110,170,.25);
+}
+.bbm-tab-rep tbody tr:nth-child(even){ background:transparent; }
+.bbm-tab-rep tbody tr:hover, .bbm-tab-rep tbody tr:hover td:first-child{ background:rgba(255,226,0,.18); }
+.bbm-tab-rep .is-num{ text-align:right; font-variant-numeric:tabular-nums; }
+.bbm-tab-rep th:nth-child(1), .bbm-tab-rep td:nth-child(1){ width:44px; }
+.bbm-tab-rep th:nth-child(2), .bbm-tab-rep td:nth-child(2){ width:84px; }
+.bbm-tab-rep th:nth-child(4), .bbm-tab-rep td:nth-child(4){ width:52px; }
+.bbm-tab-rep th:nth-child(5), .bbm-tab-rep td:nth-child(5){ width:52px; }
+.bbm-choix{ color:#8a7d70; }
+.bbm-eq{ display:flex; align-items:center; gap:7px; }
+.bbm-eq img{ width:20px; height:20px; object-fit:contain; flex-shrink:0; }
+.bbm-eq-lien{ color:#2a2622; font-weight:700; text-decoration:none; }
+a.bbm-eq-lien:hover{ color:var(--rouge); text-decoration:underline; }
+a.bbm-eq-lien:focus-visible{ outline:2px solid var(--encre); outline-offset:2px; }
+.bbm-rep-joueur{ font:700 16px var(--main); color:var(--encre); }
+.bbm-rep-pos{ font-size:13px; }
+.bbm-rep-ovr{ font:400 16px var(--marqueur); color:var(--rouge); }
+@media (max-width:600px){
+  .bbm-tab-rep th, .bbm-tab-rep td{ padding-left:4px; padding-right:4px; }
+  .bbm-tab-rep th:nth-child(1), .bbm-tab-rep td:nth-child(1){ width:36px; }
+  .bbm-tab-rep th:nth-child(2), .bbm-tab-rep td:nth-child(2){ width:72px; }
+  .bbm-tab-rep th:nth-child(4), .bbm-tab-rep td:nth-child(4){ width:40px; }
+  .bbm-tab-rep th:nth-child(5), .bbm-tab-rep td:nth-child(5){ width:44px; }
+  .bbm-ronde{ padding-left:10px; padding-right:10px; }
+  .bbm-rep-joueur{ font-size:15px; }
+}
+
+/* =========================================================================
+   4. Masse salariale : le grand livre
+   ========================================================================= */
+.bb-grand.bbm-livre{
+  max-width:1180px; --papier-haut:#eef2df; --papier-bas:#dfe6c9;
+  background:
+    linear-gradient(90deg, transparent 18px, rgba(190,50,40,.35) 18px 19.5px, transparent 19.5px 22px, rgba(190,50,40,.35) 22px 23.5px, transparent 23.5px),
+    radial-gradient(ellipse 60% 220px at 50% 0, rgba(255,236,190,.4), transparent 80%),
+    radial-gradient(120% 90% at 50% 40%, transparent 70%, rgba(90,90,40,.16)),
+    var(--fibre), var(--grain), linear-gradient(var(--papier-haut), var(--papier-bas));
+}
+.bbm-livre-tete{ text-align:center; padding-bottom:10px; border-bottom:3px double #2f5d3a; }
+.bbm-livre-sur{ margin:0; font:13px var(--machine); letter-spacing:.14em; text-transform:uppercase; color:#4f6b50; }
+.bbm-livre-titre{ margin:6px 0 4px; font:900 clamp(24px, 4.6vw, 38px)/1.1 var(--journal); color:#1f3524; letter-spacing:.02em; }
+.bbm-livre-sous{ margin:0; font:italic 15px var(--journal); color:#4a5a48; }
+.bbm-tab-livre{ --bbm-papier:#e9eed8; font-size:14px; }
+.bbm-tab-livre thead th{ border-top:2px solid #2f5d3a; border-bottom:2px solid #2f5d3a; background:rgba(47,93,58,.1); }
+.bbm-tab-livre thead th.bbm-col-nom{ background-color:#dfe7cf; }
+.bbm-tab-livre .bbm-tri{ color:#1f3524; }
+.bbm-tab-livre tbody td{ text-align:right; border-bottom:1px solid rgba(60,110,140,.32); border-right:1px solid rgba(190,50,40,.28); }
+.bbm-tab-livre thead th{ border-right:1px solid rgba(190,50,40,.28); }
+.bbm-tab-livre tbody td.bbm-col-nom{ text-align:left; font:700 15px var(--main); }
+.bbm-tab-livre .bbm-eq-lien{ font:inherit; color:#1f3524; }
+.bbm-livre-logo{ width:20px; height:20px; object-fit:contain; vertical-align:-5px; margin-right:7px; }
+.bbm-tab td.bbm-masse, .bbm-tab th.bbm-masse{ background-image:linear-gradient(rgba(255,226,0,.45), rgba(255,226,0,.45)); }
+.bbm-tab td.bbm-masse{ font-weight:700; color:#1d1813; text-shadow:0 0 .6px #1d1813; }
+.bbm-tab tbody tr:hover td.bbm-masse{ background-image:linear-gradient(rgba(255,226,0,.62), rgba(255,226,0,.62)); }
+.bbm-vert{ color:#2b7a3e; text-shadow:0 0 .5px #2b7a3e; }
+.bbm-rouge{ color:var(--rouge); text-shadow:0 0 .5px var(--rouge); }
+.bbm-etoile{ cursor:help; }
+
+/* ---------- Téléphone ---------- */
+@media (max-width:600px){
+  .bbm-outils{ gap:12px 16px; }
+  .bbm-cherche{ flex-basis:100%; }
+  .bbm-select{ max-width:100%; }
+  .bbm-filtre.is-curseur{ min-width:0; flex:1 1 180px; }
+  .bbm-tab{ font-size:13px; }
+  .bbm-tab tbody td{ padding:5px 7px; }
+  .bbm-tri{ padding:6px 7px 5px; }
+  .bbm-regles{ font-size:13px; }
+  .bbm-lancer{ font-size:17px; padding:10px 14px; }
+  .bbm-jetons{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .bbm-fiche{ padding-left:13px; padding-right:13px; }
+  .bbm-montant strong{ font-size:27px; }
+  .bbm-decompte-case{ min-width:0; flex:1; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .bbm-actualiser, .bbm-lancer, .bbm-fiche, .bbm-groupe-tete::after, .bbm-tirage-case .bbm-logo{ transition:none; }
+  .bbm-actualiser.is-loading .bbm-actualiser-icone, .bbm-tirage-case.is-gagnant .bbm-logo, .bbm-confetti{ animation:none; }
+  .bbm-confetti{ display:none; }
+}

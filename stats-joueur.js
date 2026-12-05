@@ -134,11 +134,14 @@
     const bas = el('div', 'sj-bas');
     bas.append(el('span', null, info.salaire ? millions(info.salaire) + ' (2026-27)' : ''));
     // Déjà sur la page Stats : le premier lien mène plutôt à son équipe.
-    const surStats = /stats\.html$/.test(location.pathname);
+    // Babillard (maquette) : window.LNHQ_LIENS donne les adresses de ses feuilles à la place des pages.
+    const L = window.LNHQ_LIENS;
+    const surStats = L ? !!(window.BB && window.BB.ouvert === 'stats') : /stats\.html$/.test(location.pathname);
     const liens = el('span', 'sj-liens');
     if(!surStats || eq){
       const lien = el('a', null, surStats ? 'Son équipe →' : 'Stats →');
-      lien.href = surStats ? 'equipe.html?team=' + eq.slug + '&joueur=' + encodeURIComponent(id) : 'stats.html?joueur=' + encodeURIComponent(id);
+      lien.href = surStats ? (L ? L.equipe(eq.slug, id) : 'equipe.html?team=' + eq.slug + '&joueur=' + encodeURIComponent(id))
+        : (L ? L.stats(id) : 'stats.html?joueur=' + encodeURIComponent(id));
       liens.append(lien);
     }
     // Fiche complète des ratings : page privée (Access), donc pour les DG.

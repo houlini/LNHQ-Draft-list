@@ -1,0 +1,268 @@
+/* Habillage « écran » du module babillard-ligue (voir ecran.css).
+   Répertoire des DG → annuaire de cartes de contact ; règlements → lecteur de documents ;
+   inscription → carte d'appel à l'action ; LNHQ TV → régie vidéo sombre à pastilles claires. */
+
+/* Bouton de laiton → pastille d'action */
+.theme-ecran .bbl-laiton{
+  min-height:40px; padding:0 18px; border-radius:999px; font:600 14.5px/1 var(--ui); letter-spacing:.02em; text-shadow:none;
+  color:#fff; background:var(--e-accent); box-shadow:0 2px 6px rgba(11,95,214,.3); transition:background .15s;
+}
+.theme-ecran .bbl-laiton:hover{ filter:none; background:var(--e-accent-fonce); }
+
+/* =========================================================================
+   1. Répertoire des DG : annuaire de cartes de contact
+   (hors .bb-grand : le tableau à lettres devient lui-même un écran clair)
+   ========================================================================= */
+.theme-ecran .bbl-dg{
+  padding:clamp(16px, 3vw, 30px) clamp(12px, 3vw, 30px) clamp(20px, 3vw, 32px);
+  border:clamp(6px, 1vw, 12px) solid #0b0f15; border-radius:18px;
+  background:linear-gradient(165deg, rgba(255,255,255,.9) 0 28%, rgba(255,255,255,0) 28.2%) top left / 100% 46% no-repeat, var(--e-fond);
+  background-blend-mode:soft-light, normal;
+  box-shadow:0 0 0 1px #2b333e, 0 1px 0 1px #3a4350, 0 30px 70px -10px rgba(0,0,0,.75);
+  font-family:var(--ui); color:var(--e-texte);
+}
+.theme-ecran .bbl-dg-tete{ margin-bottom:18px; }
+.theme-ecran .bbl-dg-titre{ font:800 clamp(26px, 4.4vw, 40px)/1.05 var(--ui-titre); letter-spacing:.06em; text-transform:uppercase; color:var(--e-texte); }
+.theme-ecran .bbl-dg-sous{ margin-top:4px; font:500 14px var(--ui); letter-spacing:.06em; text-transform:uppercase; color:var(--e-doux); }
+.theme-ecran .bbl-dg-outils{ gap:10px; }
+/* Bande de papier collée → champ de recherche */
+.theme-ecran .bbl-dg-cherche{
+  padding:0 12px; border:1.5px solid var(--e-ligne-forte); border-radius:10px; background:#fff; box-shadow:none; color:var(--e-doux);
+}
+.theme-ecran .bbl-dg-cherche:focus-within{ border-color:var(--e-accent); box-shadow:0 0 0 3px var(--e-accent-doux); }
+.theme-ecran .bbl-dg-cherche svg{ opacity:1; }
+.theme-ecran .bbl-dg-cherche input{ height:40px; border-bottom:0; font:500 16px var(--ui); color:var(--e-texte); }
+.theme-ecran .bbl-dg-cherche input::placeholder{ color:#8a98a8; }
+.theme-ecran .bbl-dg-actu{ color:var(--e-texte); background:#fff; box-shadow:inset 0 0 0 1.5px var(--e-ligne-forte); }
+.theme-ecran .bbl-dg-actu:hover{ color:var(--e-accent-fonce); background:var(--e-accent-doux); }
+.theme-ecran .bbl-dg-etat{ font:500 13px var(--ui); letter-spacing:.06em; color:var(--e-doux); }
+.theme-ecran .bbl-dg-maj{ letter-spacing:.02em; }
+.theme-ecran .bbl-dg-message{ font:500 16px var(--ui); letter-spacing:0; color:var(--e-doux); }
+.theme-ecran .bbl-dg-grille{ gap:14px; }
+/* Fiche à lettres → carte de contact */
+.theme-ecran .bbl-dg-fiche{
+  gap:14px; padding:14px 14px 14px 12px; border:0; border-radius:14px;
+  background:var(--e-carte); box-shadow:0 0 0 1px var(--e-ligne), 0 2px 6px rgba(20,40,70,.06);
+}
+.theme-ecran .bbl-dg-logo{ width:52px; height:52px; background:#f3f6fa; box-shadow:inset 0 0 0 1px var(--e-ligne); }
+.theme-ecran .bbl-dg-equipe{ font:800 16px/1.2 var(--ui-titre); letter-spacing:.06em; color:var(--e-accent-fonce); text-shadow:none; }
+.theme-ecran .bbl-dg-nom{ margin:2px 0 10px; font:700 17px/1.25 var(--ui); letter-spacing:0; color:var(--e-texte); text-shadow:none; }
+.theme-ecran .bbl-dg-nom.is-vacant{ font-weight:500; color:var(--e-doux); }
+.theme-ecran .bbl-dg-infos{ gap:6px 10px; font:500 14px var(--ui); }
+.theme-ecran .bbl-dg-infos dt{ font:700 10.5px var(--ui); letter-spacing:.1em; color:var(--e-doux); }
+.theme-ecran .bbl-dg-rien{ color:var(--e-doux); }
+/* Identifiant à copier → pastille avec icône de copie */
+.theme-ecran .bbl-dg-copier{
+  display:inline-flex; align-items:center; gap:6px; margin:0; padding:3px 10px 3px 8px; border-radius:999px;
+  font:600 13.5px/1.3 var(--ui); color:var(--e-texte); background:#eef2f7; box-shadow:inset 0 0 0 1px var(--e-ligne);
+  transition:background .15s, color .15s;
+}
+.theme-ecran .bbl-dg-copier::before{
+  content:''; flex:none; width:13px; height:13px;
+  background:no-repeat center / 13px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a6a7e' stroke-width='2.4' stroke-linejoin='round'%3E%3Crect x='8' y='8' width='12' height='13' rx='2'/%3E%3Cpath d='M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2'/%3E%3C/svg%3E");
+}
+.theme-ecran .bbl-dg-copier:hover{ color:var(--e-accent-fonce); background:var(--e-accent-doux); box-shadow:inset 0 0 0 1px #b9d2fa; }
+.theme-ecran .bbl-dg-copier.is-copie{ color:var(--e-vert); background:#e6f5ec; box-shadow:inset 0 0 0 1px #a9dbbd; }
+.theme-ecran .bbl-dg-copier.is-copie::after{ content:'✓ copié'; font:700 12px var(--ui); color:var(--e-vert); }
+.theme-ecran .bbl-dg-twitch{ font:600 14px var(--ui); color:#6b3fc0; }
+
+/* =========================================================================
+   2. Règlements : lecteur de documents
+   ========================================================================= */
+.theme-ecran .bbl-reg{ align-items:stretch; gap:16px; }
+@media (max-width:600px){ .theme-ecran .bbl-reg{ gap:14px; } }
+/* Couverture de cuir → en-tête du document (reste un bouton qui ouvre les pages) */
+.theme-ecran .bbl-reg-couv{
+  display:flex; align-items:center; flex-wrap:wrap; gap:12px 18px; width:100%; aspect-ratio:auto; box-sizing:border-box;
+  padding:16px clamp(14px, 3vw, 26px); border-radius:14px; text-align:left;
+  background:var(--e-carte); box-shadow:0 0 0 1px var(--e-ligne), 0 14px 30px rgba(0,0,0,.4); filter:none;
+  transition:box-shadow .15s;
+}
+.theme-ecran .bbl-reg-couv::before{
+  content:'§'; flex:none; display:grid; place-items:center; width:46px; height:56px; border-radius:6px 10px 10px 6px;
+  font:800 28px/1 var(--ui-titre); color:#fff; background:linear-gradient(135deg, #b3261e, #7d1610); box-shadow:inset 4px 0 0 rgba(0,0,0,.2);
+}
+.theme-ecran .bbl-reg-couv:hover{ translate:none; box-shadow:0 0 0 2px var(--e-accent), 0 14px 30px rgba(0,0,0,.4); }
+.theme-ecran .bbl-reg-dorure{
+  position:static; flex:1 1 220px; min-width:0; flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:2px 10px;
+  font-family:var(--ui); color:var(--e-texte); text-align:left;
+}
+.theme-ecran .bbl-reg-d1{ flex-basis:100%; font:700 11.5px var(--ui); letter-spacing:.14em; text-transform:uppercase; color:var(--e-accent); opacity:1; }
+.theme-ecran .bbl-reg-d2{ font:800 clamp(24px, 4vw, 34px)/1.05 var(--ui-titre); letter-spacing:.05em; color:var(--e-texte); }
+.theme-ecran .bbl-reg-filet{ display:none; }
+.theme-ecran .bbl-reg-d3{ padding:3px 9px; border-radius:999px; font:700 12.5px/1.2 var(--ui); letter-spacing:.08em; color:var(--e-accent-fonce); background:var(--e-accent-doux); }
+.theme-ecran .bbl-reg-d4{ margin:0; font:500 13px var(--ui); letter-spacing:.06em; text-transform:uppercase; color:var(--e-doux); }
+.theme-ecran .bbl-reg-ouvrir{
+  position:static; translate:none; flex:none; padding:9px 16px; border-radius:999px;
+  font:600 14px/1 var(--ui); color:#fff; background:var(--e-accent); box-shadow:0 2px 6px rgba(11,95,214,.3);
+}
+.theme-ecran .bbl-reg.is-ouvert .bbl-reg-ouvrir{ opacity:1; color:var(--e-accent-fonce); background:var(--e-accent-doux); box-shadow:none; }
+/* Reliure de cuir → cadre d'écran ; pages → document blanc */
+.theme-ecran .bbl-reg-livre{
+  padding:0; border:clamp(6px, 1vw, 12px) solid #0b0f15; border-radius:18px; background:var(--e-fond);
+  box-shadow:0 0 0 1px #2b333e, 0 1px 0 1px #3a4350, 0 30px 70px -10px rgba(0,0,0,.75);
+}
+.theme-ecran .bbl-reg-pages{
+  padding:clamp(16px, 3vw, 34px) clamp(12px, 3vw, 34px) clamp(22px, 3.4vw, 40px); border-radius:8px;
+  color:var(--e-texte); background:var(--e-fond); box-shadow:none;
+}
+.theme-ecran .bbl-reg-outils{ align-items:center; margin-bottom:18px; }
+.theme-ecran .bbl-reg-cherche{ padding:0 12px; border:1.5px solid var(--e-ligne-forte); border-radius:10px; background:#fff; color:var(--e-doux); }
+.theme-ecran .bbl-reg-cherche:focus-within{ border-color:var(--e-accent); box-shadow:0 0 0 3px var(--e-accent-doux); }
+.theme-ecran .bbl-reg-cherche svg{ opacity:1; }
+.theme-ecran .bbl-reg-cherche input{ font:500 16px var(--ui); color:var(--e-texte); }
+.theme-ecran .bbl-reg-cherche input::placeholder{ color:#8a98a8; }
+.theme-ecran .bbl-reg-etat{ font:500 13px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbl-reg-message{ font:500 16px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbl-reg-bouton{ border-radius:999px; font:600 14px var(--ui); letter-spacing:.02em; color:#fff; background:var(--e-accent); box-shadow:0 2px 6px rgba(11,95,214,.3); }
+.theme-ecran .bbl-reg-bouton:hover{ background:var(--e-accent-fonce); }
+/* Table des matières : colonne latérale (repliable sur téléphone) */
+.theme-ecran .bbl-reg-toc{ border:0; border-radius:12px; background:var(--e-carte); box-shadow:0 0 0 1px var(--e-ligne); }
+.theme-ecran .bbl-reg-toc summary{ padding:12px 14px 8px; font:700 12px var(--ui); letter-spacing:.12em; color:var(--e-doux); }
+.theme-ecran .bbl-reg-toc ol{ padding:0 6px 10px; }
+.theme-ecran .bbl-reg-toc a{ padding:7px 10px; border-radius:8px; font:500 14.5px/1.3 var(--ui); color:var(--e-texte); }
+.theme-ecran .bbl-reg-toc a:hover{ color:var(--e-accent-fonce); background:var(--e-accent-doux); }
+@media (min-width:1000px){ .theme-ecran .bbl-reg-page{ gap:26px; } }
+/* Texte : feuille blanche, bien lisible */
+.theme-ecran .bbl-reg-sections{
+  padding:clamp(14px, 3vw, 36px); border-radius:12px; background:#fff; box-shadow:0 0 0 1px var(--e-ligne), 0 2px 6px rgba(20,40,70,.06);
+}
+.theme-ecran .bbl-reg-section:last-child{ margin-bottom:0; }
+.theme-ecran .bbl-reg-section-titre{
+  padding:4px 0 8px; text-align:left; border-bottom:2px solid var(--e-accent);
+  font:800 clamp(19px, .6vw + 16px, 24px)/1.2 var(--ui-titre); letter-spacing:.05em; color:var(--e-texte);
+}
+.theme-ecran .bbl-reg-section.is-cible > .bbl-reg-section-titre{ background:var(--e-surligne); }
+.theme-ecran .bbl-reg-article{ border-top:1px solid #edf1f5; }
+.theme-ecran .bbl-reg-article.is-cible{ border-radius:8px; background:var(--e-surligne); box-shadow:inset 3px 0 0 var(--e-accent); }
+.theme-ecran .bbl-reg-article-titre{ font:700 17px/1.3 var(--ui); letter-spacing:0; color:var(--e-accent-fonce); }
+.theme-ecran .bbl-reg-texte{ font:400 16px/1.68 var(--ui); color:var(--e-texte); }
+.theme-ecran .bbl-reg-texte a{ color:var(--e-accent); }
+.theme-ecran .bbl-reg-texte th, .theme-ecran .bbl-reg-texte td{ border:1px solid var(--e-ligne); }
+.theme-ecran .bbl-reg-texte th{ font:700 12px var(--ui); letter-spacing:.05em; color:var(--e-doux); background:#eef2f7; }
+.theme-ecran .bbl-reg-texte tr:nth-child(even) td{ background:#f7f9fc; }
+.theme-ecran .bbl-reg-mark{ padding:0 2px; border-radius:3px; background:var(--e-surligne); box-shadow:inset 0 -2px 0 #e5b800; color:inherit; }
+@media (max-width:600px){ .theme-ecran .bbl-reg-texte{ font-size:15.5px; } }
+
+/* =========================================================================
+   3. Inscription : carte d'appel à l'action
+   ========================================================================= */
+.theme-ecran .bbl-ins-tete{ margin-bottom:22px; }
+.theme-ecran .bbl-ins-titre{ font:800 clamp(36px, 7vw, 60px)/1 var(--ui-titre); letter-spacing:.04em; text-transform:uppercase; color:var(--e-texte); }
+.theme-ecran .bbl-ins-sous{
+  display:inline-block; margin-top:10px; padding:5px 14px; border-radius:999px;
+  font:700 14px/1.2 var(--ui); letter-spacing:.1em; text-transform:uppercase; color:#fff; background:var(--e-rouge);
+}
+.theme-ecran .bbl-ins-cols{ gap:20px; }
+.theme-ecran .bbl-ins-bloc{ padding:18px 20px 20px; border-radius:14px; background:var(--e-carte); box-shadow:0 0 0 1px var(--e-ligne), 0 2px 6px rgba(20,40,70,.06); }
+/* Bloc « Demander l'accès » : la carte d'appel à l'action */
+.theme-ecran .bbl-ins-acces{ background:linear-gradient(160deg, #fff 30%, var(--e-accent-doux)); box-shadow:0 0 0 1px #c6dafa, inset 0 4px 0 var(--e-accent), 0 6px 18px rgba(11,95,214,.12); }
+.theme-ecran .bbl-ins-h{ margin-bottom:8px; font:800 22px/1.15 var(--ui-titre); letter-spacing:.05em; text-transform:uppercase; color:var(--e-texte); }
+.theme-ecran .bbl-ins-aide{ font:400 15.5px/1.55 var(--ui); color:var(--e-texte); }
+.theme-ecran .bbl-ins-apres{ font-size:14px; color:var(--e-doux); }
+.theme-ecran .bbl-ins-discord{
+  min-height:48px; padding:0 24px; border-radius:999px; font:700 16.5px var(--ui);
+  background:#4752c4; box-shadow:0 6px 16px rgba(71,82,196,.35); transition:background .15s;
+}
+.theme-ecran .bbl-ins-discord:hover{ filter:none; background:#3b44a8; }
+/* Coupons en pointillé → tuiles d'équipe */
+.theme-ecran .bbl-ins-equipes{ gap:8px; }
+.theme-ecran .bbl-ins-equipe{ padding:8px 2px 6px; border:1px solid var(--e-ligne); border-radius:10px; background:#f7f9fc; }
+.theme-ecran .bbl-ins-code{ font:700 11.5px var(--ui); letter-spacing:.04em; color:var(--e-doux); }
+.theme-ecran .bbl-ins-equipe.is-ok{ border-color:#8fd0aa; background:#e8f6ee; }
+.theme-ecran .bbl-ins-equipe.is-ok .bbl-ins-code{ color:var(--e-vert); }
+.theme-ecran .bbl-ins-equipe.is-attente{ border-color:#e6c25a; background:#fff6d8; }
+.theme-ecran .bbl-ins-equipe.is-attente .bbl-ins-code{ color:#7a5608; }
+.theme-ecran .bbl-ins-attente{ font:500 15px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbl-ins-legende{ font:400 13px/1.5 var(--ui); color:var(--e-doux); }
+.theme-ecran .bbl-ins-compte{ font:700 17px var(--ui); color:var(--e-accent-fonce); }
+@media (max-width:600px){
+  .theme-ecran .bbl-ins-bloc{ padding:14px 12px 16px; }
+  .theme-ecran .bbl-ins-equipes{ gap:5px; }
+  .theme-ecran .bbl-ins-equipe{ padding:5px 0 3px; }
+  .theme-ecran .bbl-ins-code{ font-size:10px; }
+}
+
+/* =========================================================================
+   4. LNHQ TV : régie vidéo sombre (texte clair, contrôles en pastilles)
+   Aucune transformation sur les ancêtres du lecteur (plein écran de repli).
+   ========================================================================= */
+/* Meuble de bois et laiton → console de régie */
+.theme-ecran .bbl-tv-meuble{
+  padding:14px clamp(10px, 2.4vw, 22px) 16px; border-radius:18px;
+  background:linear-gradient(180deg, #18212c, #0c1118);
+  box-shadow:0 0 0 1px rgba(255,255,255,.1), inset 0 1px 0 rgba(255,255,255,.06), 0 30px 60px -10px rgba(0,0,0,.75);
+}
+.theme-ecran .bbl-tv-plaque{
+  padding:6px 14px; border-radius:999px; font:800 16px/1 var(--ui-titre); letter-spacing:.12em; text-shadow:none;
+  color:#fff; background:var(--e-accent); box-shadow:0 0 14px rgba(11,95,214,.5);
+}
+/* Afficheur lumineux → chiffres DEL */
+.theme-ecran .bbl-tv-resume{
+  padding:6px 12px; border-radius:8px; font:600 12.5px var(--del); letter-spacing:.08em; color:#9fd0ff; text-shadow:none;
+  background:#05080c; box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);
+}
+.theme-ecran .bbl-tv-ecran{ border-radius:12px; color:#e8eef6; background:#000; box-shadow:0 0 0 1px rgba(255,255,255,.12); }
+.theme-ecran .bbl-tv-lecteur{ border-radius:8px; }
+.theme-ecran .bbl-tv-chat{ border-radius:8px; }
+.theme-ecran .bbl-tv-infos-titre strong{ font:800 19px/1.2 var(--ui-titre); letter-spacing:.04em; color:#fff; }
+.theme-ecran .bbl-tv-infos-titre span{ font:400 14px var(--ui); color:#b8c4d3; }
+.theme-ecran .bbl-tv-lien{ font:600 14px var(--ui); color:#8db8ff; }
+.theme-ecran .bbl-tv-vide{ border-radius:8px; color:#b8c4d3; background:radial-gradient(ellipse at 50% 45%, #1b2531, #06090d 75%); }
+.theme-ecran .bbl-tv-vide strong{ font:600 16px var(--ui); color:#e8eef6; }
+/* Touches de régie → pastilles */
+.theme-ecran .bbl-tv-modes{ gap:3px; padding:3px; border-radius:999px; background:rgba(255,255,255,.07); box-shadow:inset 0 0 0 1px rgba(255,255,255,.12); }
+.theme-ecran .bbl-tv-touche{
+  min-height:38px; padding:0 14px; border:0; border-radius:999px; font:600 13.5px var(--ui); letter-spacing:.02em; text-transform:none;
+  color:#e8eef6; background:rgba(255,255,255,.08); box-shadow:inset 0 0 0 1px rgba(255,255,255,.16); transition:background .15s;
+}
+.theme-ecran .bbl-tv-modes .bbl-tv-touche{ background:transparent; box-shadow:none; }
+.theme-ecran .bbl-tv-touche:hover, .theme-ecran .bbl-tv-modes .bbl-tv-touche:hover{ color:#fff; background:rgba(255,255,255,.16); }
+.theme-ecran .bbl-tv-touche[aria-pressed="true"], .theme-ecran .bbl-tv-modes .bbl-tv-touche[aria-pressed="true"]{
+  color:#fff; background:var(--e-accent); box-shadow:0 0 12px rgba(11,95,214,.55);
+}
+.theme-ecran .bbl-tv-etat{ font:500 13px var(--ui); color:#c8d3e0; text-shadow:none; }
+/* Plusieurs directs */
+.theme-ecran .bbl-tv-case{ border:0; border-radius:10px; background:#0f151d; box-shadow:0 0 0 1px rgba(255,255,255,.1); }
+.theme-ecran .bbl-tv-case.is-chat{ box-shadow:0 0 0 2px #4d93f5; }
+.theme-ecran .bbl-tv-case .bbl-tv-lecteur{ border-radius:0; }
+.theme-ecran .bbl-tv-case-tete{ font:600 13.5px var(--ui); color:#e8eef6; background:#18212c; }
+.theme-ecran .bbl-tv-case-nom:hover{ color:#8db8ff; }
+.theme-ecran .bbl-tv-case-detail{ font:400 12.5px var(--ui); color:#b8c4d3; }
+.theme-ecran .bbl-tv-case-fermer{ border-radius:999px; color:#c8d3e0; }
+.theme-ecran .bbl-tv-case-fermer:hover{ color:#fff; background:rgba(255,255,255,.14); }
+.theme-ecran .bbl-tv-case-vide{ border:1px dashed rgba(255,255,255,.2); border-radius:10px; font:400 14px var(--ui); color:#a9b6c6; background:#0b1016; }
+.theme-ecran .bbl-tv-case-vide strong{ color:#e8eef6; }
+/* Plein écran : on rétablit le noir intégral par-dessus les règles ci-dessus. */
+.theme-ecran .bbl-tv-plein .bbl-tv-case{ border-radius:0; background:#000; box-shadow:none; }
+.theme-ecran .bbl-tv-plein .bbl-tv-case-vide{ border:0; border-radius:0; background:#0b0d10; }
+.theme-ecran .bbl-tv-quitter{ padding:9px 16px; border-radius:999px; font:600 13.5px var(--ui); color:#fff; background:rgba(10,14,20,.78); box-shadow:inset 0 0 0 1px rgba(255,255,255,.25); }
+/* Focus visible sur fond sombre */
+.theme-ecran .bb-zoom :is(.bbl-tv-meuble, .bbl-tv-plein) :is(a, button, [tabindex]):focus-visible,
+.theme-ecran .bbl-tv-plein .bbl-tv-quitter:focus-visible{ outline:2px solid #8db8ff; outline-offset:2px; }
+
+/* Horaire LNHQ TV (.bb-grand claire) : liste de chaînes */
+.theme-ecran .bbl-tv-guide-titre{ font:800 clamp(28px, 4.4vw, 40px)/1.05 var(--ui-titre); letter-spacing:.05em; text-transform:uppercase; color:var(--e-texte); }
+.theme-ecran .bbl-tv-guide-sous{ margin-bottom:20px; border-bottom:1px solid var(--e-ligne); font:500 14px var(--ui); font-style:normal; color:var(--e-doux); }
+.theme-ecran .bbl-tv-groupe h3{ font:800 17px var(--ui-titre); letter-spacing:.08em; color:var(--e-texte); }
+.theme-ecran .bbl-tv-compte{ font:500 14px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbl-tv-point{ background:var(--e-rouge); box-shadow:0 0 0 3px rgba(212,44,44,.2); }
+.theme-ecran .bbl-tv-carte{
+  border:0; border-radius:12px; background:var(--e-carte); color:var(--e-texte);
+  box-shadow:0 0 0 1px var(--e-ligne), 0 2px 6px rgba(20,40,70,.05); transition:box-shadow .15s, background .15s;
+}
+.theme-ecran .bbl-tv-carte:hover{ background:#f7f9fc; box-shadow:0 0 0 1px var(--e-ligne-forte), 0 4px 12px rgba(20,40,70,.1); }
+.theme-ecran .bbl-tv-carte.is-choisie{ background:var(--e-accent-doux); box-shadow:inset 0 0 0 2px var(--e-accent); }
+.theme-ecran .bbl-tv-carte-nom{ font:600 16px var(--ui); }
+.theme-ecran .bbl-tv-carte-detail{ font:400 13px var(--ui); color:var(--e-doux); }
+/* Tampon « En direct » → badge */
+.theme-ecran .bbl-tv-badge{
+  padding:2px 8px; border:0; border-radius:999px; mix-blend-mode:normal;
+  font:700 10.5px/1.4 var(--ui); letter-spacing:.08em; color:#fff; background:var(--e-rouge);
+}
+.theme-ecran .bbl-tv-badge.is-autre{ color:var(--e-doux); background:#eef2f7; box-shadow:inset 0 0 0 1px var(--e-ligne); }
+.theme-ecran .bbl-tv-aucune{ font:500 16px var(--ui); color:var(--e-doux); }
+
+@media (prefers-reduced-motion: reduce){
+  .theme-ecran :is(.bbl-laiton, .bbl-dg-copier, .bbl-reg-couv, .bbl-ins-discord, .bbl-tv-touche, .bbl-tv-carte){ transition:none; }
+}

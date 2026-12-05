@@ -1,0 +1,418 @@
+/* =========================================================================
+   Babillard LNHQ — module « ligue » (préfixe .bbl-)
+   Répertoire des DG (tableau à lettres), livre des règlements (cuir rouge),
+   affiche « On recrute ! », téléviseur LNHQ TV (bois et laiton).
+   ========================================================================= */
+
+/* Bouton de laiton (partagé) */
+.bbl-laiton{
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:40px; padding:0 16px; box-sizing:border-box;
+  border:0; border-radius:3px; cursor:pointer; text-decoration:none; white-space:nowrap;
+  font:700 14px/1 'Cinzel', Georgia, serif; letter-spacing:.05em; color:#4d3410; text-shadow:0 1px 0 rgba(255,236,170,.7);
+  background:linear-gradient(135deg, #8a6a2a, #e6c470 32%, #a47f32 58%, #f0d58b 80%, #8a6a2a);
+  box-shadow:0 4px 10px rgba(0,0,0,.5), inset 0 0 0 1px rgba(80,55,15,.5);
+}
+.bbl-laiton:hover{ filter:brightness(1.1); }
+.bbl-laiton:focus-visible{ outline:3px solid #ffd43b; outline-offset:2px; }
+.bbl-laiton svg{ width:16px; height:16px; flex:none; }
+
+/* =========================================================================
+   1. Répertoire des DG : tableau à lettres noir dans un cadre de bois
+   ========================================================================= */
+.bbl-dg{
+  position:relative; max-width:1200px; margin:6px auto 0; box-sizing:border-box;
+  padding:clamp(14px, 3vw, 30px) clamp(10px, 3vw, 30px) clamp(20px, 3vw, 34px);
+  border:clamp(9px, 1.5vw, 16px) solid #4b2e16; border-radius:4px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.04), transparent 30%),
+    var(--grain),
+    repeating-linear-gradient(180deg, #181716 0 11px, #080808 11px 13px);
+  box-shadow:inset 0 0 0 2px #241207, inset 0 0 40px rgba(0,0,0,.85), 0 0 0 2px #6b4424, 0 22px 40px rgba(0,0,0,.55);
+  font-family:'Courier New', Courier, monospace; color:#ecebe3;
+}
+.bbl-dg-tete{ text-align:center; margin-bottom:16px; }
+.bbl-dg-titre{
+  margin:0; font:700 clamp(21px, 4.4vw, 38px)/1.1 'Courier New', Courier, monospace; letter-spacing:.2em; text-transform:uppercase;
+  color:#f2f0e8; text-shadow:0 2px 0 #000, 0 0 1px rgba(255,255,255,.4);
+}
+.bbl-dg-sous{ margin:6px 0 0; font-size:13px; letter-spacing:.24em; text-transform:uppercase; color:#a9a69d; }
+.bbl-dg-outils{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px 14px; margin:0 auto 10px; max-width:860px; }
+/* Champ de recherche : bande de papier collée sur le tableau, écrite au stylo. */
+.bbl-dg-cherche{
+  flex:1 1 280px; min-width:0; display:flex; align-items:center; gap:8px; padding:6px 12px; rotate:-.6deg;
+  background:var(--fibre), linear-gradient(#fbf6ea, #ece0c8); box-shadow:0 3px 8px rgba(0,0,0,.5); color:var(--encre);
+}
+.bbl-dg-cherche svg{ width:18px; height:18px; flex:none; opacity:.7; }
+.bbl-dg-cherche input{
+  flex:1; min-width:0; height:34px; border:0; border-bottom:1.5px solid rgba(31,58,110,.35); background:transparent; padding:0 2px;
+  font:700 18px var(--main); color:var(--encre); outline:none;
+}
+.bbl-dg-cherche input::placeholder{ color:rgba(31,58,110,.5); font-weight:400; }
+.bbl-dg-cherche:focus-within{ box-shadow:0 3px 8px rgba(0,0,0,.5), 0 0 0 3px #ffd43b; }
+.bbl-dg-actu.is-loading svg{ animation:bbl-tourne 1s linear infinite; }
+@keyframes bbl-tourne{ to{ rotate:360deg; } }
+.bbl-dg-etat{ display:flex; flex-wrap:wrap; justify-content:center; gap:2px 16px; margin:0 0 18px; font-size:13px; letter-spacing:.08em; color:#a9a69d; text-transform:uppercase; }
+.bbl-dg-maj{ text-transform:none; letter-spacing:.02em; }
+.bbl-dg-message{ margin:20px 0; text-align:center; font-size:16px; letter-spacing:.06em; color:#d8d5cc; }
+.bbl-dg-erreur p{ margin:0 0 12px; }
+.bbl-dg-grille{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap:14px; }
+.bbl-dg-fiche{
+  display:flex; gap:12px; align-items:flex-start; min-width:0; padding:12px 12px 12px 10px;
+  border:1px solid rgba(255,255,255,.07); border-radius:2px; background:rgba(255,255,255,.025);
+}
+.bbl-dg-logo{
+  flex:none; display:grid; place-items:center; width:50px; height:50px; border-radius:50%;
+  background:radial-gradient(circle at 50% 45%, #f3eee2 0 60%, #d9d2c2); box-shadow:0 2px 4px rgba(0,0,0,.7), inset 0 0 0 2px #b9b0a0;
+}
+.bbl-dg-logo img{ width:72%; height:72%; object-fit:contain; }
+.bbl-dg-corps{ min-width:0; flex:1; }
+.bbl-dg-equipe{
+  display:block; font-weight:700; font-size:15px; line-height:1.25; letter-spacing:.08em; text-transform:uppercase;
+  color:#f4d27a; text-decoration:none; text-shadow:0 1px 0 #000;
+}
+a.bbl-dg-equipe:hover{ text-decoration:underline; }
+a.bbl-dg-equipe:focus-visible, .bbl-dg-twitch:focus-visible{ outline:2px solid #ffd43b; outline-offset:2px; }
+.bbl-dg-nom{ margin:4px 0 8px; font-weight:700; font-size:16px; letter-spacing:.04em; color:#f2f0e8; overflow-wrap:anywhere; text-shadow:0 1px 0 #000; }
+.bbl-dg-nom.is-vacant{ color:#8e8b84; font-style:italic; }
+.bbl-dg-infos{ display:grid; grid-template-columns:auto 1fr; gap:4px 10px; margin:0; font-size:14px; }
+.bbl-dg-infos dt{ align-self:center; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#8e8b84; }
+.bbl-dg-infos dd{ margin:0; min-width:0; overflow-wrap:anywhere; }
+.bbl-dg-rien{ color:#77746d; }
+/* Cliquer un identifiant le copie (pour l'ajouter sur la console ou Discord). */
+.bbl-dg-copier{
+  margin:-1px -4px; padding:1px 4px; border:0; border-radius:2px; background:none; cursor:pointer; text-align:left;
+  font:700 14px 'Courier New', Courier, monospace; color:#ecebe3; overflow-wrap:anywhere; max-width:100%;
+}
+.bbl-dg-copier:hover{ background:rgba(255,255,255,.12); }
+.bbl-dg-copier:focus-visible{ outline:2px solid #ffd43b; }
+.bbl-dg-copier.is-copie::after{ content:' ✓ copié'; color:#8fe08f; font-size:12px; }
+.bbl-dg-twitch{ font-weight:700; color:#d6b8ff; text-decoration:none; }
+.bbl-dg-twitch:hover{ text-decoration:underline; }
+
+/* =========================================================================
+   2. Règlements : le livre relié de cuir rouge, puis ses pages
+   ========================================================================= */
+.bbl-reg{ max-width:1180px; margin:6px auto 0; display:flex; flex-direction:column; align-items:center; gap:58px; }
+.bbl-reg-couv{
+  position:relative; display:block; width:min(300px, 66vw); aspect-ratio:408 / 527; padding:0; margin:0; border:0; cursor:pointer;
+  container-type:inline-size; background:url("reglements-livre.webp?v=1") center / contain no-repeat;
+  filter:drop-shadow(-2px 4px 3px rgba(0,0,0,.45)) drop-shadow(6px 22px 18px rgba(20,8,0,.55));
+  transition:translate .25s, rotate .25s;
+}
+.bbl-reg-couv:hover{ translate:0 -4px; rotate:-1deg; }
+.bbl-reg-couv:focus-visible{ outline:3px solid #ffd43b; outline-offset:6px; }
+/* Titre en dorure à chaud, au centre du cadre embossé. */
+.bbl-reg-dorure{
+  position:absolute; left:17%; right:13%; top:14%; bottom:14%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.6cqi;
+  font-family:'Cinzel', Georgia, serif; font-weight:700; color:#e2bd62; text-align:center;
+  text-shadow:0 .3cqi 0 #4a0d08, 0 -.2cqi 0 rgba(255,240,190,.35), .3cqi .8cqi 1cqi rgba(0,0,0,.45);
+}
+.bbl-reg-d1{ font-size:4.6cqi; letter-spacing:.3em; text-transform:uppercase; opacity:.9; }
+.bbl-reg-d2{ font-size:9.6cqi; letter-spacing:.06em; text-transform:uppercase; line-height:1; }
+.bbl-reg-filet{
+  width:46cqi; height:2.6cqi; margin:1cqi 0;
+  background:radial-gradient(circle, #e2bd62 0 .9cqi, transparent 1cqi) center / 2.6cqi 2.6cqi no-repeat,
+    linear-gradient(#e2bd62, #e2bd62) left center / 42% .45cqi no-repeat, linear-gradient(#e2bd62, #e2bd62) right center / 42% .45cqi no-repeat;
+  filter:drop-shadow(0 .3cqi 0 #4a0d08);
+}
+.bbl-reg-d3{ font-size:15cqi; letter-spacing:.12em; line-height:1; }
+.bbl-reg-d4{ margin-top:2cqi; font-size:4.6cqi; letter-spacing:.18em; text-transform:uppercase; }
+.bbl-reg-ouvrir{
+  position:absolute; left:50%; top:calc(100% + 12px); translate:-50% 0; white-space:nowrap; padding:3px 14px; rotate:-2deg;
+  background:rgba(246,236,196,.95); box-shadow:0 2px 6px rgba(0,0,0,.35); font:700 16px var(--main); color:#2a2622;
+}
+.bbl-reg.is-ouvert .bbl-reg-ouvrir{ opacity:.75; }
+
+/* Le livre ouvert : bordure de cuir de la couverture, pages empilées. */
+.bbl-reg-livre{
+  width:100%; box-sizing:border-box; scroll-margin-top:70px; padding:clamp(7px, 1.6vw, 18px); border-radius:8px;
+  background:var(--grain), radial-gradient(120% 80% at 50% 0, #9a2a20, #6e1811 70%, #5a120d);
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.25), inset 0 0 26px rgba(0,0,0,.45), 0 24px 44px rgba(20,8,0,.55);
+}
+.bbl-reg-pages{
+  position:relative; box-sizing:border-box; padding:clamp(16px, 3.6vw, 44px) clamp(14px, 3.6vw, 44px) clamp(24px, 4vw, 50px);
+  color:#2a2018; border-radius:2px;
+  background:
+    radial-gradient(ellipse 60% 220px at 50% 0, rgba(255,226,170,.35), transparent 80%),
+    var(--fibre), var(--grain), linear-gradient(#f8efdc, #efe2c6);
+  box-shadow:2px 2px 0 #e6d8ba, 4px 4px 0 #d9caa9, 6px 6px 0 #cdbd9b, 7px 8px 10px rgba(0,0,0,.45);
+}
+.bbl-reg-outils{ display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:8px 24px; margin-bottom:22px; }
+.bbl-reg-cherche{ flex:1 1 300px; min-width:0; display:flex; align-items:center; gap:8px; color:var(--encre); border-bottom:2px solid rgba(31,58,110,.45); }
+.bbl-reg-cherche svg{ width:18px; height:18px; flex:none; opacity:.7; }
+.bbl-reg-cherche input{ flex:1; min-width:0; height:40px; border:0; background:transparent; padding:0 2px; font:700 19px var(--main); color:var(--encre); outline:none; }
+.bbl-reg-cherche input::placeholder{ color:rgba(31,58,110,.5); font-weight:400; }
+.bbl-reg-cherche:focus-within{ border-bottom-color:var(--rouge); box-shadow:0 2px 0 rgba(255,212,59,.8); }
+.bbl-reg-etat{ display:flex; flex-wrap:wrap; gap:2px 14px; margin:0; font:13px var(--machine); color:#6a5f55; }
+.bbl-reg-message{ margin:24px 0; text-align:center; font:700 18px var(--main); color:#6a5f55; }
+.bbl-reg-erreur p{ margin:0 0 12px; }
+.bbl-reg-bouton{
+  min-height:40px; padding:0 18px; border:0; border-radius:3px; cursor:pointer; font:700 14px 'Cinzel', Georgia, serif; letter-spacing:.05em;
+  color:#f3dfa4; background:linear-gradient(#8e2a22, #6a1812); box-shadow:0 3px 8px rgba(0,0,0,.4);
+}
+.bbl-reg-bouton:focus-visible{ outline:3px solid #ffd43b; outline-offset:2px; }
+
+.bbl-reg-page{ display:grid; grid-template-columns:minmax(0, 1fr); gap:24px; align-items:start; }
+/* Table des matières : repliable sur téléphone, colonne collante sur grand écran. */
+.bbl-reg-toc{ border:1px solid rgba(123,30,23,.3); background:rgba(255,255,255,.3); border-radius:2px; }
+.bbl-reg-toc summary{
+  cursor:pointer; padding:11px 14px; font:700 13px 'Cinzel', Georgia, serif; letter-spacing:.1em; text-transform:uppercase; color:#7b1e17;
+}
+.bbl-reg-toc summary:focus-visible{ outline:3px solid #ffd43b; outline-offset:-3px; }
+.bbl-reg-toc ol{ list-style:none; margin:0; padding:0 6px 10px; }
+.bbl-reg-toc a{ display:block; padding:6px 8px; border-radius:2px; font:14.5px/1.3 Georgia, 'Times New Roman', serif; color:#2a2018; text-decoration:none; }
+.bbl-reg-toc a:hover{ background:rgba(123,30,23,.08); color:#7b1e17; }
+.bbl-reg-toc a:focus-visible{ outline:2px solid #7b1e17; outline-offset:-2px; }
+@media (min-width:1000px){
+  .bbl-reg-page{ grid-template-columns:260px minmax(0, 1fr); gap:38px; }
+  /* Page de gauche : la table des matières ; la reliure au milieu. */
+  .bbl-reg-toc{
+    position:sticky; top:70px; max-height:calc(100vh - 90px); overflow-y:auto; border:0; background:none;
+    box-shadow:19px 0 0 -18px rgba(90,60,30,.35);
+  }
+  .bbl-reg-toc summary{ pointer-events:none; list-style:none; cursor:default; }
+  .bbl-reg-toc summary::-webkit-details-marker{ display:none; }
+}
+
+/* Sections et articles */
+.bbl-reg-sections{ min-width:0; }
+.bbl-reg-section{ margin-bottom:34px; scroll-margin-top:80px; }
+.bbl-reg-section-titre{
+  margin:0 0 6px; padding:6px 4px 8px; text-align:center; border-bottom:3px double #7b1e17;
+  font:700 clamp(16px, .6vw + 14px, 21px)/1.25 'Cinzel', Georgia, serif; letter-spacing:.06em; text-transform:uppercase; color:#7b1e17;
+}
+.bbl-reg-section.is-cible > .bbl-reg-section-titre{ background:linear-gradient(transparent 20%, rgba(255,226,0,.35) 20% 88%, transparent 88%); }
+.bbl-reg-article{ padding:14px 4px; border-top:1px dotted rgba(0,0,0,.22); scroll-margin-top:80px; transition:background .3s; }
+.bbl-reg-article:first-child{ border-top:0; }
+.bbl-reg-article.is-cible{ margin:0 -8px; padding:14px 12px 14px 10px; background:rgba(255,226,0,.2); box-shadow:inset 4px 0 0 var(--rouge); }
+.bbl-reg-article-titre{ margin:0 0 6px; font:700 17px/1.3 var(--journal); letter-spacing:.02em; color:#7b1e17; }
+.bbl-reg-article-titre a{ color:inherit; text-decoration:none; }
+.bbl-reg-article-titre a:hover{ text-decoration:underline; }
+.bbl-reg-article-titre a:focus-visible{ outline:2px solid #7b1e17; outline-offset:2px; }
+.bbl-reg-texte{ font:16px/1.62 Georgia, 'Times New Roman', serif; color:#2a2018; overflow-wrap:anywhere; }
+.bbl-reg-texte > :first-child{ margin-top:0; }
+.bbl-reg-texte > :last-child{ margin-bottom:0; }
+.bbl-reg-texte p, .bbl-reg-texte ul, .bbl-reg-texte ol{ margin:0 0 .7em; }
+.bbl-reg-texte ul, .bbl-reg-texte ol{ padding-left:1.3em; }
+.bbl-reg-texte a{ color:var(--encre); }
+.bbl-reg-texte table{ display:block; max-width:100%; overflow-x:auto; border-collapse:collapse; font-size:14px; }
+.bbl-reg-texte th, .bbl-reg-texte td{ position:static; border:1px solid rgba(60,40,20,.3); padding:4px 10px; background:transparent; color:inherit; }
+.bbl-reg-mark{ background:linear-gradient(transparent 12%, rgba(255,226,0,.65) 12% 90%, transparent 90%); color:inherit; padding:0 1px; border-radius:0; box-shadow:none; }
+@media (max-width:600px){
+  .bbl-reg{ gap:52px; }
+  .bbl-reg-section, .bbl-reg-article{ scroll-margin-top:110px; }
+  .bbl-reg-livre{ scroll-margin-top:110px; }
+  .bbl-reg-texte{ font-size:15.5px; }
+}
+
+/* =========================================================================
+   3. Inscription : l'affiche « On recrute ! »
+   ========================================================================= */
+.bb-grand.bbl-ins{ max-width:960px; --papier-haut:#fbf6ea; --papier-bas:#ece0c8; }
+.bbl-ins-tete{ text-align:center; margin-bottom:22px; }
+.bbl-ins-titre{ margin:0; font:400 clamp(42px, 9vw, 84px)/1 var(--marqueur); color:var(--rouge); rotate:-2deg; }
+.bbl-ins-sous{ margin:8px 0 0; font:700 clamp(20px, 3.4vw, 28px) var(--main); color:var(--encre); }
+.bbl-ins-cols{ display:grid; grid-template-columns:minmax(0, 1fr); gap:30px; }
+@media (min-width:860px){ .bbl-ins-cols{ grid-template-columns:minmax(0, 1fr) minmax(0, 1.2fr); gap:40px; } }
+.bbl-ins-h{ margin:0 0 6px; font:400 24px var(--marqueur); color:var(--encre); }
+.bbl-ins-aide{ margin:0 0 14px; font:17px/1.5 var(--main); color:#3a332c; }
+.bbl-ins-apres{ margin:14px 0 0; }
+.bbl-ins-discord{
+  display:inline-flex; align-items:center; gap:10px; min-height:48px; padding:0 22px; border-radius:10px; rotate:-1deg; text-decoration:none;
+  background:#5865F2; color:#fff; font:700 17px system-ui, sans-serif; box-shadow:0 8px 14px rgba(0,0,0,.3), inset 0 -3px 0 rgba(0,0,0,.18);
+  transition:rotate .2s;
+}
+.bbl-ins-discord:hover{ rotate:0deg; filter:brightness(1.08); }
+.bbl-ins-discord:focus-visible{ outline:3px solid #ffd43b; outline-offset:3px; }
+.bbl-ins-discord svg{ width:22px; height:22px; flex:none; }
+/* Les 32 équipes : coupons découpés en pointillé. */
+.bbl-ins-equipes{ display:grid; grid-template-columns:repeat(auto-fill, minmax(60px, 1fr)); gap:8px; }
+.bbl-ins-equipe{
+  position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 2px 5px;
+  border:1.5px dashed rgba(60,45,30,.4); background:rgba(255,255,255,.35);
+}
+.bbl-ins-equipe img{ width:28px; height:28px; object-fit:contain; }
+.bbl-ins-code{ font:700 11px var(--machine); color:#6a5f55; }
+.bbl-ins-etat{ position:absolute; top:-7px; right:-5px; font-size:13px; line-height:1; }
+.bbl-ins-equipe.is-ok{ border-style:solid; border-color:#2F9E44; background:rgba(47,158,68,.14); }
+.bbl-ins-equipe.is-ok .bbl-ins-code{ color:#2b7a3e; }
+.bbl-ins-equipe.is-attente{ border-style:solid; border-color:#c08a25; background:rgba(255,212,59,.25); }
+.bbl-ins-equipe.is-attente .bbl-ins-code{ color:#8a6216; }
+.bbl-ins-equipe:not(.is-ok):not(.is-attente) img{ opacity:.4; filter:grayscale(.6); }
+.bbl-ins-attente{ grid-column:1 / -1; margin:0; font:700 16px var(--main); color:#6a5f55; }
+.bbl-ins-legende{ margin:12px 0 0; font:13px var(--machine); color:#6a5f55; }
+.bbl-ins-compte{ margin:10px 0 0; font:400 20px var(--marqueur); color:var(--rouge); }
+@media (max-width:600px){
+  .bbl-ins-discord{ display:flex; justify-content:center; }
+  .bbl-ins-equipes{ grid-template-columns:repeat(auto-fill, minmax(44px, 1fr)); gap:5px; }
+  .bbl-ins-equipe{ padding:5px 0 3px; }
+  .bbl-ins-equipe img{ width:22px; height:22px; }
+  .bbl-ins-code{ font-size:10px; }
+  .bbl-ins-etat{ font-size:10px; top:-5px; right:-4px; }
+}
+
+/* =========================================================================
+   4. LNHQ TV : téléviseur de régie, meuble de bois et garnitures de laiton
+   (aucune transformation sur les ancêtres du lecteur : le plein écran de repli
+   repose sur position:fixed).
+   ========================================================================= */
+.bbl-tv{ max-width:1240px; margin:6px auto 0; display:flex; flex-direction:column; gap:40px; }
+.bbl-tv-meuble{
+  position:relative; box-sizing:border-box; padding:12px clamp(8px, 2.4vw, 26px) 14px; border-radius:14px; scroll-margin-top:70px;
+  background:
+    linear-gradient(180deg, rgba(255,210,150,.12), transparent 30%, rgba(0,0,0,.18)),
+    linear-gradient(90deg, rgba(0,0,0,.2), transparent 20%, rgba(0,0,0,.08) 60%, transparent 85%, rgba(0,0,0,.2)),
+    repeating-linear-gradient(90deg, #4a2414 0 3px, #56291a 3px 9px, #4d2616 9px 14px, #5b2c1b 14px 17px);
+  box-shadow:inset 0 0 0 3px #c79a45, inset 0 0 0 5px #6e4a0e, inset 0 0 22px rgba(0,0,0,.5), 0 26px 44px rgba(20,8,0,.6);
+}
+.bbl-tv-fronton{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 14px; margin:2px 4px 10px; }
+.bbl-tv-plaque{
+  padding:5px 16px; border-radius:2px; font:700 16px/1 'Cinzel', Georgia, serif; letter-spacing:.14em; color:#4d3410; text-shadow:0 1px 0 rgba(255,236,170,.7);
+  background:linear-gradient(135deg, #8a6a2a, #e6c470 32%, #a47f32 58%, #f0d58b 80%, #8a6a2a); box-shadow:0 3px 6px rgba(0,0,0,.5), inset 0 0 0 1px rgba(80,55,15,.5);
+}
+/* Afficheur lumineux : qui est en direct. */
+.bbl-tv-resume{
+  padding:5px 12px; border-radius:3px; background:#0b0605; box-shadow:inset 0 1px 4px #000, 0 0 0 2px #6e4a0e;
+  font:700 14px 'Courier New', Courier, monospace; letter-spacing:.08em; color:#ffb347; text-shadow:0 0 6px rgba(255,150,40,.7);
+}
+/* L'écran : lunette noire. */
+.bbl-tv-ecran{
+  position:relative; padding:clamp(6px, 1.2vw, 14px); border-radius:10px; background:#0d0b0a; color:#e8dfd0;
+  box-shadow:inset 0 0 0 2px #000, inset 0 3px 14px rgba(0,0,0,.9), 0 0 0 3px #3a2a12, 0 0 0 5px #b48b3c;
+}
+.bbl-tv-scene{ display:grid; grid-template-columns:minmax(0, 1fr); gap:10px; }
+@media (min-width:1100px){ .bbl-tv-scene.avec-chat{ grid-template-columns:minmax(0, 1fr) 340px; } }
+.bbl-tv-lecteur{ position:relative; aspect-ratio:16 / 9; background:#000; border-radius:6px; overflow:hidden; box-shadow:inset 0 0 30px rgba(0,0,0,.8); }
+.bbl-tv-lecteur iframe, .bbl-tv-chat iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+.bbl-tv-chat{ position:relative; display:none; border-radius:6px; overflow:hidden; background:#18181b; }
+@media (min-width:1100px){ .bbl-tv-scene.avec-chat .bbl-tv-chat{ display:block; min-height:420px; } }
+.bbl-tv-infos{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding:10px 4px 2px; }
+.bbl-tv-infos img{ width:36px; height:36px; object-fit:contain; }
+.bbl-tv-infos-titre{ flex:1 1 220px; min-width:0; }
+.bbl-tv-infos-titre strong{ display:block; font:700 17px 'Cinzel', Georgia, serif; letter-spacing:.04em; color:#e6c470; }
+.bbl-tv-infos-titre span{ display:block; font-size:14px; color:#bfb5a5; overflow-wrap:anywhere; }
+.bbl-tv-lien{ font-weight:700; font-size:14px; color:#f0d58b; text-decoration:none; white-space:nowrap; }
+.bbl-tv-lien:hover{ text-decoration:underline; }
+.bbl-tv-lien:focus-visible{ outline:2px solid #ffd43b; outline-offset:2px; }
+.bbl-tv-vide{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center; box-sizing:border-box;
+  width:100%; aspect-ratio:16 / 9; max-height:460px; padding:20px; border-radius:6px; color:#bfb5a5;
+  background:radial-gradient(ellipse at 50% 45%, #2b2724, #0c0a09 75%);
+}
+.bbl-tv-vide img{ width:64px; height:64px; object-fit:contain; opacity:.55; }
+.bbl-tv-vide strong{ font-size:16px; color:#e8dfd0; }
+/* Neige d'un téléviseur sans signal (chargement). */
+.bbl-tv-neige{ background:var(--grain), radial-gradient(ellipse at 50% 45%, #3a3632, #111 75%); background-size:90px 90px, auto; }
+.bbl-tv-erreur .bbl-tv-touche{ margin-top:4px; }
+
+/* Panneau de commande : touches de régie rétroéclairées. */
+.bbl-tv-panneau{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin:12px 4px 0; }
+.bbl-tv-modes{ display:inline-flex; gap:5px; padding:4px; border-radius:6px; background:#1a120b; box-shadow:inset 0 1px 4px #000, 0 0 0 1px #b48b3c; }
+.bbl-tv-touche{
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:38px; padding:0 13px; border:1px solid #000; border-radius:4px; cursor:pointer;
+  font:700 13px system-ui, sans-serif; letter-spacing:.04em; text-transform:uppercase; color:#e8dfd0;
+  background:linear-gradient(#433a33, #221c17); box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 2px 3px rgba(0,0,0,.6);
+}
+.bbl-tv-touche:hover{ background:linear-gradient(#51463d, #2a231d); }
+.bbl-tv-touche:focus-visible{ outline:3px solid #ffd43b; outline-offset:2px; }
+.bbl-tv-touche[aria-pressed="true"]{ color:#2a1a05; background:linear-gradient(#ffd58a, #e9a63a); box-shadow:0 0 10px rgba(255,170,60,.55), inset 0 1px 0 rgba(255,255,255,.5); }
+.bbl-tv-touche svg{ width:18px; height:14px; flex:none; }
+.bbl-tv-plein-btn svg{ width:16px; height:16px; }
+.bbl-tv-etat{ margin-left:auto; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:2px 12px; font:13px var(--machine); color:#f1e4c8; text-shadow:0 1px 0 #000; }
+@media (max-width:600px){
+  .bbl-tv-panneau{ gap:8px; }
+  .bbl-tv-modes{ flex:1 1 auto; }
+  .bbl-tv-modes .bbl-tv-touche{ flex:1; padding:0 6px; gap:5px; }
+  .bbl-tv-plein-btn{ padding:0 10px; }
+  .bbl-tv-etat{ margin-left:0; justify-content:flex-start; width:100%; }
+  .bbl-tv-plaque{ font-size:14px; }
+  .bbl-tv-resume{ font-size:13px; }
+}
+
+/* Plusieurs streams */
+.bbl-tv-multi{ display:grid; grid-template-columns:minmax(0, 1fr); gap:8px; align-content:start; }
+@media (min-width:900px){ .bbl-tv-multi.mode-2, .bbl-tv-multi.mode-4{ grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+.bbl-tv-case{ display:flex; flex-direction:column; min-width:0; border-radius:6px; overflow:hidden; background:#17120e; border:1px solid #000; }
+.bbl-tv-case.is-chat{ box-shadow:0 0 0 2px #e9a63a; }
+.bbl-tv-case-tete{ display:flex; align-items:center; gap:8px; min-height:36px; padding:3px 4px 3px 8px; font:700 13.5px system-ui, sans-serif; color:#e8dfd0; background:linear-gradient(#2c241e, #1c1612); }
+.bbl-tv-case-tete img{ width:22px; height:22px; object-fit:contain; flex:none; }
+.bbl-tv-case-nom{
+  flex:1; min-width:0; padding:4px 2px; border:0; background:none; cursor:pointer; text-align:left; font:inherit; color:inherit;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.bbl-tv-case-nom:hover{ color:#ffd58a; }
+.bbl-tv-case-nom:focus-visible, .bbl-tv-case-fermer:focus-visible{ outline:2px solid #ffd43b; outline-offset:-2px; }
+.bbl-tv-case-detail{ font-weight:400; font-size:12.5px; color:#bfb5a5; white-space:nowrap; }
+.bbl-tv-case-fermer{
+  flex:none; width:30px; height:30px; border:0; border-radius:4px; background:none; cursor:pointer; font-size:17px; color:#bfb5a5;
+}
+.bbl-tv-case-fermer:hover{ background:rgba(255,255,255,.1); color:#fff; }
+.bbl-tv-case .bbl-tv-lecteur{ border-radius:0; }
+.bbl-tv-case-vide{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; text-align:center; box-sizing:border-box;
+  aspect-ratio:16 / 9; padding:16px; font-size:14px; color:#9d9384; border:1px dashed #5a4a3a; border-radius:6px; background:#120e0b;
+}
+.bbl-tv-case-vide strong{ color:#d8cebe; }
+
+/* Plein écran : seulement les vidéos, le plus grand possible (avec ou sans l'API du navigateur). */
+.bbl-tv-plein{
+  position:fixed !important; inset:0; z-index:5000; width:100vw !important; height:100vh !important; height:100dvh !important;
+  margin:0 !important; border-radius:0 !important; background:#000 !important; aspect-ratio:auto !important; box-shadow:none !important;
+}
+.bbl-tv-multi.bbl-tv-plein{ gap:2px; grid-template-columns:1fr; grid-auto-rows:1fr; }
+.bbl-tv-multi.mode-2.bbl-tv-plein{ grid-template-columns:repeat(2, minmax(0, 1fr)); grid-template-rows:1fr; }
+.bbl-tv-multi.mode-4.bbl-tv-plein{ grid-template-columns:repeat(2, minmax(0, 1fr)); grid-template-rows:repeat(2, minmax(0, 1fr)); }
+@media (orientation:portrait){
+  /* Téléphone à la verticale : 2 streams l'un sous l'autre. */
+  .bbl-tv-multi.mode-2.bbl-tv-plein{ grid-template-columns:1fr; grid-template-rows:repeat(2, minmax(0, 1fr)); }
+}
+.bbl-tv-plein .bbl-tv-case{ border:0; border-radius:0; background:#000; min-height:0; box-shadow:none; }
+.bbl-tv-plein .bbl-tv-case-tete{ display:none; }
+.bbl-tv-plein .bbl-tv-case .bbl-tv-lecteur{ flex:1; aspect-ratio:auto; min-height:0; }
+.bbl-tv-plein .bbl-tv-case-vide{ aspect-ratio:auto; height:100%; border:0; border-radius:0; background:#0b0d10; }
+.bbl-tv-quitter{
+  position:absolute; top:10px; right:10px; z-index:2; padding:8px 14px; border:0; border-radius:8px; cursor:pointer;
+  background:rgba(0,0,0,.65); color:#fff; font:700 13px system-ui, sans-serif; opacity:0; transition:opacity .3s;
+}
+/* Les vidéos ne transmettent pas les mouvements de souris : le bouton reste discret en permanence. */
+.bbl-tv-plein .bbl-tv-quitter{ opacity:.4; }
+.bbl-tv-plein.montre-quitter .bbl-tv-quitter, .bbl-tv-quitter:hover, .bbl-tv-quitter:focus-visible{ opacity:1; }
+.bbl-tv-quitter:focus-visible{ outline:3px solid #ffd43b; }
+@media (hover:none){ .bbl-tv-plein .bbl-tv-quitter{ opacity:.85; } }
+body.bbl-tv-plein-ouvert .bb-fermer, body.bbl-tv-plein-ouvert .bb-zoom-barre, body.bbl-tv-plein-ouvert .bb-sommaire{ visibility:hidden; }
+
+/* L'horaire LNHQ TV : feuille épinglée sous le téléviseur. */
+.bb-grand.bbl-tv-guide{ max-width:1100px; width:100%; }
+.bbl-tv-guide-titre{ margin:0; text-align:center; font:900 clamp(26px, 5vw, 42px)/1.05 var(--journal); color:#1d1813; }
+.bbl-tv-guide-sous{ margin:6px 0 20px; padding-bottom:10px; text-align:center; border-bottom:4px double #2b241d; font:italic 14px var(--journal); color:#5a5047; }
+.bbl-tv-groupe + .bbl-tv-groupe{ margin-top:26px; }
+.bbl-tv-groupe h3{ display:flex; align-items:center; gap:8px; margin:0 0 12px; font:700 17px var(--machine); letter-spacing:.1em; text-transform:uppercase; color:#2a2622; }
+.bbl-tv-compte{ font:400 14px var(--machine); color:#6a5f55; letter-spacing:0; text-transform:none; }
+.bbl-tv-point{ width:10px; height:10px; border-radius:50%; background:#E03131; box-shadow:0 0 0 3px rgba(224,49,49,.25); animation:bb-respire 2.4s ease-in-out infinite; }
+.bbl-tv-grille{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap:10px 14px; }
+.bbl-tv-carte{
+  display:flex; gap:12px; align-items:center; min-width:0; min-height:64px; padding:10px 12px; box-sizing:border-box; cursor:pointer; text-align:left;
+  border:0; border-bottom:1.5px dashed rgba(0,0,0,.25); background:transparent; font:inherit; color:#2a2622;
+}
+.bbl-tv-carte:hover{ background:rgba(255,255,255,.35); }
+.bbl-tv-carte:focus-visible{ outline:3px solid #ffd43b; outline-offset:1px; }
+.bbl-tv-carte.is-choisie{ background:linear-gradient(transparent 6%, rgba(255,226,0,.38) 6% 94%, transparent 94%); }
+.bbl-tv-carte.is-hors-ligne{ opacity:.72; }
+.bbl-tv-carte.is-hors-ligne:hover, .bbl-tv-carte.is-hors-ligne.is-choisie{ opacity:1; }
+.bbl-tv-carte img{ width:42px; height:42px; object-fit:contain; flex:none; }
+.bbl-tv-carte-corps{ min-width:0; flex:1; }
+.bbl-tv-carte-nom{ display:flex; align-items:center; gap:8px; font:700 17px var(--main); }
+.bbl-tv-carte-nom > span:first-child{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bbl-tv-carte-detail{ display:block; font:13px var(--machine); color:#5a5047; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* Tampon « En direct ». */
+.bbl-tv-badge{
+  flex:none; padding:0 5px; border:2px solid rgba(190,30,30,.8); border-radius:3px; rotate:-4deg; mix-blend-mode:multiply;
+  font:700 11px var(--machine); letter-spacing:.06em; text-transform:uppercase; color:rgba(190,30,30,.9);
+}
+.bbl-tv-badge.is-autre{ border-color:rgba(90,80,70,.55); color:rgba(90,80,70,.8); }
+.bbl-tv-aucune{ margin:0; font:700 17px var(--main); color:#6a5f55; }
+
+@media (prefers-reduced-motion: reduce){
+  .bbl-dg-actu.is-loading svg, .bbl-tv-point{ animation:none; }
+  .bbl-reg-couv, .bbl-reg-article, .bbl-ins-discord, .bbl-tv-quitter{ transition:none; }
+}

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<base href="/">
+<title>Babillard de la LNHQ — maquette</title>
+<link rel="icon" type="image/png" href="logo-lnhq.png">
+<link rel="stylesheet" href="site.css?v=9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Kalam:wght@400;700&family=Special+Elite&family=UnifrakturMaguntia&family=Cinzel:wght@700&family=Playfair+Display:ital,wght@0,700;0,900;1,400&display=swap">
+<script src="site-nav.js?v=9"></script>
+<script src="resultats-donnees.js?v=6"></script>
+<script src="gardiens-donnees.js"></script>
+<script src="stats-joueur.js?v=5"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/18.0.14/lib/marked.umd.min.js" integrity="sha512-trN9mtGYvoySPVI909KTnwbJI9AkKPydRCV/qAsUG1+q39hhpKltEag9b5JpdjeIZn5i8IH62hHRFdbKwMFh9w==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.4.16/purify.min.js" integrity="sha512-flQmhkXNRQ3iUfvtdCobtpMjCb6kE+zLnTiAulAQJ3WykVfy84JvCMOo6vhwWXHTXjR25h9Zj+LyGFRWKjRoag==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="sans-contrat.js"></script>
+<script src="alignement.js?v=7"></script>
+<script src="encheres-donnees.js?v=6"></script>
+<link rel="stylesheet" href="alignement.css?v=5">
+<link rel="stylesheet" href="maquettes/babillard.css?v=14">
+<link rel="stylesheet" href="maquettes/babillard-nouvelles.css?v=3">
+<link rel="stylesheet" href="maquettes/babillard-saison.css?v=4">
+<link rel="stylesheet" href="maquettes/babillard-stats.css?v=2">
+<link rel="stylesheet" href="maquettes/babillard-equipe.css?v=2">
+<link rel="stylesheet" href="maquettes/babillard-marche.css?v=2">
+<link rel="stylesheet" href="maquettes/babillard-ligue.css?v=2">
+</head>
+<body>
+
+<nav class="bb-outils" aria-label="Maquette">
+  <span class="bb-tag">Maquette</span>
+</nav>
+
+<h1 class="bb-cache">Babillard de la LNHQ</h1>
+
+<!-- Recherche globale : une loupe de laiton, toujours accessible (touche « / »). -->
+<button type="button" class="bb-loupe" id="loupe" aria-label="Rechercher un joueur, une équipe, une section (touche /)" title="Rechercher (/)">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.2" fill="rgba(200,230,255,.25)" stroke="currentColor" stroke-width="2.4"/><line x1="14.6" y1="14.6" x2="20.5" y2="20.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+</button>
+<dialog class="bb-cherche" id="cherche" aria-labelledby="chercheTitre">
+  <div class="bb-ch-fiche">
+    <i class="bb-punaise haut" aria-hidden="true"></i>
+    <h2 id="chercheTitre">Fiche de recherche</h2>
+    <button type="button" class="bb-ch-fermer" id="chercheFermer" aria-label="Fermer la recherche">✕</button>
+    <input type="search" id="chercheQ" placeholder="Joueur, équipe, section, publication…" autocomplete="off" spellcheck="false" aria-controls="chercheRes">
+    <div class="bb-ch-res-liste" id="chercheRes" aria-live="polite"></div>
+  </div>
+</dialog>
+
+<!-- Ordinateur : la scène entière. Les zones sont ajoutées par le script (positions en pixels de l'image). -->
+<div class="bb-salle" id="salle">
+  <div class="bb-scene" id="scene">
+    <img class="bb-fond" src="maquettes/babillard-fond.webp?v=1" alt="" width="1536" height="864">
+    <a class="bb-plaque bb-pos" id="plaque" href="maquettes/bureau-dg.html" style="--x:1044;--y:353;--w:112;--h:71">BUREAU<small>DES DG</small></a>
+    <a class="bb-porte bb-pos" id="porte" href="maquettes/bureau-dg.html" style="--x:1165;--y:178;--w:335;--h:657" aria-label="Entrer dans le bureau des DG"><span class="bb-etiquette">Entrer · Bureau des DG</span></a>
+  </div>
+</div>
+
+<!-- Téléphone : les mêmes feuilles, empilées. -->
+<div class="bb-mobile">
+  <div class="bb-colonne" id="colonne">
+    <p class="bb-titre-mobile">Babillard LNHQ</p>
+    <a class="bb-entree" href="maquettes/bureau-dg.html">
+      <span class="bb-porte-mini" aria-hidden="true"></span>
+      <span class="bb-plaque-mobile">Bureau des DG<small>Entrer →</small></span>
+    </a>
+  </div>
+</div>
+
+<!-- Une feuille décrochée, en plein écran. -->
+<div class="bb-zoom" id="zoom" role="dialog" aria-modal="true" aria-labelledby="zoomTitre" hidden>
+  <div class="bb-zoom-ombre" aria-hidden="true"></div>
+  <div class="bb-zoom-lampes" aria-hidden="true"></div>
+  <nav class="bb-sommaire" id="zoomSommaire" aria-label="Sections du babillard"></nav>
+  <div class="bb-zoom-barre">
+    <button type="button" class="bb-retour" id="zoomRetour">← Babillard</button>
+    <span class="bb-ruban" id="zoomTitre"></span>
+  </div>
+  <nav class="bb-zoom-liens" id="zoomLiens" aria-label="Sections liées"></nav>
+  <button type="button" class="bb-fermer" id="zoomFermer" aria-label="Revenir au babillard">✕</button>
+  <div class="bb-zoom-corps" id="zoomCorps"></div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="trombone" viewBox="0 0 24 60"><path d="M8 22V9a4 4 0 0 1 8 0v37a6 6 0 0 1-12 0V15" fill="none" stroke="#c4cad2" stroke-width="2.6" stroke-linecap="round"/><path d="M8 22V9a4 4 0 0 1 8 0v37a6 6 0 0 1-12 0V15" fill="none" stroke="#7d848c" stroke-width=".8" stroke-linecap="round" transform="translate(.6 .6)"/></symbol>
+</svg>
+
+<script src="maquettes/babillard.js?v=12"></script>
+<script src="maquettes/babillard-nouvelles.js?v=2"></script>
+<script src="maquettes/babillard-saison.js?v=3"></script>
+<script src="maquettes/babillard-stats.js?v=2"></script>
+<script src="maquettes/babillard-equipe.js?v=2"></script>
+<script src="maquettes/babillard-marche.js?v=3"></script>
+<script src="maquettes/babillard-ligue.js?v=2"></script>
+<script>BB.demarrer();</script>
+</body>
+</html>

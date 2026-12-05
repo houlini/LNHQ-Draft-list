@@ -1,0 +1,250 @@
+/* =========================================================================
+   ÉCRANS DU BUREAU DES DG (maquettes/ecran.html)
+   Les mêmes sections que le babillard (mêmes données, mêmes fonctions), habillées en
+   écrans : un cadre d'écran noir, une interface claire d'appli de sport (texte foncé
+   sur fond clair, jamais foncé sur foncé), chiffres en DEL, une seule couleur d'accent.
+   Principe : on redéfinit les variables du papier (polices, fibres, encre) puis on
+   remplace les objets propres au papier (punaises, rotations, trous, taches).
+   ========================================================================= */
+.theme-ecran{
+  /* Polices : l'écriture à la main et la machine à écrire deviennent des polices d'interface. */
+  --ui:'Saira', system-ui, sans-serif;
+  --ui-titre:'Saira Condensed', 'Arial Narrow', sans-serif;
+  --del:'Orbitron', 'Saira Condensed', sans-serif;
+  --main:var(--ui); --machine:var(--ui); --marqueur:var(--ui-titre); --journal:var(--ui-titre); --gothique:var(--ui-titre);
+  --fibre:none; --grain:none; --liege:none;
+  /* Couleurs */
+  --e-fond:#f4f7fb; --e-carte:#ffffff; --e-ligne:#dde4ec; --e-ligne-forte:#c3cdd8;
+  --e-texte:#132032; --e-doux:#5a6a7e; --e-accent:#0b5fd6; --e-accent-doux:#e6f0ff; --e-accent-fonce:#0847a3;
+  --e-rouge:#d42c2c; --e-vert:#14874a; --e-surligne:#fff3c4;
+  --encre:var(--e-texte); --rouge:var(--e-rouge);
+  background:#06090d;
+}
+
+/* ---------- La pièce : le bureau flou derrière, l'écran au premier plan ---------- */
+.theme-ecran .bb-zoom{
+  border:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0, rgba(60,120,220,.18), transparent 70%),
+    linear-gradient(rgba(6,9,13,.72), rgba(6,9,13,.9)),
+    url("bureau-dg-fond.webp?v=5") center / cover fixed, #06090d;
+}
+.theme-ecran .bb-zoom-ombre, .theme-ecran .bb-zoom-lampes{ display:none; }
+.theme-ecran .bb-zoom :is(*, *::before, *::after){ rotate:none !important; text-shadow:none !important; }
+.theme-ecran .bb-zoom .bb-punaise, .theme-ecran .bb-ch-fiche .bb-punaise{ display:none; }
+
+/* Onglets des sections : barre de chaînes */
+.theme-ecran .bb-sommaire{ margin-top:0; padding-top:14px; gap:6px; }
+.theme-ecran .bb-sommaire a{
+  padding:6px 13px; border-radius:999px; font:600 13.5px var(--ui); letter-spacing:.02em; color:#cfd9e6;
+  background:rgba(255,255,255,.07); box-shadow:inset 0 0 0 1px rgba(255,255,255,.12); transition:background .15s, color .15s;
+}
+.theme-ecran .bb-sommaire a:hover, .theme-ecran .bb-sommaire a:focus-visible{ color:#fff; background:rgba(255,255,255,.16); outline:none; }
+.theme-ecran .bb-sommaire a:focus-visible{ box-shadow:inset 0 0 0 2px #8db8ff; }
+.theme-ecran .bb-sommaire a[aria-current]{ color:#fff; background:var(--e-accent); box-shadow:0 0 0 1px #3d86f0, 0 0 16px rgba(11,95,214,.55); }
+
+/* Titre de la section : bandeau de diffusion */
+@media (min-width:601px){ .theme-ecran .bb-zoom-barre{ padding-top:12px; } }
+.theme-ecran .bb-zoom-barre .bb-ruban{
+  padding:5px 18px 6px; border-radius:6px; font:800 20px/1.1 var(--ui-titre); letter-spacing:.08em; text-transform:uppercase; color:#fff;
+  background:linear-gradient(180deg, #17202c, #0d131b); box-shadow:inset 0 -3px 0 var(--e-accent), 0 6px 16px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.1);
+}
+.theme-ecran .bb-retour{
+  border-radius:999px; padding:8px 14px; font:600 14px/1 var(--ui); letter-spacing:.02em; color:#e8eef6; text-shadow:none;
+  background:rgba(255,255,255,.08); box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);
+}
+.theme-ecran .bb-retour:hover{ filter:none; background:rgba(255,255,255,.16); }
+.theme-ecran .bb-fermer, .theme-ecran .bb-loupe{
+  color:#fff; font:600 18px var(--ui); background:rgba(20,28,38,.92); box-shadow:inset 0 0 0 1px rgba(255,255,255,.2), 0 4px 12px rgba(0,0,0,.5);
+}
+.theme-ecran .bb-fermer:hover, .theme-ecran .bb-loupe:hover{ filter:none; background:#223044; }
+/* Dans le panneau du bureau : le ✕ du bureau suffit. */
+.theme-ecran.dans-cadre .bb-fermer{ display:none; }
+.theme-ecran.dans-cadre.zoom-ouvert .bb-loupe{ right:16px; }
+.theme-ecran.dans-cadre .bb-sommaire{ margin-inline:62px; }
+@media (max-width:600px){ .theme-ecran.dans-cadre .bb-sommaire{ margin-inline:0 58px; } }
+
+/* Liens vers les sections voisines : puces */
+.theme-ecran .bb-zoom-liens .bb-postit{
+  padding:6px 14px; border-radius:999px; font:600 14px var(--ui); color:#dce6f2;
+  background:rgba(255,255,255,.06); box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+}
+.theme-ecran .bb-zoom-liens .bb-postit:hover, .theme-ecran .bb-zoom-liens .bb-postit:focus-visible{ color:#fff; background:rgba(11,95,214,.45); outline:none; }
+
+/* ---------- La feuille devient un écran : cadre noir, dalle claire, reflet ---------- */
+.theme-ecran .bb-zoom .bb-grand{
+  margin-top:10px; padding:28px clamp(14px, 3vw, 36px) 32px; border-radius:18px; color:var(--e-texte);
+  border:clamp(6px, 1vw, 12px) solid #0b0f15;
+  background:linear-gradient(165deg, rgba(255,255,255,.9) 0 28%, rgba(255,255,255,0) 28.2%) top left / 100% 46% no-repeat, var(--e-fond);
+  background-blend-mode:soft-light, normal;
+  box-shadow:0 0 0 1px #2b333e, 0 1px 0 1px #3a4350, 0 30px 70px -10px rgba(0,0,0,.75);
+}
+.theme-ecran .bb-zoom .bb-grand::before, .theme-ecran .bb-zoom .bb-grand::after{ content:none; }
+.theme-ecran .bb-zoom .bb-attente{ font:600 18px var(--ui); color:#c8d3e0; }
+/* Petites feuilles épinglées (murs de fiches, mémos) : tuiles d'interface */
+.theme-ecran .bb-zoom .bb-epingle > .bb-feuille{
+  border-radius:10px; background:var(--e-carte); box-shadow:0 0 0 1px var(--e-ligne), 0 8px 20px rgba(0,0,0,.35);
+}
+
+/* Contrôles communs : focus visible bleu */
+.theme-ecran .bb-zoom :is(a, button, input, select, [tabindex]):focus-visible{ outline:2px solid var(--e-accent); outline-offset:2px; }
+
+/* ---------- Recherche ---------- */
+.theme-ecran .bb-cherche::backdrop{ background:rgba(4,8,14,.7); }
+.theme-ecran .bb-ch-fiche{ border-radius:14px; color:var(--e-texte); background:var(--e-carte); box-shadow:0 0 0 1px var(--e-ligne), 0 30px 60px rgba(0,0,0,.6); }
+.theme-ecran .bb-ch-fiche h2{ font:700 14px var(--ui); letter-spacing:.1em; color:var(--e-doux); }
+.theme-ecran #chercheQ{ padding:10px 12px; border:1.5px solid var(--e-ligne-forte); border-radius:10px; font:500 18px var(--ui); }
+.theme-ecran #chercheQ:focus{ border-color:var(--e-accent); box-shadow:0 0 0 3px var(--e-accent-doux); }
+.theme-ecran .bb-ch-groupe h3{ font:700 11.5px var(--ui); letter-spacing:.1em; color:var(--e-accent); }
+.theme-ecran .bb-ch-res{ border-radius:8px; }
+.theme-ecran .bb-ch-res:hover, .theme-ecran .bb-ch-res:focus-visible{ background:var(--e-accent-doux); }
+.theme-ecran .bb-ch-t b{ font:600 16px var(--ui); }
+
+/* =========================================================================
+   STATS DES JOUEURS (module .bbs)
+   ========================================================================= */
+.theme-ecran .bbs-onglets{ margin-bottom:12px; padding:4px 4px 0; }
+.theme-ecran .bbs-ong-groupe > :first-child{ margin-left:auto; } .theme-ecran .bbs-onglets > :last-child{ margin-right:auto; }
+.theme-ecran .bbs-onglet{
+  padding:8px 18px; border-radius:999px; font:600 15px/1.2 var(--ui); color:#d5dfeb;
+  background:rgba(255,255,255,.07); box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+}
+.theme-ecran .bbs-onglet:hover{ background:rgba(255,255,255,.15); color:#fff; }
+.theme-ecran .bbs-onglet[aria-selected="true"], .theme-ecran .bbs-onglet[aria-pressed="true"]{ padding-top:8px; color:var(--e-texte); background:#fff; box-shadow:0 0 0 1px #fff, 0 4px 14px rgba(0,0,0,.4); }
+.theme-ecran .bbs-onglet.is-lien{ background:rgba(11,95,214,.3); box-shadow:inset 0 0 0 1px rgba(120,170,255,.45); color:#e6efff; }
+.theme-ecran .bbs-onglet.is-lien::after{ color:#9cc3ff; }
+
+.theme-ecran .bbs-titre{ font:800 clamp(28px, 4.4vw, 40px)/1.05 var(--ui-titre); letter-spacing:.04em; text-transform:uppercase; color:var(--e-texte); }
+.theme-ecran .bbs-saison{ font:500 14px var(--ui); letter-spacing:.06em; text-transform:uppercase; color:var(--e-doux); }
+.theme-ecran .bbs-blocs{ gap:20px; }
+.theme-ecran .bbs-bloc{ padding:16px 18px 14px; border-radius:14px; background:var(--e-carte); box-shadow:0 0 0 1px var(--e-ligne), 0 2px 6px rgba(20,40,70,.06); }
+.theme-ecran .bbs-bloc-titre{ font:800 22px/1.1 var(--ui-titre); letter-spacing:.05em; text-transform:uppercase; color:var(--e-texte); }
+.theme-ecran .bbs-bloc-titre::after{ color:var(--e-accent); }
+.theme-ecran .bbs-bloc-titre:hover{ color:var(--e-accent); }
+.theme-ecran .bbs-bloc-tete small{ font:500 12.5px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbs-sous{ gap:4px; padding-bottom:10px; border-bottom:1px solid var(--e-ligne); }
+.theme-ecran .bbs-sous button{ padding:4px 10px; border-radius:999px; font:600 13px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbs-sous button:hover{ color:var(--e-texte); background:#eef2f7; }
+.theme-ecran .bbs-sous button[aria-selected="true"]{ color:#fff; background:var(--e-accent); }
+/* Vedette : carte de joueur de diffusion */
+.theme-ecran .bbs-polaroid{
+  margin:4px 0 2px; padding:0; overflow:hidden; border-radius:12px;
+  background:radial-gradient(120% 80% at 50% 0, #2a4d86, #0f1d33 75%); box-shadow:0 6px 16px rgba(10,30,60,.25);
+}
+.theme-ecran .bbs-polaroid::before{ content:none; }
+.theme-ecran .bbs-photo{ background:transparent; }
+.theme-ecran .bbs-polaroid figcaption{ padding:6px 8px 8px; color:#fff; background:linear-gradient(transparent, rgba(0,0,0,.35)); }
+.theme-ecran .bbs-prenom{ font:500 12.5px var(--ui); opacity:.85; }
+.theme-ecran .bbs-famille{ font:800 19px/1.05 var(--ui-titre); letter-spacing:.03em; text-transform:uppercase; }
+.theme-ecran .bbs-vequipe{ font:600 12.5px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbs-lib{ font:600 11px var(--ui); letter-spacing:.1em; color:var(--e-doux); }
+.theme-ecran .bbs-val{ padding:0; font:800 clamp(30px, 3.4vw, 40px)/1.1 var(--del); color:var(--e-accent); }
+.theme-ecran .bbs-val::after{ content:none; }
+.theme-ecran .bbs-liste li{ padding:4px 8px; border-radius:8px; font:500 15px/1.3 var(--ui); color:var(--e-texte); }
+.theme-ecran .bbs-liste li.is-actif{ background:var(--e-accent-doux); box-shadow:inset 3px 0 0 var(--e-accent); }
+.theme-ecran .bbs-liste .bbs-r{ font:600 13px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbs-liste .bbs-v{ font:700 17px var(--ui-titre); font-variant-numeric:tabular-nums; }
+.theme-ecran .bbs-tous{ font:600 14px var(--ui); color:var(--e-accent); text-decoration:none; }
+.theme-ecran .bbs-tous:hover{ color:var(--e-accent-fonce); text-decoration:underline; }
+.theme-ecran .bbs-cahier .bbs-note, .theme-ecran .bbs-listing .bbs-note{ font:400 13px var(--ui); font-style:normal; color:var(--e-doux); }
+
+/* Tableaux complets */
+.theme-ecran .bb-grand.bbs-listing{ padding:26px clamp(12px, 2.6vw, 30px) 28px; }
+.theme-ecran .bbs-entete{ padding-bottom:10px; border-bottom:1px solid var(--e-ligne); font:600 12.5px var(--ui); letter-spacing:.08em; color:var(--e-doux); }
+.theme-ecran .bbs-entete b{ font:800 20px var(--ui-titre); letter-spacing:.05em; color:var(--e-texte); }
+.theme-ecran .bbs-champ{ padding:0 10px; border:1.5px solid var(--e-ligne-forte); border-radius:10px; background:#fff; }
+.theme-ecran .bbs-champ:focus-within{ border-color:var(--e-accent); box-shadow:0 0 0 3px var(--e-accent-doux); }
+.theme-ecran .bbs-stylo{ font-size:0; width:18px; height:18px; flex:none; background:no-repeat center / 18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10' cy='10' r='6.5' fill='none' stroke='%235a6a7e' stroke-width='2.4'/%3E%3Cpath d='M15 15l5.5 5.5' stroke='%235a6a7e' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.theme-ecran .bbs-recherche{ font:500 16px var(--ui); color:var(--e-texte); }
+.theme-ecran .bbs-recherche::placeholder{ color:#8a98a8; }
+.theme-ecran .bbs-select{ height:40px; padding:0 10px; border:1.5px solid var(--e-ligne-forte); border-radius:10px; background-color:#fff; font:500 14.5px var(--ui); color:var(--e-texte); }
+.theme-ecran .bbs-seg{ gap:2px; padding:3px; border-radius:999px; background:#e8edf3; }
+.theme-ecran .bbs-seg button{ min-height:34px; padding:0 14px; border-radius:999px; font:600 13.5px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbs-seg button::before, .theme-ecran .bbs-seg button[aria-pressed="true"]::before{ content:none; }
+.theme-ecran .bbs-seg button[aria-pressed="true"]{ color:var(--e-texte); background:#fff; box-shadow:0 1px 4px rgba(20,40,70,.18); }
+.theme-ecran .bbs-table-wrap{ border:0; border-radius:12px; background:#fff; box-shadow:0 0 0 1px var(--e-ligne); }
+.theme-ecran .bbs-table{ font:500 14px var(--ui); font-variant-numeric:tabular-nums; color:var(--e-texte); }
+.theme-ecran .bbs-table th{ background:#eef2f7; border-bottom:1px solid var(--e-ligne-forte); font:700 11.5px var(--ui); letter-spacing:.06em; color:var(--e-doux); }
+.theme-ecran .bbs .bbs-table th{ color:var(--e-doux); }
+.theme-ecran .bbs-tri:hover{ color:var(--e-accent); }
+.theme-ecran .bbs-table th[aria-sort]{ color:#fff; background:var(--e-accent); }
+.theme-ecran .bbs .bbs-table th[aria-sort]{ color:#fff; }
+.theme-ecran .bbs-table td{ background:#fff; border-bottom:1px solid #edf1f5; }
+.theme-ecran .bbs .bbs-table td{ border-bottom:1px solid #edf1f5; }
+.theme-ecran .bbs-table tbody tr:nth-child(even) td,
+.theme-ecran .bbs .bbs-table tbody tr:nth-child(even) td:first-child{ background:#f7f9fc; }
+.theme-ecran .bbs .bbs-table tbody tr:nth-child(odd) td:first-child{ background:#fff; }
+.theme-ecran .bbs-table td.tri{ font-weight:700; background:#eef4ff; }
+.theme-ecran .bbs-table tbody tr:nth-child(even) td.tri{ background:#e5eefe; }
+.theme-ecran .bbs-table tbody tr:hover td, .theme-ecran .bbs .bbs-table tbody tr:hover td:first-child{ background:var(--e-surligne); }
+.theme-ecran .bbs-table td.bbs-num{ color:#8a98a8; }
+.theme-ecran .bbs-joueur a{ color:var(--e-texte); font-weight:600; }
+.theme-ecran .bbs-joueur a:hover{ color:var(--e-accent); }
+.theme-ecran .bbs-pm-pos{ color:var(--e-vert); }
+.theme-ecran .bbs-table td.bbs-vide-ligne{ font:500 16px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbs-pages{ font:500 13px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbs-pages button{ border:1px solid var(--e-ligne-forte); border-radius:8px; background:#fff; font:600 13px var(--ui); color:var(--e-texte); }
+.theme-ecran .bbs-pages button:hover:not(:disabled){ border-color:var(--e-accent); color:var(--e-accent); }
+.theme-ecran .bbs-pages button[aria-current="page"]{ border-color:var(--e-accent); color:#fff; background:var(--e-accent); }
+
+/* Stats d'équipe (registre et rapport de dépistage) */
+.theme-ecran .bbs-reg-etiquette{ font:700 11px var(--ui); letter-spacing:.14em; color:var(--e-accent); }
+.theme-ecran .bbs-reg-tete, .theme-ecran .bbs-rap-tete{ border-bottom:1px solid var(--e-ligne); }
+.theme-ecran .bbs-reg-tete h2, .theme-ecran .bbs-rap-tete h2{ font:800 clamp(22px, 3.4vw, 30px) var(--ui-titre); letter-spacing:.05em; text-transform:uppercase; color:var(--e-texte); }
+.theme-ecran .bbs-reg-tete span, .theme-ecran .bbs-rap-tete span{ font:500 14px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbs-defile{ border-radius:12px; background:#fff; box-shadow:0 0 0 1px var(--e-ligne); }
+.theme-ecran .bbs-registre .bbs-se-table thead th, .theme-ecran .bbs-r thead th{
+  border-bottom:1px solid var(--e-ligne-forte); font:700 11.5px var(--ui); letter-spacing:.05em; color:var(--e-doux); background:#eef2f7;
+}
+.theme-ecran .bbs-registre .bbs-se-table td, .theme-ecran .bbs-r td{ border-right:0; border-bottom:1px solid #edf1f5; font:500 14.5px var(--ui); font-variant-numeric:tabular-nums; color:var(--e-texte); }
+.theme-ecran .bbs-registre .bbs-se-table td.is-trie, .theme-ecran .bbs-r td.is-trie{ color:var(--e-accent-fonce); font-weight:700; background:#eef4ff; }
+.theme-ecran .bbs-se-table th.is-trie{ color:var(--e-accent); }
+.theme-ecran .bbs .bbs-registre .bbs-rang, .theme-ecran .bbs .bbs-registre .bbs-eq,
+.theme-ecran .bbs .bbs-rapport .bbs-rang, .theme-ecran .bbs .bbs-rapport .bbs-eq, .theme-ecran .bbs-r .bbs-rang, .theme-ecran .bbs-r .bbs-eq{ background:#fff; }
+.theme-ecran .bbs .bbs-registre thead .bbs-rang, .theme-ecran .bbs .bbs-registre thead .bbs-eq,
+.theme-ecran .bbs .bbs-rapport thead .bbs-rang, .theme-ecran .bbs .bbs-rapport thead .bbs-eq{ background:#eef2f7; }
+.theme-ecran .bbs-r .bbs-eq{ font:600 14.5px var(--ui); }
+.theme-ecran .bbs-registre .bbs-se-table tbody tr:hover td, .theme-ecran .bbs .bbs-registre .bbs-se-table tbody tr:hover .bbs-rang, .theme-ecran .bbs .bbs-registre .bbs-se-table tbody tr:hover .bbs-eq,
+.theme-ecran .bbs .bbs-rapport .bbs-ligne:hover td, .theme-ecran .bbs .bbs-rapport .bbs-ligne.is-ouverte td{ background-color:var(--e-surligne); }
+.theme-ecran .bbs-r th.bbs-sep, .theme-ecran .bbs-r td.bbs-sep{ border-left:1px solid var(--e-ligne); }
+.theme-ecran .bbs-r td.is-haut .bbs-cote{ border:0; border-radius:6px; color:#fff; background:var(--e-vert); }
+.theme-ecran .bbs-r td.is-bas .bbs-cote{ border-radius:6px; text-decoration:none; color:#fff; background:var(--e-rouge); }
+.theme-ecran .bbs-rap-objet dt{ color:var(--e-doux); }
+.theme-ecran .bbs-rap-objet dd{ font:600 15px var(--ui); }
+.theme-ecran .bbs-rap-objet div{ border-bottom:1px solid var(--e-ligne); }
+.theme-ecran .bbs-legende{ font:400 13px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbs-legende b{ font:700 12px var(--ui); color:var(--e-accent); }
+.theme-ecran .bbs-rap-note{ font:400 13px/1.55 var(--ui); color:var(--e-doux); }
+.theme-ecran .bbs-fiche-int{ border-radius:12px; background:#fff; box-shadow:0 0 0 1px var(--e-ligne), 0 10px 24px rgba(20,40,70,.12); }
+.theme-ecran .bbs-fiche-tete h3{ font:800 22px var(--ui-titre); text-transform:uppercase; letter-spacing:.04em; }
+.theme-ecran .bbs-fiche-tete a{ font:600 14px var(--ui); color:var(--e-accent); text-decoration:none; }
+.theme-ecran .bbs-tuile{ border:0; border-radius:10px; background:#f3f6fa; }
+.theme-ecran .bbs-tuile b{ font:800 22px/1.15 var(--del); }
+.theme-ecran .bbs-tuile.is-haut b{ color:var(--e-vert); }
+
+/* =========================================================================
+   CLASSEMENT (module .bbsa-cl)
+   ========================================================================= */
+.theme-ecran .bbsa-cl .cz-titre{ font:800 clamp(28px, 4.4vw, 40px)/1.05 var(--ui-titre); letter-spacing:.06em; color:var(--e-texte); }
+.theme-ecran .bbsa-cl .cz-sous{ font:500 14px var(--ui); letter-spacing:.04em; color:var(--e-doux); }
+.theme-ecran .bbsa-cl-vues{ gap:2px; width:max-content; max-width:100%; margin:0 auto 22px; padding:3px; border-radius:999px; background:#e8edf3; }
+.theme-ecran .bbsa-cl-vues button{ min-height:36px; padding:0 18px; border-radius:999px; font:600 14.5px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbsa-cl-vues button[aria-pressed="true"]{ color:var(--e-texte); background:#fff; box-shadow:0 1px 4px rgba(20,40,70,.18); }
+.theme-ecran .bbsa-cl-carte{ padding:14px 14px 6px; border-radius:14px; background:#fff; box-shadow:0 0 0 1px var(--e-ligne); }
+.theme-ecran .bbsa-cl-conf{ padding-bottom:8px; border-bottom:1px solid var(--e-ligne); font:800 20px var(--ui-titre); letter-spacing:.1em; color:var(--e-texte); }
+.theme-ecran .bbsa-cl-titre{ font:800 16px var(--ui-titre); letter-spacing:.1em; color:var(--e-texte); }
+.theme-ecran .bbsa-cl-titre::after{ border-top:2px solid var(--e-accent); }
+.theme-ecran .bbsa-cl-table{ font:500 14.5px var(--ui); }
+.theme-ecran .bbsa-cl .bbsa-cl-table thead th{ border-bottom:1px solid var(--e-ligne-forte); font:700 11.5px var(--ui); letter-spacing:.06em; color:var(--e-doux); }
+.theme-ecran .bbsa-cl .bbsa-cl-table tbody td{ border-bottom:1px solid #edf1f5; }
+.theme-ecran .bbsa-cl .bbsa-cl-table tbody tr:last-child td{ border-bottom:0; }
+.theme-ecran .bbsa-cl .bbsa-cl-table tbody tr:nth-child(even){ background:#f7f9fc; }
+.theme-ecran .bbsa-cl .bbsa-cl-table tbody tr:hover{ background:var(--e-surligne); }
+.theme-ecran .bbsa-cl .bbsa-cl-table .bbsa-cl-eq{ font-weight:600; }
+.theme-ecran .bbsa-cl .bbsa-cl-table .bbsa-cl-pts{ color:var(--e-accent-fonce); background:#eef4ff; }
+.theme-ecran .bbsa-cl .bbsa-cl-table tbody .bbsa-cl-pts{ font:800 16px var(--ui-titre); }
+.theme-ecran .bbsa-cl .bbsa-cl-table tr.tete td{ background:var(--e-accent-doux); }
+.theme-ecran .bbsa-cl .bbsa-cl-table tr.tete .bbsa-cl-rang{ color:#fff; background:var(--e-accent); border-radius:6px 0 0 6px; }
+.theme-ecran .bbsa-cl .bbsa-cl-table .bbsa-cl-diff.pos{ color:var(--e-vert); }
+.theme-ecran .bbsa-cl .bbsa-cl-table .bbsa-cl-diff.neg{ color:var(--e-rouge); }
+.theme-ecran .bbsa-cl-note{ border-top:1px solid var(--e-ligne); font:400 13px/1.6 var(--ui); color:var(--e-doux); }

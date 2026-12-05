@@ -1,0 +1,355 @@
+/* =========================================================================
+   Babillard LNHQ — module « equipe » : le dossier d'une équipe.
+   Chemise cartonnée aux couleurs de l'équipe (variables --bbe-* posées par le
+   script sur .bbe), onglets Salaires / Alignement ; registre comptable pour les
+   salaires, tableau tactique (tableau blanc) pour l'alignement.
+   Toutes les classes sont préfixées .bbe-.
+   ========================================================================= */
+.bbe{
+  /* Couleurs par défaut (remplacées par celles de l'équipe). */
+  --bbe-c:#a52a1f; --bbe-c-ink:#fff; --bbe-soft:#f4dcd8; --bbe-s:#1b1f24; --bbe-s-ink:#fff;
+  --bbe-carton:#c9a36a; --bbe-carton-fonce:#a2834f; --bbe-carton-clair:#d6b885; --bbe-carton-ink:#12181F; --bbe-al-sombre:#121417;
+  --bbe-papier:#f2f3e3; --bbe-vert:#2a5a40; --bbe-regle:rgba(60,140,90,.28);
+  /* Jetons de site.css, ramenés au papier dans la feuille (tableaux, notes, alignement). */
+  --surface:var(--bbe-papier); --stripe:rgba(60,140,90,.06); --line:var(--bbe-regle); --ink:#26221e; --ink-muted:#6a5f55;
+  --accent:var(--bbe-c); --accent-soft:rgba(255,226,0,.3); --accent-ink:var(--bbe-c-ink);
+  max-width:1180px; margin:0 auto; padding:0 12px 26px; box-sizing:border-box; overflow-x:clip; color:#26221e;
+}
+.bbe *, .bbe *::before, .bbe *::after{ box-sizing:border-box; }
+.bbe :focus-visible{ outline:3px solid #ffd43b; outline-offset:2px; }
+
+/* ---------- La chemise et ses onglets ---------- */
+.bbe-chemise{ position:relative; padding-top:44px; margin-top:4px; }
+.bbe-onglets{ position:absolute; top:0; left:clamp(18px, 28%, 340px); display:flex; gap:4px; }
+.bbe-onglet{
+  position:relative; z-index:0; height:48px; min-width:132px; padding:0 22px 8px; border:0; border-radius:14px 14px 0 0; cursor:pointer;
+  font:700 18px var(--main); color:var(--bbe-carton-ink);
+  background:var(--fibre), var(--grain), linear-gradient(var(--bbe-carton), var(--bbe-carton-fonce));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 -3px 8px -2px rgba(0,0,0,.35);
+  translate:0 8px; transition:translate .15s, filter .15s; filter:brightness(.92);
+}
+.bbe-onglet:hover{ translate:0 4px; filter:none; }
+.bbe-onglet[aria-pressed="true"]{ z-index:2; translate:0 2px; filter:none; background:var(--fibre), var(--grain), var(--bbe-carton-clair); cursor:default; }
+.bbe-onglet:focus-visible{ outline-offset:-4px; }
+
+.bbe-dos{
+  --pin:19px;
+  position:relative; z-index:1; padding:28px clamp(12px, 2.6vw, 30px) 40px; border-radius:6px 6px 8px 8px;
+  background:
+    radial-gradient(ellipse 60% 200px at 50% 0, rgba(255,226,170,.22), transparent 80%),
+    var(--fibre), var(--grain),
+    linear-gradient(180deg, var(--bbe-carton-clair), var(--bbe-carton) 30%, var(--bbe-carton-fonce));
+  box-shadow:
+    inset 0 0 0 1px rgba(0,0,0,.14), inset 0 2px 0 rgba(255,255,255,.22),
+    0 2px 3px rgba(0,0,0,.3), -14px 30px 26px -22px rgba(0,0,0,.6), 14px 30px 26px -22px rgba(0,0,0,.6), 0 40px 60px -30px rgba(20,8,0,.55);
+}
+/* Rainures de pliage de la chemise, en bas. */
+.bbe-dos::after{
+  content:''; position:absolute; left:0; right:0; bottom:12px; height:9px; pointer-events:none;
+  border-top:1px solid rgba(0,0,0,.16); border-bottom:1px solid rgba(0,0,0,.16);
+  box-shadow:0 1px 0 rgba(255,255,255,.18), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.bbe-dos > .bb-punaise.tl{ left:16px; top:14px; }
+.bbe-dos > .bb-punaise.tr{ left:calc(100% - 16px); top:14px; }
+
+/* ---------- En-tête : étiquette du dossier + outils ---------- */
+.bbe-entete{ display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:16px 22px; margin:0 0 24px; }
+.bbe-etiquette{
+  flex:1 1 380px; max-width:640px; min-width:0; display:flex; align-items:center; gap:14px; padding:12px 18px 12px 14px;
+  border-left:9px solid var(--bbe-c); rotate:-.6deg;
+  background:var(--fibre), var(--grain), linear-gradient(#fbf8ef, #efe8d6);
+  box-shadow:0 1px 1px rgba(0,0,0,.25), 0 4px 8px rgba(0,0,0,.25);
+}
+.bbe-etiquette-logo{ flex:none; width:64px; height:64px; object-fit:contain; filter:drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+.bbe-etiquette-texte{ min-width:0; flex:1; }
+.bbe-etiquette-texte small{ display:block; font:12px var(--machine); letter-spacing:.08em; text-transform:uppercase; color:#6a5f55; }
+.bbe-nom{ margin:2px 0 4px; font:400 clamp(24px, 3.6vw, 36px)/1.05 var(--marqueur); color:#1e1a16; overflow-wrap:anywhere; }
+.bbe-dg{ display:flex; flex-wrap:wrap; gap:2px 18px; margin-top:4px; padding-top:5px; border-top:1px dashed rgba(0,0,0,.25); font:14px var(--machine); color:#2a2622; }
+.bbe-dg-item{ display:flex; align-items:baseline; gap:6px; min-width:0; }
+.bbe-dg-label{ font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:#7a6f65; white-space:nowrap; }
+.bbe-dg-valeur{ font-weight:700; color:var(--encre); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.bbe-outils{ flex:0 1 310px; min-width:0; display:flex; flex-direction:column; align-items:flex-end; gap:14px; }
+.bbe-changer{
+  display:inline-flex; align-items:center; gap:10px; padding:8px 14px; border:0; cursor:pointer; rotate:1.5deg;
+  font:700 16px var(--main); color:#2a2622; background:var(--grain), linear-gradient(#fff59d, #f3d652);
+  box-shadow:0 6px 12px rgba(0,0,0,.3); transition:rotate .15s;
+}
+.bbe-changer:hover{ rotate:0deg; }
+.bbe-changer-logo{ width:28px; height:28px; object-fit:contain; }
+.bbe-caret{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+
+/* Recherche : une bande de papier ligné, écrite au stylo. */
+.bbe-recherche{ position:relative; width:100%; max-width:310px; }
+.bbe-loupe{ position:absolute; z-index:1; left:11px; top:50%; translate:0 -50%; width:17px; height:17px; fill:none; stroke:#6a5f55; stroke-width:2.4; stroke-linecap:round; pointer-events:none; }
+.bbe-champ{
+  display:block; width:100%; height:42px; margin:0; padding:0 12px 0 36px; border:0; border-radius:2px; -webkit-appearance:none; appearance:none;
+  font:700 18px var(--main); color:var(--encre);
+  background:linear-gradient(transparent 33px, rgba(70,110,170,.4) 33px 34px, transparent 34px), var(--fibre), linear-gradient(#fdfbf3, #f1ead8);
+  box-shadow:0 1px 1px rgba(0,0,0,.2), 0 4px 9px rgba(0,0,0,.3);
+}
+.bbe-champ::placeholder{ color:#8a7d70; opacity:1; }
+.bbe-champ:focus-visible{ outline:3px solid #ffd43b; outline-offset:2px; }
+.bbe-suggestions{
+  position:absolute; z-index:20; top:calc(100% + 6px); right:0; width:max(100%, 330px); max-width:calc(100vw - 40px); max-height:min(60vh, 460px); overflow-y:auto;
+  margin:0; padding:6px; list-style:none;
+  background:var(--fibre), var(--grain), linear-gradient(#fdfaf0, #f0e7d2); box-shadow:0 2px 3px rgba(0,0,0,.25), 0 16px 34px rgba(0,0,0,.45);
+}
+.bbe-sg{ display:flex; align-items:center; gap:10px; padding:7px 9px; cursor:pointer; border-bottom:1px dashed rgba(0,0,0,.14); color:#26221e; }
+.bbe-sg:last-child{ border-bottom:0; }
+.bbe-sg[aria-selected="true"], .bbe-sg:hover{ background:rgba(255,226,0,.42); }
+.bbe-sg-ov{
+  flex:none; width:38px; height:30px; display:grid; place-items:center; border:2px solid rgba(165,42,31,.75); border-radius:50% 46% 52% 48%;
+  font:400 16px var(--marqueur); color:var(--rouge);
+}
+.bbe-sg-nom{ flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.25; }
+.bbe-sg-nom b{ font:700 16px var(--main); color:var(--encre); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bbe-sg-nom b mark{ background:linear-gradient(transparent 52%, rgba(255,214,0,.75) 52% 92%, transparent 92%); color:inherit; }
+.bbe-sg-nom small{ font:12.5px var(--machine); color:#6a5f55; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bbe-sg-logo{ flex:none; width:28px; height:28px; object-fit:contain; }
+.bbe-sg-vide{ padding:8px 10px; cursor:default; font:700 15px var(--main); color:#6a5f55; }
+
+/* ---------- Panneau Salaires : le registre comptable ---------- */
+.bbe-pile{ position:relative; margin-top:6px; }
+.bbe-pile::before{   /* une deuxième feuille, en dessous */
+  content:''; position:absolute; inset:6px -3px -9px 8px; rotate:1deg; pointer-events:none;
+  background:var(--fibre), linear-gradient(#ecefdc, #dbe0c6); box-shadow:0 2px 6px rgba(0,0,0,.35);
+}
+.bbe-registre{
+  --marge:clamp(30px, 5vw, 62px);
+  position:relative; padding:34px clamp(14px, 3vw, 34px) 30px var(--marge);
+  background:
+    linear-gradient(90deg, transparent calc(var(--marge) - 13px), rgba(196,60,48,.5) calc(var(--marge) - 13px) calc(var(--marge) - 12px),
+      transparent calc(var(--marge) - 12px) calc(var(--marge) - 9px), rgba(196,60,48,.5) calc(var(--marge) - 9px) calc(var(--marge) - 8px), transparent calc(var(--marge) - 8px)),
+    radial-gradient(ellipse 60% 200px at 50% 0, rgba(255,236,190,.35), transparent 80%),
+    repeating-linear-gradient(180deg, transparent 0 27px, rgba(60,140,90,.13) 27px 28px),
+    var(--fibre), var(--grain), linear-gradient(#f4f5e6, #e5e9d1);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35), 0 1px 1px rgba(0,0,0,.28), 0 8px 12px -4px rgba(0,0,0,.35), 0 26px 36px -24px rgba(20,8,0,.6);
+}
+.bbe-trombone{ position:absolute; z-index:3; top:-18px; left:16%; width:22px; height:62px; rotate:4deg; pointer-events:none; filter:drop-shadow(1px 2px 1px rgba(0,0,0,.35)); }
+.bbe-registre-tete{
+  display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 18px;
+  padding-bottom:6px; margin-bottom:16px; border-bottom:3px double var(--bbe-vert);
+}
+.bbe-registre-titre{ margin:0; font:400 clamp(17px, 2.4vw, 22px) var(--machine); letter-spacing:.14em; text-transform:uppercase; color:#1f3d2c; }
+.bbe-meta{ margin:0; display:flex; flex-wrap:wrap; gap:2px 16px; font:13px var(--machine); color:#5a5047; }
+.bbe-maj:empty, .bbe-compte:empty{ display:none; }
+.bbe-chargement{ margin:0; padding:22px 0; font:700 19px var(--main); color:#8a7d70; }
+.bbe-erreur{ padding:14px 0; font:700 17px var(--main); color:var(--rouge); }
+.bbe-erreur p{ margin:0 0 10px; }
+.bbe-bouton{
+  border:0; cursor:pointer; padding:8px 16px; rotate:-1.5deg; font:700 16px var(--main); color:#2a2622;
+  background:linear-gradient(#fff59d, #f3d652); box-shadow:0 6px 12px rgba(0,0,0,.3);
+}
+
+/* Résumé : petites fiches. */
+.bbe-resume{ display:grid; grid-template-columns:repeat(auto-fill, minmax(88px, 1fr)); gap:10px; margin-bottom:6px; }
+.bbe-carte{
+  display:flex; flex-direction:column; min-width:0; padding:6px 10px 7px; text-decoration:none; color:inherit;
+  border-top:3px solid var(--bbe-c);
+  background:var(--fibre), linear-gradient(#fffdf6, #f1ecdc); box-shadow:0 1px 2px rgba(0,0,0,.25), 0 3px 6px rgba(0,0,0,.12);
+}
+.bbe-carte:nth-child(odd){ rotate:-.5deg; } .bbe-carte:nth-child(3n){ rotate:.6deg; }
+.bbe-carte-label{ font:11px var(--machine); letter-spacing:.06em; text-transform:uppercase; color:#6a5f55; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bbe-carte-valeur{ margin-top:1px; font:700 18px/1.2 var(--main); color:var(--encre); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bbe-carte.is-argent{ grid-column:span 2; }
+.bbe-carte.is-positif .bbe-carte-valeur{ color:#1f7a3a; }
+.bbe-carte.is-negatif .bbe-carte-valeur{ color:var(--rouge); }
+.bbe-carte-valeur.is-aide{ cursor:help; }
+a.bbe-carte.is-lien .bbe-carte-label::after{ content:' ›'; color:var(--bbe-c); font-weight:700; }
+a.bbe-carte.is-lien{ transition:translate .15s, box-shadow .15s; }
+a.bbe-carte.is-lien:hover, a.bbe-carte.is-lien:focus-visible{ translate:0 -2px; box-shadow:0 2px 3px rgba(0,0,0,.25), 0 8px 14px rgba(0,0,0,.2); }
+
+/* Titre de section : un ruban adhésif aux couleurs de l'équipe. */
+.bbe-bloc{ margin-top:28px; min-width:0; }
+.bbe-bloc-titre{
+  display:flex; align-items:baseline; gap:10px; width:max-content; max-width:100%; margin:0 0 0 -6px; padding:6px 20px 5px 16px; rotate:-.8deg;
+  background:var(--bbe-c); color:var(--bbe-c-ink); font:400 17px/1.1 var(--marqueur); letter-spacing:.04em;
+  clip-path:polygon(0 6%, 100% 0, 98.6% 30%, 100% 55%, 98.8% 100%, 0 94%, 1.2% 60%, 0 35%);
+  opacity:.94;
+}
+.bbe-bloc-compte{ font:700 14px var(--main); letter-spacing:0; opacity:.9; }
+.bbe-bloc-vide{ margin:10px 0 0; font:700 16px var(--main); color:#6a5f55; }
+
+/* Tableaux : colonnes de largeur fixe, identiques d'un tableau à l'autre (les saisons s'alignent). */
+.bbe-defile{ margin-top:8px; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-color:rgba(42,90,64,.5) transparent; }
+.bbe-defile:focus-visible{ outline-offset:3px; }
+.bbe .bbe-table{
+  table-layout:fixed; width:1690px; border-collapse:separate; border-spacing:0; margin:0;
+  font:14px var(--machine); color:#26221e; text-shadow:0 0 .5px rgba(30,20,10,.45);
+}
+.bbe-table th:nth-child(1), .bbe-table td:nth-child(1){ width:170px; }
+.bbe-table th:nth-child(n+2):nth-child(-n+9), .bbe-table td:nth-child(n+2):nth-child(-n+9){ width:60px; }
+.bbe-table th:nth-child(5), .bbe-table td:nth-child(5){ width:90px; }   /* PO : « C/LW/RW » */
+.bbe-table th:nth-child(n+10), .bbe-table td:nth-child(n+10){ width:104px; }
+.bbe .bbe-table thead th{
+  position:static; padding:4px 6px 5px; background:transparent; color:#2f4a3a; cursor:default; user-select:auto;
+  font:700 14px var(--main); text-shadow:none; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  border-bottom:2px solid var(--bbe-vert);
+}
+.bbe .bbe-table thead th:hover{ color:#2f4a3a; }
+.bbe .bbe-table th.is-num, .bbe .bbe-table td.is-num{ text-align:right; font-variant-numeric:tabular-nums; }
+.bbe .bbe-table td{
+  padding:4px 6px; vertical-align:middle; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  border-bottom:1px solid var(--bbe-regle); background:transparent;
+}
+.bbe .bbe-table td.is-saison{ font-size:13px; }
+.bbe .bbe-table tbody tr:nth-child(even){ background:rgba(60,140,90,.05); }
+.bbe .bbe-table tbody tr:hover{ background:rgba(255,226,0,.2); }
+.bbe .bbe-table tbody tr:last-child td{ border-bottom:1px solid var(--bbe-regle); }
+/* Colonne du joueur, collante pendant le défilement horizontal. */
+.bbe .bbe-table th:first-child, .bbe .bbe-table td:first-child{
+  position:sticky; left:0; z-index:2; background:var(--bbe-papier); box-shadow:2px 0 4px -2px rgba(0,0,0,.22);
+}
+.bbe .bbe-table th:first-child{ z-index:3; }
+.bbe .bbe-table tbody tr:nth-child(even) td:first-child{ background:#ecefdc; }
+.bbe .bbe-table tbody tr:hover td:first-child{ background:#f5efbf; }
+.bbe-col-nom{ font:700 15px var(--main); text-shadow:none; }
+.bbe-lien-stats{ color:var(--encre); text-decoration:none; }
+.bbe-lien-stats:hover, .bbe-lien-stats:focus-visible{ color:var(--bbe-c); text-decoration:underline; text-underline-offset:2px; }
+.bbe-nat{ display:inline-flex; align-items:center; }
+.bbe-drapeau{ display:inline-block; width:20px; height:15px; object-fit:cover; border-radius:2px; vertical-align:middle; box-shadow:0 0 0 1px rgba(0,0,0,.25); }
+/* Ligne TOTAL (moyennes calculées). */
+.bbe .bbe-table tr.bbe-total td{ font-weight:700; color:#1f3d2c; background:rgba(60,140,90,.12); border-top:3px double var(--bbe-vert); border-bottom:0; }
+.bbe .bbe-table tbody tr.bbe-total td:first-child{ background:#e1e8d0; font:400 15px var(--marqueur); }
+/* Joueur trouvé par la recherche : surligné au marqueur. */
+.bbe .bbe-table tr.bbe-cherche td{ background:rgba(255,214,0,.48); box-shadow:inset 0 2px 0 var(--bbe-c), inset 0 -2px 0 var(--bbe-c); }
+.bbe .bbe-table tbody tr.bbe-cherche td:first-child{ background:#f8e27a; box-shadow:inset 0 2px 0 var(--bbe-c), inset 0 -2px 0 var(--bbe-c), 2px 0 4px -2px rgba(0,0,0,.22); }
+/* Sans contrat LNH (site.css : .sans-contrat) */
+.bbe .sans-contrat{ color:#c92a2a !important; }
+.bbe-note-sc.sans-contrat-note{ margin:14px 2px 0; font:700 14px/1.45 var(--main); color:#5a5047; }
+
+/* Choix de repêchage */
+.bbe-picks-liste{ list-style:none; margin:10px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap:0 28px; }
+.bbe-pick{ display:flex; align-items:center; gap:10px; min-width:0; padding:7px 2px; border-bottom:1px solid var(--bbe-regle); font:14.5px var(--machine); }
+.bbe-pick img{ flex:none; width:26px; height:26px; object-fit:contain; }
+.bbe-pick-texte{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bbe-pick-via{ margin-left:auto; flex:none; rotate:-2deg; font:700 14px var(--main); color:var(--rouge); white-space:nowrap; }
+
+/* ---------- Panneau Alignement : le tableau tactique (tableau blanc, lignes de patinoire) ---------- */
+.bbe .bbe-tableau.al-zone{
+  --al-couleur:var(--bbe-c); --al-sombre:var(--bbe-al-sombre);
+  --surface:rgba(255,255,255,.6); --line:rgba(40,50,60,.32); --ink-muted:#59626b; --stripe:#e4e9eb;
+  position:relative; margin:6px 0 30px; padding:22px clamp(12px, 2.5vw, 30px) 30px; gap:22px; color:#1d2a36;
+  border:12px solid; border-color:#e2e6e9 #aab1b7 #8c949b #c6ccd1; border-radius:6px;
+  background:
+    radial-gradient(ellipse 30% 20% at 22% 16%, rgba(110,120,130,.09), transparent 70%),
+    radial-gradient(ellipse 24% 16% at 80% 74%, rgba(110,120,130,.08), transparent 70%),
+    radial-gradient(circle at 50% 50%, transparent 86px, rgba(30,80,190,.2) 87px 90px, transparent 91px),
+    linear-gradient(90deg, transparent calc(50% - 3px), rgba(205,40,40,.2) calc(50% - 3px) calc(50% + 3px), transparent calc(50% + 3px)),
+    linear-gradient(90deg, transparent calc(28% - 4px), rgba(30,80,190,.14) calc(28% - 4px) calc(28% + 4px), transparent calc(28% + 4px)),
+    linear-gradient(90deg, transparent calc(72% - 4px), rgba(30,80,190,.14) calc(72% - 4px) calc(72% + 4px), transparent calc(72% + 4px)),
+    linear-gradient(160deg, #fdfefe, #ebf0f2 60%, #e0e6e9);
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.18), 0 2px 2px rgba(0,0,0,.3), 0 18px 30px -10px rgba(0,0,0,.55);
+}
+.bbe-tableau-tete{ display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:12px 22px; }
+.bbe-tableau-titre{ min-width:0; flex:1 1 300px; }
+.bbe-tableau-titre h3{ margin:0; font:400 clamp(24px, 4vw, 34px)/1.05 var(--marqueur); color:var(--bbe-s); }
+.bbe-al-etat{ margin:6px 0 0; font:700 15.5px/1.35 var(--main); color:#3c4650; }
+.bbe-al-modifier{
+  flex:none; display:inline-block; padding:10px 16px; rotate:2deg; text-decoration:none;
+  font:700 16px var(--main); color:#2a2622; background:var(--grain), linear-gradient(#fff59d, #fbe36a);
+  box-shadow:0 8px 14px rgba(0,0,0,.3); transition:rotate .15s;
+}
+.bbe-al-modifier:hover, .bbe-al-modifier:focus-visible{ rotate:0deg; }
+.bbe-al-contenu{ display:flex; flex-direction:column; gap:22px; min-width:0; }
+.bbe-tableau .al-bloc-titre{ font-family:var(--marqueur); font-weight:400; color:var(--bbe-s); letter-spacing:.03em; }
+.bbe-tableau .al-rangee-nom{ font-family:var(--marqueur); letter-spacing:.06em; color:#2f3a44; background:rgba(255,255,255,.65); border:1.5px solid rgba(30,40,50,.35); }
+.bbe-tableau .al-carte{ box-shadow:0 2px 0 rgba(0,0,0,.18), 0 6px 12px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.08); }
+.bbe-tableau .al-carte.is-vide{ background:rgba(255,255,255,.55); border:2px dashed rgba(40,50,60,.35); }
+.bbe-tableau .al-aucun{ font:700 15px var(--main); }
+.bbe-carte-cherchee{ outline:3px solid #ffd43b; outline-offset:2px; }
+/* Auget du tableau, avec deux marqueurs. */
+.bbe-auget{
+  position:absolute; left:16%; right:16%; bottom:-26px; height:12px; border-radius:0 0 5px 5px; pointer-events:none;
+  background:linear-gradient(#d0d5d9, #8d959c); box-shadow:0 4px 6px rgba(0,0,0,.4);
+}
+.bbe-auget::before, .bbe-auget::after{
+  content:''; position:absolute; top:-6px; width:74px; height:9px; border-radius:5px;
+  background:linear-gradient(90deg, #1b1b1b 0 24%, #c62828 24%); box-shadow:0 1px 2px rgba(0,0,0,.4);
+}
+.bbe-auget::before{ left:14%; }
+.bbe-auget::after{ left:42%; background:linear-gradient(90deg, #1b1b1b 0 24%, #1f4fbf 24%); }
+
+/* ---------- Choix d'une équipe : plaque de bois et médaillons ---------- */
+.bbe-dialogue{
+  width:min(760px, calc(100vw - 24px)); max-width:none; max-height:calc(100dvh - 40px); padding:16px 18px 22px; border:0; border-radius:4px; overflow-y:auto;
+  color:#f1e4c8;
+  background:linear-gradient(90deg, rgba(0,0,0,.18), transparent 25%, rgba(0,0,0,.1) 60%, transparent), repeating-linear-gradient(90deg, #4a2414 0 3px, #56291a 3px 9px, #4d2616 9px 14px);
+  box-shadow:inset 0 0 0 5px #2d150b, 0 24px 60px rgba(0,0,0,.65);
+}
+.bbe-dialogue::backdrop{ background:rgba(12,6,2,.62); }
+.bbe-dialogue :focus-visible{ outline:3px solid #ffd43b; outline-offset:2px; }
+.bbe-dialogue-tete{ position:relative; display:flex; justify-content:center; padding:0 46px; }
+.bbe-dialogue-tete h2, .bbe-plaque h3{
+  width:max-content; max-width:100%; margin:0; padding:5px 18px; border-radius:2px; text-align:center;
+  font:700 16px 'Cinzel', Georgia, serif; letter-spacing:.08em; color:#4d3410; text-shadow:0 1px 0 rgba(255,236,170,.7);
+  background:linear-gradient(135deg, #8a6a2a, #e6c470 32%, #a47f32 58%, #f0d58b 80%, #8a6a2a); box-shadow:0 3px 6px rgba(0,0,0,.45);
+}
+.bbe-dialogue-fermer{
+  position:absolute; right:0; top:-4px; width:38px; height:38px; border-radius:50%; border:0; cursor:pointer;
+  font:700 16px system-ui, sans-serif; color:#3b2a0c;
+  background:radial-gradient(circle at 35% 30%, #fff6cf 0 12%, #e0b24a 40%, #8a6216 82%); box-shadow:2px 5px 8px rgba(0,0,0,.5);
+}
+.bbe-grille-eq{ display:grid; grid-template-columns:repeat(auto-fill, minmax(100px, 1fr)); gap:14px 8px; padding-top:18px; }
+.bbe-eq{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:6px 2px; border-radius:4px; text-decoration:none; color:#f1e4c8; font:700 13.5px/1.15 var(--main); text-align:center; }
+.bbe-eq .bb-medaille{ width:60px; filter:none; }
+.bbe-eq:hover .bb-medaille, .bbe-eq:focus-visible .bb-medaille{ scale:1.12; }
+.bbe-eq.is-courant{ color:#ffe680; background:rgba(255,226,0,.14); outline:2px dashed rgba(255,226,0,.55); outline-offset:-2px; }
+
+/* Sans équipe : une note épinglée et la plaque des équipes. */
+.bbe-sans{ max-width:1000px; }
+.bbe-note{
+  --pin:18px; position:relative; max-width:540px; margin:14px auto 30px; padding:34px 22px 22px; rotate:-.8deg;
+  background:var(--fibre), var(--grain), linear-gradient(#fbf6ea, #ece0c8); box-shadow:0 2px 3px rgba(0,0,0,.3), 0 14px 24px -10px rgba(0,0,0,.5);
+}
+.bbe-note > .bb-punaise.haut{ top:16px; }
+.bbe-note p{ margin:0 0 14px; font:700 19px/1.35 var(--main); color:var(--encre); text-align:center; }
+.bbe-note .bbe-recherche{ max-width:none; }
+.bbe-note .bbe-suggestions{ left:0; right:0; width:auto; max-width:none; }
+.bbe-plaque{
+  padding:16px 18px 22px; border-radius:4px;
+  background:linear-gradient(90deg, rgba(0,0,0,.18), transparent 25%, rgba(0,0,0,.1) 60%, transparent), repeating-linear-gradient(90deg, #4a2414 0 3px, #56291a 3px 9px, #4d2616 9px 14px);
+  box-shadow:inset 0 0 0 5px #2d150b, 0 14px 26px rgba(0,0,0,.5);
+}
+.bbe-plaque h3{ margin:0 auto; }
+
+/* ---------- Téléphone ---------- */
+@media (max-width:600px){
+  .bbe{ padding:0 2px 22px; }
+  .bbe-chemise{ padding-top:40px; }
+  .bbe-onglets{ left:14px; }
+  .bbe-onglet{ min-width:0; height:42px; padding:0 16px 7px; font-size:16px; }
+  .bbe-dos{ padding:24px 10px 32px; }
+  .bbe-dos > .bb-punaise.tl{ left:12px; top:11px; } .bbe-dos > .bb-punaise.tr{ left:calc(100% - 12px); top:11px; }
+  .bbe-entete{ gap:14px; margin-bottom:20px; }
+  .bbe-etiquette{ flex-basis:100%; rotate:0deg; gap:10px; padding:10px 12px 10px 10px; border-left-width:7px; }
+  .bbe-etiquette-logo{ width:48px; height:48px; }
+  .bbe-dg{ gap:0 12px; font-size:12.5px; }
+  .bbe-outils{ flex-basis:100%; align-items:stretch; gap:12px; }
+  .bbe-changer{ align-self:flex-start; font-size:15px; padding:7px 12px; }
+  .bbe-recherche{ max-width:none; }
+  .bbe-suggestions{ left:0; right:0; width:auto; max-width:none; }
+  .bbe-registre{ --marge:24px; padding:28px 8px 22px var(--marge); }
+  .bbe-registre-tete{ margin-bottom:12px; }
+  .bbe-resume{ grid-template-columns:repeat(auto-fill, minmax(72px, 1fr)); gap:7px; }
+  .bbe-carte{ padding:5px 7px 6px; }
+  .bbe-carte-label{ font-size:10px; }
+  .bbe-carte-valeur{ font-size:15px; }
+  .bbe-bloc{ margin-top:22px; }
+  .bbe-bloc-titre{ font-size:15px; margin-left:-4px; }
+  .bbe .bbe-table{ width:1650px; font-size:13px; }
+  .bbe-table th:nth-child(1), .bbe-table td:nth-child(1){ width:130px; }
+  .bbe-col-nom{ font-size:14px; }
+  .bbe .bbe-tableau.al-zone{ border-width:7px; padding:16px 8px 22px; gap:16px; }
+  .bbe-al-modifier{ font-size:15px; padding:8px 12px; }
+  .bbe-dialogue{ padding:14px 10px 18px; }
+  .bbe-grille-eq{ grid-template-columns:repeat(auto-fill, minmax(78px, 1fr)); gap:12px 4px; }
+  .bbe-eq{ font-size:12px; }
+  .bbe-eq .bb-medaille{ width:50px; }
+  .bbe-note{ padding:32px 14px 18px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .bbe-onglet, .bbe-changer, a.bbe-carte.is-lien, .bbe-al-modifier{ transition:none; }
+}

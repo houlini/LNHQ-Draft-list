@@ -1,0 +1,311 @@
+/* Habillage « écran » du module babillard-nouvelles (voir ecran.css).
+   - journal : la Gazette (papier journal) devient un fil d'actualités d'appli sportive :
+     cartes d'articles, photos aux coins arrondis, badges de catégorie en couleur
+     (Annonce / Nouvelle / Transaction) selon le cahier ouvert.
+   - transactions : les notes de service en copies carbone deviennent des cartes de
+     transaction (logos des équipes, flèches de qui reçoit quoi, statut « Approuvé »).
+   - noyau : l'ancien journal (.jz-une, .jz-colonnes…) et l'ancien mur de mémos (.mo-*). */
+
+/* Couleurs des catégories (texte blanc ≥ 4,5:1 sur chacune). */
+.theme-ecran{ --cat-annonce:#c2410c; --cat-nouvelle:#0f7a43; --cat-transaction:#155fa8; }
+/* Couleur du type sur les cartes d'articles : dans le module, le défaut de .bbn-art (déclaré après)
+   écrase .bbn-t-* ; on la rétablit ici (spécificité plus forte). */
+.theme-ecran .bbn-t-transaction{ --bbn-c:#1971C2; }
+.theme-ecran .bbn-t-resultat{ --bbn-c:#2F9E44; }
+.theme-ecran .bbn-t-blessure{ --bbn-c:#E03131; }
+.theme-ecran .bbn-t-general{ --bbn-c:#E8590C; }
+.theme-ecran .bbn-t-chronique{ --bbn-c:#C2255C; }
+.theme-ecran .bbn-t-reglement{ --bbn-c:#7048E8; }
+.theme-ecran .bbn-t-calendrier{ --bbn-c:#1098AD; }
+.theme-ecran .bbn-t-evenement{ --bbn-c:#E0A800; }
+
+/* =========================================================================
+   LA GAZETTE (section « journal »)
+   ========================================================================= */
+.theme-ecran .bbn-gazette{ color:var(--e-texte); }
+
+/* En-tête de l'appli : titre et ligne d'édition */
+.theme-ecran .jz-tete{
+  font:800 clamp(30px, 5vw, 46px)/1.05 var(--ui-titre); letter-spacing:.04em; text-transform:uppercase; text-align:left; color:var(--e-texte);
+}
+.theme-ecran .jz-edition{
+  justify-content:flex-start; align-items:center; gap:6px 12px; margin:6px 0 18px; padding:0; border:0;
+  font:500 13.5px var(--ui); font-style:normal; color:var(--e-doux);
+}
+.theme-ecran .jz-edition > span + span::before{ content:'·'; margin-right:12px; color:#9aa7b6; }
+.theme-ecran .bbn-edition > span:last-child{ padding:2px 10px; border-radius:999px; font-weight:600; color:var(--e-accent-fonce); background:var(--e-accent-doux); }
+.theme-ecran .bbn-edition > span:last-child::before{ content:none; }
+.theme-ecran .bbn-maj{ font-style:normal; color:var(--e-doux); }
+
+/* Bandeau : cahiers = filtre segmenté (une couleur par catégorie) ; Publier = bouton principal */
+.theme-ecran .bbn-bandeau{ margin:0 0 18px; padding:0; border:0; }
+.theme-ecran .bbn-onglets{ gap:2px; padding:3px; border-radius:999px; background:#e8edf3; }
+.theme-ecran .bbn-onglet{
+  --cat:var(--e-accent);
+  flex-direction:row; align-items:center; gap:8px; min-height:40px; padding:0 16px; border:0; border-radius:999px;
+  font:600 14.5px/1.1 var(--ui); text-transform:none; letter-spacing:.01em; color:var(--e-doux); background:transparent;
+}
+.theme-ecran .bbn-onglet[data-fil="annonces"]{ --cat:var(--cat-annonce); }
+.theme-ecran .bbn-onglet[data-fil="nouvelles"]{ --cat:var(--cat-nouvelle); }
+.theme-ecran .bbn-onglet[data-fil="transactions"]{ --cat:var(--cat-transaction); }
+.theme-ecran .bbn-onglet small{ display:none; }   /* « Cahier A/B/C » : propre au journal papier */
+.theme-ecran .bbn-onglet::before{ content:''; width:8px; height:8px; flex:none; border-radius:50%; background:var(--cat); }
+.theme-ecran .bbn-onglet:hover{ color:var(--e-texte); background:rgba(255,255,255,.7); }
+.theme-ecran .bbn-onglet[aria-selected="true"]{ color:#fff; background:var(--cat); box-shadow:0 1px 4px rgba(20,40,70,.22); }
+.theme-ecran .bbn-onglet[aria-selected="true"]::before{ background:#fff; }
+.theme-ecran .bbn-publier{
+  gap:6px; min-height:40px; padding:0 18px; border:0; border-radius:999px; mix-blend-mode:normal;
+  font:700 14.5px var(--ui); letter-spacing:.02em; text-transform:none; color:#fff; background:var(--e-accent);
+  box-shadow:0 2px 8px rgba(11,95,214,.3);
+}
+.theme-ecran .bbn-publier .bbn-plus{ font:700 20px/1 var(--ui); }
+.theme-ecran .bbn-publier:hover, .theme-ecran .bbn-publier:focus-visible{ background:var(--e-accent-fonce); }
+
+/* Chargement : squelettes gris (cartes) */
+.theme-ecran .bbn-presse-texte{ font:500 15px var(--ui); font-style:normal; color:var(--e-doux); }
+.theme-ecran .bbn-presse-bloc{ margin-bottom:14px; padding:18px; border:0; border-radius:14px; background:var(--e-carte); box-shadow:0 0 0 1px var(--e-ligne); }
+.theme-ecran .bbn-presse-bloc i{ border-radius:6px; background:linear-gradient(90deg, #eef2f7, #dfe6ee, #eef2f7) 0 0 / 200% 100%; }
+
+/* Erreur / vide */
+.theme-ecran .bbn-erreur{
+  border:0; border-radius:12px; background:#fdecec; box-shadow:inset 4px 0 0 var(--e-rouge), 0 0 0 1px #f5c6c6;
+  font:600 15px var(--ui); color:#8f1d1d;
+}
+.theme-ecran .bbn-reessayer{
+  min-height:40px; padding:0 18px; border-radius:999px; font:600 14.5px var(--ui); color:#fff; background:var(--e-accent); box-shadow:none;
+}
+.theme-ecran .bbn-reessayer:hover{ background:var(--e-accent-fonce); }
+.theme-ecran .bbn-vide{ font:500 16px var(--ui); font-style:normal; color:var(--e-doux); }
+
+/* ---------- Articles : cartes du fil ---------- */
+.theme-ecran .bbn-zone{ --cat:var(--e-accent); --cat-nom:''; }
+.theme-ecran .bbn-zone[aria-labelledby="bbn-onglet-annonces"]{ --cat:var(--cat-annonce); --cat-nom:'Annonce'; }
+.theme-ecran .bbn-zone[aria-labelledby="bbn-onglet-nouvelles"]{ --cat:var(--cat-nouvelle); --cat-nom:'Nouvelle'; }
+.theme-ecran .bbn-zone[aria-labelledby="bbn-onglet-transactions"]{ --cat:var(--cat-transaction); --cat-nom:'Transaction'; }
+.theme-ecran .bbn-fil{ display:flex; flex-direction:column; gap:16px; }
+.theme-ecran .bbn-fil[hidden]{ display:none; }
+.theme-ecran .bbn-art{
+  padding:18px; border:0; border-radius:14px; background:var(--e-carte);
+  box-shadow:0 0 0 1px var(--e-ligne), 0 2px 8px rgba(20,40,70,.06);
+}
+.theme-ecran .bbn-art + .bbn-art{ margin-top:0; border-top:0; }
+.theme-ecran .bbn-art:last-child{ border-bottom:0; }
+/* Publication épinglée : la punaise disparaît (ecran.css), la carte prend un liséré d'accent. */
+.theme-ecran .bbn-art.is-epingle{ box-shadow:0 0 0 2px #9cc0f5, 0 4px 14px rgba(11,95,214,.12); }
+.theme-ecran .bbn-art.is-epingle .bbn-meta{ padding-right:0; }
+
+/* Photo de couverture : coins arrondis, sans trame ni sépia ; pleine largeur en haut de la carte sur petit écran. */
+.theme-ecran .bbn-couverture{ margin:-18px -18px 16px; border:0; border-radius:14px 14px 0 0; background:#e8edf3; }
+.theme-ecran .bbn-couverture::after{ content:none; }
+.theme-ecran .bbn-couverture img{ filter:none; }
+@container (min-width:680px){
+  .theme-ecran .bbn-art:has(> .bbn-couverture){ gap:0 24px; }
+  .theme-ecran .bbn-art > .bbn-couverture{ margin:0; border-radius:10px; }
+}
+
+/* Méta : badge de catégorie, équipe, type, épinglé, date */
+.theme-ecran .bbn-meta{ gap:6px 8px; font:500 13px var(--ui); font-style:normal; color:var(--e-doux); }
+.theme-ecran .bbn-zone[aria-labelledby] .bbn-meta::before{
+  content:var(--cat-nom); padding:3px 10px; border-radius:999px;
+  font:700 11px/1.4 var(--ui); letter-spacing:.08em; text-transform:uppercase; color:#fff; background:var(--cat);
+}
+.theme-ecran .bbn-equipe{ gap:6px; padding:2px 10px 2px 3px; border-radius:999px; font:600 13.5px var(--ui); color:var(--e-texte); background:#eef2f7; }
+.theme-ecran a.bbn-equipe:hover{ text-decoration:none; color:var(--e-accent-fonce); background:var(--e-accent-doux); }
+.theme-ecran .bbn-equipe img{ width:22px; height:22px; }
+.theme-ecran .bbn-type{
+  padding:3px 9px; border-radius:999px; font:700 11px/1.4 var(--ui); letter-spacing:.06em;
+  color:color-mix(in srgb, var(--bbn-c) 55%, #000); background:color-mix(in srgb, var(--bbn-c) 14%, #fff);
+}
+.theme-ecran .bbn-epingle{ padding:2px 9px; border:1.5px solid var(--e-accent); border-radius:999px; font:700 11px/1.4 var(--ui); letter-spacing:.06em; color:var(--e-accent-fonce); background:var(--e-accent-doux); }
+.theme-ecran .bbn-epingle::before{ content:'📌 '; }
+.theme-ecran .bbn-date{ font:500 13px var(--ui); color:var(--e-doux); }
+
+.theme-ecran .bbn-titre{ margin:10px 0 8px; font:700 clamp(21px, 1vw + 16px, 27px)/1.15 var(--ui-titre); letter-spacing:.01em; color:var(--e-texte); }
+.theme-ecran .bbn-art.is-une .bbn-titre{ font-size:clamp(25px, 2vw + 17px, 36px); }
+.theme-ecran .bbn-art.is-une .bbn-texte > p:first-child::first-letter{ float:none; margin:0; font:inherit; }
+
+/* ---------- Texte de l'article : police d'interface ---------- */
+.theme-ecran .bbn-texte{ font:400 16px/1.6 var(--ui); color:#243244; }
+.theme-ecran .bbn-texte p{ text-align:left; }
+.theme-ecran .bbn-texte li::marker{ color:var(--e-accent); }
+.theme-ecran .bbn-texte :is(h1, h2, h3, h4, h5, h6){ font-family:var(--ui-titre); font-weight:700; letter-spacing:.02em; color:var(--e-texte); }
+.theme-ecran .bbn-texte a{ color:var(--e-accent); text-underline-offset:3px; }
+.theme-ecran .bbn-texte a:hover{ color:var(--e-accent-fonce); }
+.theme-ecran .bbn-texte img{ border:0; }
+.theme-ecran .bbn-texte img:not([src$="#logo"]){ border-radius:10px; }
+.theme-ecran .bbn-texte blockquote{ border-left:4px solid var(--e-accent); border-radius:0 10px 10px 0; font-style:normal; color:#33445a; background:#f3f6fa; }
+.theme-ecran .bbn-texte code{ border-radius:5px; background:#eef2f7; }
+.theme-ecran .bbn-texte pre{ border-radius:10px; background:#eef2f7; }
+.theme-ecran .bbn-texte hr{ border-top-color:var(--e-ligne); }
+.theme-ecran .bbn-texte table{ border-radius:10px; font:500 14px var(--ui); font-variant-numeric:tabular-nums; box-shadow:0 0 0 1px var(--e-ligne); }
+.theme-ecran .bbn-texte th, .theme-ecran .bbn-texte td{ border:0; border-bottom:1px solid #edf1f5; }
+.theme-ecran .bbn-texte thead th{ border-bottom:1px solid var(--e-ligne-forte); font:700 11.5px var(--ui); letter-spacing:.06em; text-transform:uppercase; color:var(--e-doux); background:#eef2f7; }
+.theme-ecran .bbn-texte tbody tr:nth-child(even){ background:#f7f9fc; }
+.theme-ecran .bbn-texte tbody tr:hover{ background:var(--e-surligne); }
+
+/* Lire la suite : bouton texte */
+.theme-ecran .bbn-suite{
+  min-height:38px; margin-top:8px; padding:0 14px; border:1.5px solid var(--e-ligne-forte); border-radius:999px;
+  font:600 14px var(--ui); font-style:normal; color:var(--e-accent); background:#fff;
+}
+.theme-ecran .bbn-suite:hover{ border-color:var(--e-accent); color:var(--e-accent-fonce); background:var(--e-accent-doux); }
+
+/* Galerie : vignettes arrondies, sans photo collée de travers */
+.theme-ecran .bbn-galerie{ gap:8px; }
+.theme-ecran .bbn-galerie a{ padding:0; overflow:hidden; border-radius:10px; background:#e8edf3; box-shadow:0 0 0 1px var(--e-ligne); transition:box-shadow .15s; }
+.theme-ecran .bbn-galerie a:hover{ box-shadow:0 0 0 2px var(--e-accent); }
+
+/* ---------- Échanges : une carte par équipe qui reçoit ---------- */
+.theme-ecran .bbn-ech{ gap:12px; }
+.theme-ecran .bbn-ech-equipe{
+  gap:10px; padding:12px; border:0; border-radius:12px; background:#f7f9fc;
+  box-shadow:inset 0 4px 0 var(--al-couleur), 0 0 0 1px var(--e-ligne);
+}
+.theme-ecran .bbn-ech-titre{ gap:8px; font:700 16px/1.15 var(--ui-titre); letter-spacing:.04em; text-transform:uppercase; color:var(--e-texte); }
+/* Flèche « reçoit » devant le logo de l'équipe */
+.theme-ecran .bbn-ech-titre::before{
+  content:'➜'; display:grid; place-items:center; width:24px; height:24px; flex:none; border-radius:50%;
+  font:700 13px/1 var(--ui); color:var(--e-accent-fonce); background:var(--e-accent-doux);
+}
+.theme-ecran .bbn-ech-cartes .al-carte{ border-radius:10px; }
+.theme-ecran .bbn-rien{ font:500 14px var(--ui); font-style:normal; color:var(--e-doux); }
+
+/* =========================================================================
+   LE MUR DES TRANSACTIONS (section « transactions », hors feuille : fond sombre)
+   ========================================================================= */
+/* En-tête : texte clair sur le fond sombre du bureau */
+.theme-ecran .bbn-tx-tete{
+  width:auto; margin:4px auto 22px; padding:0 4px; text-align:center; color:#fff; background:none; box-shadow:none;
+}
+.theme-ecran .bbn-tx-tete h2{
+  display:inline-block; padding:0 0 8px; border-bottom:3px solid var(--e-accent);
+  font:800 clamp(24px, 4vw, 34px)/1.1 var(--ui-titre); letter-spacing:.06em; text-transform:uppercase; color:#fff;
+}
+.theme-ecran .bbn-tx-ligne{ gap:4px 14px; margin-top:10px; font:500 14px var(--ui); color:#b9c7d8; }
+.theme-ecran .bbn-tx-ligne .bbn-maj{ color:#b9c7d8; }
+
+/* Chargement / vide : cartes claires (plus de post-it) */
+.theme-ecran .bbn-tx-charge, .theme-ecran .bbn-tx-vide{
+  padding:14px 22px; border-radius:12px; font:600 16px var(--ui); color:var(--e-texte); background:var(--e-carte);
+  box-shadow:0 0 0 1px var(--e-ligne), 0 10px 24px rgba(0,0,0,.35);
+}
+
+/* Les notes de service deviennent des cartes de transaction */
+.theme-ecran .bbn-memos{ gap:18px; }
+.theme-ecran .bbn-memo{
+  padding:16px 18px 16px; border-radius:14px; font-family:var(--ui); color:var(--e-texte);
+  background:var(--e-carte); box-shadow:0 0 0 1px var(--e-ligne), 0 12px 28px rgba(0,0,0,.4);
+}
+.theme-ecran .bbn-memo.is-epingle{ box-shadow:0 0 0 2px #7fb0f5, 0 12px 28px rgba(0,0,0,.4); }
+.theme-ecran .bbn-memo-tete{ align-items:center; padding-bottom:10px; border-bottom:1px solid var(--e-ligne); }
+.theme-ecran .bbn-memo-entete{
+  display:inline-flex; align-items:center; gap:8px; font:700 12px/1.4 var(--ui); letter-spacing:.12em; text-transform:uppercase; color:var(--cat-transaction);
+}
+.theme-ecran .bbn-memo-entete::before{
+  content:'⇄'; display:grid; place-items:center; width:24px; height:24px; border-radius:7px;
+  font:700 14px/1 var(--ui); letter-spacing:0; color:#fff; background:var(--cat-transaction);
+}
+.theme-ecran .bbn-memo-copie{ display:none; }   /* « Original / Copie · DG » : propre au papier carbone */
+
+.theme-ecran .bbn-memo-champs{ gap:6px 14px; margin-top:12px; font:500 14.5px var(--ui); }
+.theme-ecran .bbn-memo-champs dt{ font:600 11.5px/1.9 var(--ui); letter-spacing:.08em; color:var(--e-doux); }
+.theme-ecran .bbn-memo-champs dd{ color:var(--e-texte); }
+.theme-ecran .bbn-memo .bbn-equipe{ font:600 13.5px var(--ui); }
+.theme-ecran .bbn-memo-objet{ font:700 19px/1.25 var(--ui-titre); letter-spacing:.01em; color:var(--e-texte); }
+
+/* Les équipes : logos dans des pastilles, flèche d'échange entre elles */
+.theme-ecran .bbn-memo-equipes{ gap:10px 14px; margin:14px 0 4px; padding:12px; border-radius:12px; background:#f3f6fa; }
+.theme-ecran .bbn-memo-logo{ padding:6px; border-radius:50%; background:#fff; box-shadow:0 0 0 1px var(--e-ligne), 0 2px 6px rgba(20,40,70,.1); }
+.theme-ecran .bbn-memo-logo:hover{ box-shadow:0 0 0 2px var(--e-accent), 0 2px 6px rgba(20,40,70,.1); }
+.theme-ecran .bbn-memo-logo img{ width:52px; height:52px; }
+.theme-ecran .bbn-fl{
+  display:grid; place-items:center; width:34px; height:34px; border-radius:50%;
+  font:700 18px/1 var(--ui); color:#fff; background:var(--cat-transaction);
+}
+
+.theme-ecran .bbn-memo .bbn-texte{ font:400 15px/1.55 var(--ui); color:#243244; }
+.theme-ecran .bbn-memo .bbn-texte :is(h1, h2, h3, h4, h5, h6){ font-family:var(--ui-titre); font-weight:700; text-decoration:none; }
+.theme-ecran .bbn-memo .bbn-ech-equipe{ border:0; background:#f7f9fc; }
+.theme-ecran .bbn-memo .bbn-ech-titre{ font:700 15.5px/1.15 var(--ui-titre); letter-spacing:.04em; }
+
+/* Pied : lien + statut « Approuvé » (plus de tampon encré) */
+.theme-ecran .bbn-memo-pied{ align-items:center; margin-top:14px; padding-top:12px; border-top:1px solid var(--e-ligne); }
+.theme-ecran .bbn-memo-lien{ font:600 14.5px var(--ui); color:var(--e-accent); text-decoration:none; }
+.theme-ecran .bbn-memo-lien:hover{ color:var(--e-accent-fonce); text-decoration:underline; }
+.theme-ecran .bbn-tampon{
+  padding:3px 10px; border:0; border-radius:999px; mix-blend-mode:normal;
+  font:700 11.5px/1.4 var(--ui); letter-spacing:.08em; color:#0f6b3a; background:#e3f4ea; box-shadow:inset 0 0 0 1px #b6e0c6;
+}
+.theme-ecran .bbn-tampon::before{ content:'✓ '; }
+
+/* Plus de notes : bouton principal (sur le fond sombre) */
+.theme-ecran .bbn-tx-plus{
+  margin-top:26px; padding:0 22px; border-radius:999px; font:600 15px var(--ui); color:#fff; background:var(--e-accent);
+  box-shadow:0 0 0 1px #3d86f0, 0 8px 20px rgba(0,0,0,.45);
+}
+.theme-ecran .bbn-tx-plus:hover, .theme-ecran .bbn-tx-plus:focus-visible{ background:var(--e-accent-fonce); }
+/* Focus visible sur le fond sombre (hors feuille) */
+.theme-ecran .bbn-tx > :not(.bbn-memos) :focus-visible, .theme-ecran .bb-zoom .bbn-tx-plus:focus-visible{ outline-color:#8db8ff; }
+
+/* =========================================================================
+   NOYAU : ancien journal (.jz-*) et ancien mur de mémos (.bb-mur.memos, .mo-*)
+   ========================================================================= */
+.theme-ecran .jz-une{ gap:22px; padding:18px; border:0; border-radius:14px; background:var(--e-carte); box-shadow:0 0 0 1px var(--e-ligne), 0 2px 8px rgba(20,40,70,.06); }
+.theme-ecran .jz-photo{ border-radius:10px; background:#e8edf3; }
+.theme-ecran .bb-grand.jz .jz-photo img, .theme-ecran .jz-photo img{ filter:none; }
+.theme-ecran .bb-grand.jz .jz-photo::after{ content:none; }
+.theme-ecran .jz-photo.sans{ filter:none; opacity:1; background:#e8edf3 url("../logo-lnhq.png") center / auto 60% no-repeat; }
+.theme-ecran .jz-tag{
+  display:inline-block; padding:3px 10px; border-radius:999px; font:700 11px/1.4 var(--ui); letter-spacing:.08em; color:#fff; background:var(--e-accent);
+}
+.theme-ecran .jz-une h2{ font:700 clamp(24px, 3vw, 34px)/1.12 var(--ui-titre); color:var(--e-texte); }
+.theme-ecran .jz-meta{ font:500 13px var(--ui); font-style:normal; color:var(--e-doux); }
+.theme-ecran .jz-texte p, .theme-ecran .jz-art p{ font:400 15.5px/1.6 var(--ui); text-align:left; color:#243244; }
+.theme-ecran .jz-art p{ font-size:14.5px; }
+.theme-ecran .bb-grand.jz .jz-texte > p:first-child::first-letter{ float:none; margin:0; font:inherit; }
+.theme-ecran .jz-section{ margin:26px 0 12px; padding:0; border:0; font:800 18px var(--ui-titre); letter-spacing:.08em; color:var(--e-texte); }
+.theme-ecran .jz-colonnes{ columns:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap:14px; }
+.theme-ecran .jz-art{ margin:0; padding:14px; border-radius:14px; background:var(--e-carte); box-shadow:0 0 0 1px var(--e-ligne); }
+.theme-ecran .jz-art h4{ font:700 19px/1.2 var(--ui-titre); color:var(--e-texte); }
+
+/* Mémos du noyau : tuiles blanches (ecran.css), texte d'interface */
+.theme-ecran .bb-mur.memos{ gap:18px; }
+.theme-ecran .mo{ font-family:var(--ui); color:var(--e-texte); }
+.theme-ecran .mo-entete{ font:700 5.6cqi var(--ui); letter-spacing:.12em; color:var(--cat-transaction); border-bottom:.3cqi solid var(--e-ligne); }
+.theme-ecran .mo-date{ font:500 5.4cqi var(--ui); color:var(--e-doux); }
+.theme-ecran .mo-equipes{ padding:3cqi; border-radius:4cqi; background:#f3f6fa; }
+.theme-ecran .mo-equipes .fl{
+  display:grid; place-items:center; width:11cqi; height:11cqi; border-radius:50%; font:700 6.4cqi/1 var(--ui); color:#fff; background:var(--cat-transaction);
+}
+.theme-ecran .mo-titre{ font:700 7cqi/1.2 var(--ui-titre); }
+.theme-ecran .mo-recoit{ font:700 6cqi var(--ui-titre); letter-spacing:.04em; text-transform:uppercase; color:var(--e-texte); }
+.theme-ecran .mo-recoit::before{ content:'➜ '; color:var(--e-accent); }
+.theme-ecran .mo-items{ font:500 6.2cqi/1.35 var(--ui); color:var(--e-texte); }
+.theme-ecran .mo-items small, .theme-ecran .mo-items .plus{ color:var(--e-doux); }
+.theme-ecran .mo-tampon{
+  padding:.6cqi 3.4cqi; border:0; border-radius:99px; mix-blend-mode:normal;
+  font:700 5cqi var(--ui); letter-spacing:.08em; color:#0f6b3a; background:#e3f4ea; box-shadow:inset 0 0 0 .3cqi #b6e0c6;
+}
+.theme-ecran .mo-tampon::before{ content:'✓ '; }
+
+/* ---------- Téléphone ---------- */
+@media (max-width:600px){
+  .theme-ecran .bbn-onglets{ width:100%; box-sizing:border-box; border-radius:14px; }
+  .theme-ecran .bbn-onglet{ flex:1 1 0; justify-content:center; min-width:0; padding:0 8px; font-size:13.5px; }
+  .theme-ecran .bbn-onglet::before{ width:7px; height:7px; }
+  .theme-ecran .bbn-publier{ font-size:14px; padding:0 16px; }
+  .theme-ecran .bbn-art{ padding:14px; }
+  .theme-ecran .bbn-couverture{ margin:-14px -14px 14px; }
+  .theme-ecran .bbn-texte{ font-size:15.5px; }
+  .theme-ecran .bbn-memo{ padding:14px; }
+  .theme-ecran .bbn-memo-champs{ gap:0; }
+  .theme-ecran .bbn-memo-champs dt{ line-height:1.4; }
+  .theme-ecran .bbn-memo-logo img{ width:40px; height:40px; }
+  .theme-ecran .bbn-fl{ width:28px; height:28px; font-size:15px; }
+  .theme-ecran .bbn-tx-tete{ padding:0; }
+  .theme-ecran .jz-une{ padding:14px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .theme-ecran .bbn-galerie a{ transition:none; }
+}

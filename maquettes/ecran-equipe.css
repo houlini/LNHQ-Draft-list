@@ -1,0 +1,331 @@
+/* Habillage « écran » du module babillard-equipe (voir ecran.css).
+   - Page d'une équipe (.bbe) : la chemise cartonnée devient un écran (cadre noir, dalle
+     claire) ; l'étiquette devient un bandeau aux couleurs de l'équipe (variables --bbe-*
+     posées par le script) ; onglets en pastilles ; registre comptable = tableau d'interface ;
+     tableau tactique = carte claire avec un tracé de patinoire discret ; tuiles de joueurs
+     d'alignement.css conservées.
+   - Les équipes (.bb-equipes-*, noyau) et le choix d'une équipe (.bbe-dialogue, .bbe-plaque) :
+     plaques de bois et médaillons dorés = cartes claires avec une grille de tuiles de logos.
+   Les sections equipe et equipes ne sont pas dans une .bb-grand : elles reposent directement
+   sur le fond sombre du bureau, d'où les cartes claires posées ici. */
+
+/* =========================================================================
+   PAGE D'UNE ÉQUIPE (.bbe)
+   ========================================================================= */
+.theme-ecran .bbe{
+  /* Jetons de site.css (tableaux, note « sans contrat », alignement) ramenés à l'écran. */
+  --surface:#fff; --stripe:#f7f9fc; --line:var(--e-ligne); --ink:var(--e-texte); --ink-muted:var(--e-doux);
+  --accent-soft:var(--e-surligne);
+  color:var(--e-texte);
+}
+.theme-ecran .bbe .bb-punaise, .theme-ecran .bbe-trombone, .theme-ecran .bbe-auget, .theme-ecran .bbe-pile::before{ display:none; }
+
+/* ---------- Onglets : pastilles sur le fond sombre, au-dessus de l'écran ---------- */
+.theme-ecran .bbe-chemise{ padding-top:0; margin-top:6px; }
+.theme-ecran .bbe-onglets{ position:static; justify-content:center; flex-wrap:wrap; gap:6px; margin:0 0 12px; }
+.theme-ecran .bbe-onglet{
+  height:auto; min-width:0; min-height:38px; padding:8px 20px; border-radius:999px; translate:none; filter:none;
+  font:600 15px/1.2 var(--ui); color:#d5dfeb; background:rgba(255,255,255,.07); box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+  transition:background .15s, color .15s;
+}
+.theme-ecran .bbe-onglet:hover{ translate:none; color:#fff; background:rgba(255,255,255,.15); }
+.theme-ecran .bbe-onglet[aria-pressed="true"]{ translate:none; color:var(--e-texte); background:#fff; box-shadow:0 0 0 1px #fff, 0 4px 14px rgba(0,0,0,.4); }
+.theme-ecran .bbe .bbe-onglet:focus-visible{ outline:2px solid #8db8ff; outline-offset:2px; }
+
+/* ---------- La chemise devient l'écran ---------- */
+.theme-ecran .bbe-dos{
+  --bbe-pad:clamp(12px, 2.6vw, 28px);
+  padding:0 var(--bbe-pad) 30px; border-radius:18px; color:var(--e-texte);
+  border:clamp(6px, 1vw, 12px) solid #0b0f15;
+  background:var(--e-fond);
+  box-shadow:0 0 0 1px #2b333e, 0 1px 0 1px #3a4350, 0 30px 70px -10px rgba(0,0,0,.75);
+}
+.theme-ecran .bbe-dos::after{ content:none; }
+
+/* ---------- En-tête : bandeau aux couleurs de l'équipe ---------- */
+.theme-ecran .bbe-entete{
+  position:relative; isolation:isolate; align-items:center;
+  margin:0 calc(-1 * var(--bbe-pad)) 22px; padding:18px var(--bbe-pad) 20px; border-radius:6px 6px 0 0;
+  color:var(--bbe-s-ink);
+  background:
+    linear-gradient(115deg, transparent 0 68%, color-mix(in srgb, var(--bbe-c) 34%, transparent) 68% 76%, transparent 76% 78.5%, var(--bbe-c) 78.5% 80%, transparent 80%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bbe-s) 88%, #fff), var(--bbe-s) 55%, color-mix(in srgb, var(--bbe-s) 82%, #000));
+  box-shadow:inset 0 -5px 0 var(--bbe-c);
+}
+.theme-ecran .bbe-etiquette{
+  rotate:none; padding:0; border-left:0; background:none; box-shadow:none; gap:16px;
+}
+.theme-ecran .bbe-etiquette-logo{
+  width:76px; height:76px; padding:8px; border-radius:16px; filter:none;
+  background:#fff; box-shadow:0 0 0 3px var(--bbe-c), 0 6px 16px rgba(0,0,0,.35);
+}
+.theme-ecran .bbe-etiquette-texte small{ font:600 12px var(--ui); letter-spacing:.1em; color:inherit; opacity:.82; }
+.theme-ecran .bbe-nom{ margin:2px 0 4px; font:800 clamp(26px, 4vw, 40px)/1.02 var(--ui-titre); letter-spacing:.04em; text-transform:uppercase; color:var(--bbe-s-ink); }
+/* Barre du DG : puces */
+.theme-ecran .bbe-dg{ gap:6px; margin-top:8px; padding-top:0; border-top:0; font:500 13.5px var(--ui); color:inherit; }
+.theme-ecran .bbe-dg-item{
+  align-items:center; padding:3px 10px 4px; border-radius:999px;
+  background:color-mix(in srgb, var(--bbe-s-ink) 12%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--bbe-s-ink) 22%, transparent);
+}
+.theme-ecran .bbe-dg-label{ font:600 10.5px var(--ui); letter-spacing:.1em; color:inherit; opacity:.8; }
+.theme-ecran .bbe-dg-valeur{ font-weight:700; color:inherit; }
+
+/* Outils : boutons et champ blancs (lisibles quelle que soit la couleur de l'équipe) */
+.theme-ecran .bbe-outils{ gap:10px; }
+.theme-ecran .bbe-changer{
+  rotate:none; gap:8px; min-height:42px; padding:6px 16px 6px 8px; border-radius:999px;
+  font:600 14.5px var(--ui); color:var(--e-texte); background:#fff; box-shadow:0 4px 12px rgba(0,0,0,.3);
+  transition:background .15s;
+}
+.theme-ecran .bbe-changer:hover{ background:#eef4ff; }
+.theme-ecran .bbe-changer-logo{ width:30px; height:30px; }
+.theme-ecran .bbe-changer .bbe-caret{ color:var(--e-doux); }
+.theme-ecran .bbe .bbe-entete :is(a, button, input):focus-visible{
+  outline:3px solid #fff; outline-offset:1px; box-shadow:0 0 0 6px var(--e-accent);
+}
+
+/* Recherche : champ d'interface */
+.theme-ecran .bbe-loupe{ stroke:var(--e-doux); }
+.theme-ecran .bbe-champ{
+  height:42px; border:1.5px solid var(--e-ligne-forte); border-radius:10px;
+  font:500 15.5px var(--ui); color:var(--e-texte); background:#fff; box-shadow:none;
+}
+.theme-ecran .bbe-champ::placeholder{ color:#7c8a9a; }
+.theme-ecran .bbe .bbe-champ:focus{ border-color:var(--e-accent); box-shadow:0 0 0 3px var(--e-accent-doux); }
+.theme-ecran .bbe .bbe-entete .bbe-champ:focus-visible{ outline:0; border-color:var(--e-accent); box-shadow:0 0 0 4px var(--e-accent-doux), 0 0 0 6px var(--e-accent); }
+.theme-ecran .bbe-suggestions{
+  padding:6px; border-radius:12px; color:var(--e-texte); background:#fff;
+  box-shadow:0 0 0 1px var(--e-ligne), 0 18px 40px rgba(10,20,35,.35);
+}
+.theme-ecran .bbe-sg{ border-radius:8px; border-bottom:0; color:var(--e-texte); }
+.theme-ecran .bbe-sg + .bbe-sg{ box-shadow:0 -1px 0 #edf1f5; }
+.theme-ecran .bbe-sg[aria-selected="true"], .theme-ecran .bbe-sg:hover{ background:var(--e-accent-doux); box-shadow:none; }
+.theme-ecran .bbe-sg-ov{
+  width:38px; height:28px; border:0; border-radius:7px;
+  font:800 15px var(--ui-titre); color:#fff; background:var(--e-accent);
+}
+.theme-ecran .bbe-sg-nom b{ font:600 15px var(--ui); color:var(--e-texte); }
+.theme-ecran .bbe-sg-nom b mark{ border-radius:3px; background:var(--e-surligne); color:inherit; }
+.theme-ecran .bbe-sg-nom small{ font:400 12.5px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbe-sg-vide{ font:500 14.5px var(--ui); color:var(--e-doux); }
+
+/* ---------- Vue Salaires : le registre comptable devient une carte d'interface ---------- */
+.theme-ecran .bbe-pile{ margin-top:0; }
+.theme-ecran .bbe-registre{
+  padding:18px clamp(12px, 2.4vw, 22px) 22px; border-radius:14px; background:var(--e-carte);
+  box-shadow:0 0 0 1px var(--e-ligne), 0 2px 6px rgba(20,40,70,.06);
+}
+.theme-ecran .bbe-registre-tete{ padding-bottom:10px; margin-bottom:16px; border-bottom:1px solid var(--e-ligne); }
+.theme-ecran .bbe-registre-titre{ font:800 clamp(20px, 2.6vw, 26px) var(--ui-titre); letter-spacing:.06em; color:var(--e-texte); }
+.theme-ecran .bbe-meta{ font:500 13px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbe-chargement{ font:500 16px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbe-erreur{ font:600 15px var(--ui); color:var(--e-rouge); }
+.theme-ecran .bbe-bouton{
+  rotate:none; padding:8px 18px; border-radius:999px; font:600 14.5px var(--ui); color:#fff; background:var(--e-accent); box-shadow:none;
+}
+.theme-ecran .bbe-bouton:hover{ background:var(--e-accent-fonce); }
+
+/* Résumé : tuiles de chiffres clés */
+.theme-ecran .bbe-resume{ grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:10px; }
+.theme-ecran .bbe-carte{
+  padding:9px 12px 10px; border-top:0; border-radius:10px; background:#f3f6fa;
+  box-shadow:inset 3px 0 0 var(--bbe-c), 0 0 0 1px var(--e-ligne);
+}
+.theme-ecran .bbe-carte-label{ font:600 10.5px var(--ui); letter-spacing:.09em; color:var(--e-doux); }
+.theme-ecran .bbe-carte-valeur{ margin-top:2px; font:800 21px/1.15 var(--ui-titre); letter-spacing:.02em; font-variant-numeric:tabular-nums; color:var(--e-texte); }
+.theme-ecran .bbe-carte.is-positif .bbe-carte-valeur{ color:var(--e-vert); }
+.theme-ecran .bbe-carte.is-negatif .bbe-carte-valeur{ color:var(--e-rouge); }
+.theme-ecran a.bbe-carte.is-lien .bbe-carte-label::after{ color:var(--e-accent); }
+.theme-ecran a.bbe-carte.is-lien:hover, .theme-ecran a.bbe-carte.is-lien:focus-visible{
+  translate:0 -1px; background:var(--e-accent-doux); box-shadow:inset 3px 0 0 var(--e-accent), 0 0 0 1px #b9d0f5, 0 6px 14px rgba(20,40,70,.12);
+}
+
+/* Titres de section : le ruban adhésif devient un en-tête d'interface */
+.theme-ecran .bbe-bloc{ margin-top:26px; }
+.theme-ecran .bbe-bloc-titre{
+  align-items:center; width:auto; margin:0; padding:0 0 0 12px; clip-path:none; opacity:1;
+  font:800 19px/1.15 var(--ui-titre); letter-spacing:.06em; text-transform:uppercase; color:var(--e-texte);
+  background:none; box-shadow:inset 4px 0 0 var(--bbe-c);
+}
+.theme-ecran .bbe-bloc-compte{
+  padding:2px 9px; border-radius:999px; font:600 12px var(--ui); letter-spacing:.02em; text-transform:none; opacity:1;
+  color:var(--e-doux); background:#eef2f7;
+}
+.theme-ecran .bbe-bloc-vide{ font:500 15px var(--ui); color:var(--e-doux); }
+
+/* Tableaux de salaires */
+.theme-ecran .bbe-defile{ margin-top:10px; border-radius:12px; background:#fff; box-shadow:0 0 0 1px var(--e-ligne); scrollbar-color:#b7c3d1 transparent; }
+.theme-ecran .bbe .bbe-table{ font:500 14px var(--ui); font-variant-numeric:tabular-nums; color:var(--e-texte); text-shadow:none; }
+.theme-ecran .bbe .bbe-table thead th{
+  padding:8px 8px 7px; background:#eef2f7; color:var(--e-doux); border-bottom:1px solid var(--e-ligne-forte);
+  font:700 11.5px var(--ui); letter-spacing:.06em; text-transform:uppercase;
+}
+.theme-ecran .bbe .bbe-table thead th:hover{ color:var(--e-doux); }
+.theme-ecran .bbe .bbe-table td{ padding:6px 8px; background:#fff; border-bottom:1px solid #edf1f5; }
+.theme-ecran .bbe .bbe-table td.is-saison{ font-size:13.5px; }
+.theme-ecran .bbe .bbe-table tbody tr:nth-child(even){ background:none; }
+.theme-ecran .bbe .bbe-table tbody tr:nth-child(even) td{ background:#f7f9fc; }
+.theme-ecran .bbe .bbe-table tbody tr:last-child td{ border-bottom:0; }
+.theme-ecran .bbe .bbe-table th:first-child, .theme-ecran .bbe .bbe-table td:first-child{ box-shadow:1px 0 0 var(--e-ligne), 4px 0 6px -4px rgba(20,40,70,.18); }
+.theme-ecran .bbe .bbe-table th:first-child{ background:#eef2f7; }
+.theme-ecran .bbe .bbe-table tbody tr td:first-child{ background:#fff; }
+.theme-ecran .bbe .bbe-table tbody tr:nth-child(even) td:first-child{ background:#f7f9fc; }
+.theme-ecran .bbe .bbe-table tbody tr:hover{ background:none; }
+.theme-ecran .bbe .bbe-table tbody tr:hover td, .theme-ecran .bbe .bbe-table tbody tr:hover td:first-child{ background:var(--e-surligne); }
+.theme-ecran .bbe-col-nom{ font:600 14.5px var(--ui); }
+.theme-ecran .bbe-lien-stats{ color:var(--e-texte); }
+.theme-ecran .bbe-lien-stats:hover, .theme-ecran .bbe-lien-stats:focus-visible{ color:var(--e-accent); }
+/* Ligne TOTAL */
+.theme-ecran .bbe .bbe-table tr.bbe-total td{ font-weight:700; color:var(--e-accent-fonce); background:#eef4ff; border-top:2px solid var(--e-accent); border-bottom:0; }
+.theme-ecran .bbe .bbe-table tbody tr.bbe-total td:first-child{ background:#e5eefe; font:800 14.5px var(--ui-titre); letter-spacing:.08em; text-transform:uppercase; }
+/* Joueur trouvé par la recherche */
+.theme-ecran .bbe .bbe-table tr.bbe-cherche td{ background:var(--e-surligne); box-shadow:inset 0 2px 0 var(--e-accent), inset 0 -2px 0 var(--e-accent); }
+.theme-ecran .bbe .bbe-table tbody tr.bbe-cherche td:first-child{ background:var(--e-surligne); box-shadow:inset 0 2px 0 var(--e-accent), inset 0 -2px 0 var(--e-accent), inset 4px 0 0 var(--e-accent), 1px 0 0 var(--e-ligne); }
+.theme-ecran .bbe .sans-contrat{ color:#c62828 !important; }
+.theme-ecran .bbe-note-sc.sans-contrat-note{ font:400 13.5px/1.5 var(--ui); color:var(--e-doux); }
+
+/* Choix au repêchage : lignes de liste avec puce « obtenu de » */
+.theme-ecran .bbe-picks-liste{ gap:0 22px; margin-top:10px; padding:4px 14px; border-radius:12px; background:#fff; box-shadow:0 0 0 1px var(--e-ligne); }
+.theme-ecran .bbe-pick{ padding:8px 2px; border-bottom:1px solid #edf1f5; font:500 14.5px var(--ui); color:var(--e-texte); }
+.theme-ecran .bbe-pick-via{
+  rotate:none; padding:2px 9px; border-radius:999px; font:600 12px var(--ui); color:#b3261e; background:#fdecec;
+}
+
+/* ---------- Vue Alignement : le tableau blanc devient un tableau tactique d'écran ---------- */
+.theme-ecran .bbe .bbe-tableau.al-zone{
+  --surface:#f7f9fc; --line:var(--e-ligne-forte); --ink-muted:var(--e-doux); --stripe:#e8edf3;
+  margin:0; padding:20px clamp(12px, 2.4vw, 24px) 24px; border:0; border-radius:14px; color:var(--e-texte);
+  background:
+    radial-gradient(circle at 50% 50%, transparent 86px, rgba(11,95,214,.09) 87px 89px, transparent 90px),
+    linear-gradient(90deg, transparent calc(50% - 2px), rgba(212,44,44,.08) calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)),
+    linear-gradient(90deg, transparent calc(28% - 3px), rgba(11,95,214,.06) calc(28% - 3px) calc(28% + 3px), transparent calc(28% + 3px)),
+    linear-gradient(90deg, transparent calc(72% - 3px), rgba(11,95,214,.06) calc(72% - 3px) calc(72% + 3px), transparent calc(72% + 3px)),
+    var(--e-carte);
+  box-shadow:0 0 0 1px var(--e-ligne), 0 2px 6px rgba(20,40,70,.06);
+}
+.theme-ecran .bbe-tableau-tete{ padding-bottom:12px; border-bottom:1px solid var(--e-ligne); }
+.theme-ecran .bbe-tableau-titre h3{ font:800 clamp(22px, 3.4vw, 30px)/1.05 var(--ui-titre); letter-spacing:.05em; text-transform:uppercase; color:var(--e-texte); }
+.theme-ecran .bbe-al-etat{ font:500 14px/1.4 var(--ui); color:var(--e-doux); }
+.theme-ecran .bbe-al-modifier{
+  rotate:none; padding:10px 18px; border-radius:999px; font:600 14.5px var(--ui); color:#fff; background:var(--e-accent);
+  box-shadow:0 4px 12px rgba(11,95,214,.3); transition:background .15s;
+}
+.theme-ecran .bbe-al-modifier:hover, .theme-ecran .bbe-al-modifier:focus-visible{ background:var(--e-accent-fonce); }
+.theme-ecran .bbe-tableau .al-bloc-titre{ font:800 18px/1.15 var(--ui-titre); letter-spacing:.07em; text-transform:uppercase; color:var(--e-texte); }
+.theme-ecran .bbe-tableau .al-rangee-nom{
+  font:700 12px var(--ui-titre); letter-spacing:.1em; color:var(--e-doux); background:#eef2f7; border:0; border-radius:8px;
+}
+/* Tuiles de joueurs (alignement.css) : on ne touche qu'à l'ombre, pour la dalle claire. */
+.theme-ecran .bbe-tableau .al-carte{ border-radius:12px; box-shadow:0 1px 2px rgba(20,40,70,.18), 0 6px 14px rgba(20,40,70,.16), inset 0 1px 0 rgba(255,255,255,.08); }
+.theme-ecran .bbe-tableau .al-carte.is-vide{ color:var(--e-doux); background:#f7f9fc; border:1.5px dashed var(--e-ligne-forte); box-shadow:none; }
+.theme-ecran .bbe-tableau .al-carte.is-vide .al-place{ color:var(--e-doux); background:#e8edf3; }
+.theme-ecran .bbe-tableau .al-aucun{ font:500 14.5px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbe-carte-cherchee{ outline:3px solid var(--e-accent); outline-offset:2px; box-shadow:0 0 0 7px var(--e-accent-doux), 0 6px 14px rgba(20,40,70,.16) !important; }
+
+/* =========================================================================
+   CHOISIR UNE ÉQUIPE : grilles de tuiles de logos
+   (.bbe-dialogue / .bbe-plaque du module, .bb-equipes-* du noyau)
+   ========================================================================= */
+/* Le médaillon doré devient une pastille blanche de logo. */
+.theme-ecran :is(.bbe-eq, .bb-equipes-eq) .bb-medaille{
+  width:60px; filter:none; background:#fff; box-shadow:0 0 0 1px var(--e-ligne), 0 2px 6px rgba(20,40,70,.12);
+}
+.theme-ecran :is(.bbe-eq, .bb-equipes-eq) .bb-medaille img{ width:72%; height:72%; }
+.theme-ecran :is(.bbe-eq, .bb-equipes-eq){
+  justify-content:flex-start; gap:7px; min-width:0; padding:12px 4px 10px; border-radius:12px;
+  font:600 12.5px/1.2 var(--ui); color:var(--e-texte); background:#f3f6fa; overflow-wrap:anywhere;
+  box-shadow:0 0 0 1px var(--e-ligne); transition:background .15s, box-shadow .15s;
+}
+.theme-ecran :is(a.bbe-eq, .bb-equipes-eq):hover, .theme-ecran :is(a.bbe-eq, .bb-equipes-eq):focus-visible{
+  color:var(--e-accent-fonce); background:var(--e-accent-doux); box-shadow:0 0 0 1.5px var(--e-accent), 0 6px 14px rgba(11,95,214,.15);
+}
+.theme-ecran :is(.bbe-eq, .bb-equipes-eq):hover .bb-medaille, .theme-ecran :is(.bbe-eq, .bb-equipes-eq):focus-visible .bb-medaille{ scale:1.06; }
+.theme-ecran .bbe-eq.is-courant{ color:#fff; background:var(--e-accent); outline:0; box-shadow:0 0 0 1px var(--e-accent-fonce); }
+
+/* Fenêtre « Changer d'équipe » */
+.theme-ecran .bbe-dialogue{
+  padding:18px 18px 22px; border-radius:16px; color:var(--e-texte); background:var(--e-fond);
+  box-shadow:0 0 0 1px var(--e-ligne), 0 30px 70px rgba(0,0,0,.6);
+}
+.theme-ecran .bbe-dialogue::backdrop{ background:rgba(4,8,14,.72); }
+.theme-ecran .bbe-dialogue :focus-visible{ outline:2px solid var(--e-accent); outline-offset:2px; }
+.theme-ecran .bbe-dialogue-tete{ justify-content:flex-start; padding:0 46px 12px 0; border-bottom:1px solid var(--e-ligne); }
+.theme-ecran .bbe-dialogue-tete h2, .theme-ecran .bbe-plaque h3{
+  margin:0; padding:0; border-radius:0; text-align:left; background:none; box-shadow:none; text-shadow:none;
+  font:800 22px/1.1 var(--ui-titre); letter-spacing:.06em; text-transform:uppercase; color:var(--e-texte);
+}
+.theme-ecran .bbe-dialogue-fermer{
+  top:-2px; width:36px; height:36px; font:600 16px var(--ui); color:var(--e-texte);
+  background:#e8edf3; box-shadow:none;
+}
+.theme-ecran .bbe-dialogue-fermer:hover{ background:#dbe3ec; }
+.theme-ecran .bbe-grille-eq{ gap:10px; padding-top:16px; grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); }
+
+/* Sans équipe : la note épinglée et la plaque deviennent des cartes claires */
+.theme-ecran .bbe-note{
+  rotate:none; margin:10px auto 22px; padding:22px 20px 20px; border-radius:14px; background:var(--e-carte);
+  box-shadow:0 0 0 1px var(--e-ligne), 0 18px 40px rgba(0,0,0,.45);
+}
+.theme-ecran .bbe-note p{ font:600 17px/1.4 var(--ui); color:var(--e-texte); }
+.theme-ecran .bbe-plaque{
+  padding:18px 18px 22px; border-radius:16px; background:var(--e-fond);
+  box-shadow:0 0 0 1px #2b333e, 0 24px 50px rgba(0,0,0,.6);
+}
+.theme-ecran .bbe-plaque h3{ padding-bottom:12px; border-bottom:1px solid var(--e-ligne); }
+.theme-ecran .bbe-plaque .bbe-grille-eq{ padding-top:16px; }
+
+/* ---------- Les équipes (noyau) : une carte par division ---------- */
+.theme-ecran .bb-equipes-mur{ gap:18px; }
+.theme-ecran .bb-equipes-div{
+  padding:16px 16px 18px; border-radius:16px; background:var(--e-fond);
+  box-shadow:0 0 0 1px #2b333e, 0 0 0 clamp(4px, .6vw, 8px) #0b0f15, 0 24px 50px rgba(0,0,0,.6);
+}
+.theme-ecran .bb-equipes-div h3{
+  width:auto; margin:0 0 14px; padding:0 0 10px 12px; border-radius:0; background:none; text-shadow:none;
+  font:800 18px/1.1 var(--ui-titre); letter-spacing:.08em; text-transform:uppercase; color:var(--e-texte);
+  box-shadow:inset 4px 0 0 var(--e-accent), 0 1px 0 var(--e-ligne);
+}
+.theme-ecran .bb-equipes-grille{ gap:10px; }
+
+/* ---------- Téléphone ---------- */
+@media (max-width:700px){
+  /* Pas de bande diagonale derrière le nom quand le bandeau s'empile. */
+  .theme-ecran .bbe-entete{ background:linear-gradient(180deg, color-mix(in srgb, var(--bbe-s) 88%, #fff), var(--bbe-s) 55%, color-mix(in srgb, var(--bbe-s) 82%, #000)); }
+}
+@media (max-width:600px){
+  .theme-ecran .bbe-chemise{ padding-top:0; }
+  .theme-ecran .bbe-onglet{ min-height:36px; padding:7px 16px; font-size:14.5px; }
+  .theme-ecran .bbe-dos{ --bbe-pad:10px; padding:0 var(--bbe-pad) 22px; border-radius:14px; }
+  .theme-ecran .bbe-entete{ gap:14px; margin-bottom:18px; padding:14px var(--bbe-pad) 16px; }
+  .theme-ecran .bbe-etiquette{ gap:12px; padding:0; }
+  .theme-ecran .bbe-etiquette-logo{ width:56px; height:56px; padding:6px; border-radius:12px; }
+  .theme-ecran .bbe-dg{ gap:5px; font-size:12.5px; }
+  .theme-ecran .bbe-dg-item{ min-width:0; max-width:100%; }
+  .theme-ecran .bbe-changer{ font-size:14px; padding:5px 14px 5px 6px; }
+  .theme-ecran .bbe-registre{ padding:14px 10px 18px; }
+  .theme-ecran .bbe-resume{ grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:8px; }
+  .theme-ecran .bbe-carte{ padding:7px 9px 8px; }
+  .theme-ecran .bbe-carte-label{ font-size:10px; }
+  .theme-ecran .bbe-carte-valeur{ font-size:18px; }
+  .theme-ecran .bbe-bloc{ margin-top:22px; }
+  .theme-ecran .bbe-bloc-titre{ margin-left:0; font-size:17px; }
+  .theme-ecran .bbe .bbe-table{ font-size:13px; }
+  .theme-ecran .bbe-col-nom{ font-size:13.5px; }
+  .theme-ecran .bbe-picks-liste{ padding:2px 10px; }
+  .theme-ecran .bbe .bbe-tableau.al-zone{ padding:14px 8px 18px; }
+  .theme-ecran .bbe-al-modifier{ font-size:14px; padding:8px 14px; }
+  .theme-ecran .bbe-dialogue{ padding:14px 10px 18px; }
+  .theme-ecran .bbe-grille-eq{ grid-template-columns:repeat(auto-fill, minmax(76px, 1fr)); gap:8px; }
+  .theme-ecran .bbe-note{ padding:18px 14px; }
+  .theme-ecran .bbe-plaque{ padding:14px 10px 18px; }
+  .theme-ecran .bb-equipes-div{ padding:12px 10px 14px; }
+  .theme-ecran .bb-equipes-grille{ gap:6px; }
+  .theme-ecran :is(.bbe-eq, .bb-equipes-eq){ padding:9px 2px 8px; font-size:11.5px; gap:5px; }
+  .theme-ecran :is(.bbe-eq, .bb-equipes-eq) .bb-medaille{ width:46px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .theme-ecran :is(.bbe-onglet, .bbe-changer, .bbe-al-modifier, .bbe-eq, .bb-equipes-eq, .bb-medaille, a.bbe-carte.is-lien){ transition:none; }
+  .theme-ecran :is(.bbe-eq, .bb-equipes-eq):is(:hover, :focus-visible) .bb-medaille{ scale:none; }
+  .theme-ecran a.bbe-carte.is-lien:is(:hover, :focus-visible){ translate:none; }
+}
