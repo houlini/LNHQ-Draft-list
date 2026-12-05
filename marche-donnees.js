@@ -61,11 +61,12 @@
     const q = encodeURIComponent(`select A, B, C, D, H, J, M, N, Z, AB where B <> ''${filtre}`);
     const lignes = await gviz('sheet=PLAYERSDATABASE&headers=1&tq=' + q);
     return lignes.map(l => {
-      const po = String(l[4] || '').toUpperCase().split(/[\/,\s]+/).filter(Boolean)[0] || '';
+      // Positions : « C/LW » → ['C', 'LW'] ; la 1re sert à l'affichage, toutes servent aux correspondances.
+      const pos = String(l[4] || '').toUpperCase().split(/[\/,\s]+/).filter(Boolean), po = pos[0] || '';
       const choix = po === 'CHOIX';
       return {
         id: l[1], nom: l[0] || prenomNom(l[1]), ov: Number(l[2]) || 0, age: Math.floor(Number(String(l[3]).replace(',', '.')) || 0),
-        po, choix, groupe: choix ? 'CHOIX' : po === 'G' ? 'G' : /^(LD|RD|D)$/.test(po) ? 'D' : 'A',
+        po, pos, choix, groupe: choix ? 'CHOIX' : po === 'G' ? 'G' : /^(LD|RD|D)$/.test(po) ? 'D' : 'A',
         tir: (l[5] || '').toUpperCase().slice(0, 1), ans: Number(l[6]) || 0, salaire: Number(String(l[7] || '').replace(/[^\d.]/g, '')) || 0,
         equipe: (l[8] || '').toUpperCase(), espoir: /^(true|vrai|x|oui)$/i.test(l[9] || ''),
       };
@@ -99,11 +100,13 @@
     if(r.pos === 'A' && j.groupe !== 'A') return false;
     if(r.pos === 'D' && j.groupe !== 'D') return false;
     if(r.pos === 'G' && j.groupe !== 'G') return false;
-    if(r.pos === 'C' && j.po !== 'C') return false;
-    if(r.pos === 'AG' && !/^(LW|L)$/.test(j.po)) return false;
-    if(r.pos === 'AD' && !/^(RW|R)$/.test(j.po)) return false;
-    if(r.pos === 'DG' && !(j.groupe === 'D' && (j.po === 'LD' || (j.po === 'D' && j.tir === 'L')))) return false;
-    if(r.pos === 'DD' && !(j.groupe === 'D' && (j.po === 'RD' || (j.po === 'D' && j.tir === 'R')))) return false;
+    // Un joueur à positions multiples (« C/LW ») répond à chacune de ses positions.
+    const joue = re => (j.pos && j.pos.length ? j.pos : [j.po]).some(p => re.test(p));
+    if(r.pos === 'C' && !joue(/^C$/)) return false;
+    if(r.pos === 'AG' && !joue(/^(LW|L)$/)) return false;
+    if(r.pos === 'AD' && !joue(/^(RW|R)$/)) return false;
+    if(r.pos === 'DG' && !(j.groupe === 'D' && (joue(/^LD$/) || (j.po === 'D' && j.tir === 'L')))) return false;
+    if(r.pos === 'DD' && !(j.groupe === 'D' && (joue(/^RD$/) || (j.po === 'D' && j.tir === 'R')))) return false;
     if(r.tir && j.tir && j.tir !== (r.tir === 'D' ? 'R' : 'L')) return false;
     if(Number(r.ovMin) && j.ov < Number(r.ovMin)) return false;
     if(Number(r.ageMax) && j.age > Number(r.ageMax)) return false;
