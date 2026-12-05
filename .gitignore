@@ -4,3 +4,8 @@ publier/ratings-prive/
 
 # Lot brut des chandails générés par ChatGPT (300 Mo) : seules les découpes de maquettes/chandails/ vont sur GitHub
 Legendes/
+
+# Fichiers d'outils locaux (cache Wrangler avec infos du compte, réglages de Claude, critiques Impeccable) : jamais sur GitHub
+.wrangler/
+.claude/
+.impeccable/
