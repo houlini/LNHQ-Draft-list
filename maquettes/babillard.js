@@ -1025,21 +1025,27 @@
       const a = el('a', `bb-m-postit is-${o.couleur}`); a.href = o.href; a.append(contenuObjet(o)); pis.append(a);
     });
     marche.append(el('span', 'bb-ruban', 'Le marché'), pis);
-    // Le mur de brique : TV, répertoire des DG, règlements.
-    const mur = el('section', 'bb-m-groupe');
-    const brique = el('div', 'bb-m-brique');
-    // + la note « On recrute » (inscription), qui était sur la porte.
-    OBJETS.filter(o => ['enseigne', 'lettres', 'livret', 'note'].includes(o.type)).forEach(o => {
-      const a = el('a', `bb-m-${o.type}`); a.href = o.href; a.dataset.objet = o.id; a.append(contenuObjet(o)); brique.append(a);
-    });
-    mur.append(el('span', 'bb-ruban', 'La ligue'), brique);
-    // Les équipes : médaillons sur bois.
+    // En haut, seulement quand c'est vrai : « En direct » (un match LNHQ diffusé) et « On recrute ! » (équipes disponibles).
+    const alertes = el('div', 'bb-m-alertes');
+    const live = el('a', 'bb-m-live'); live.href = lien('tv'); live.hidden = true;
+    live.append(el('span', 'bb-m-live-point'), el('b', null, 'EN DIRECT'), el('span', 'bb-m-live-qui'), el('span', 'bb-m-live-fl', 'Regarder →'));
+    const recrute = el('a', 'bb-m-recrute'); recrute.href = lien('inscription'); recrute.hidden = true;
+    recrute.append(el('b', null, 'On recrute !'), el('span', 'bb-m-recrute-eqs'), el('span', 'bb-m-recrute-fl', 'Devenir DG →'));
+    alertes.append(live, recrute);
+    col.querySelector('.bb-titre-mobile').after(alertes);
+    // Les règlements : leur propre feuille (le répertoire des DG est retiré : les équipes y mènent déjà).
+    const regl = el('a', 'bb-m-reglements'); regl.href = lien('reglements');
+    const livre = el('span', 'bb-m-livret'); livre.setAttribute('aria-hidden', 'true');
+    livre.append(el('b', null, 'RÈGLEMENTS'), el('span', null, 'LNHQ'), el('small', null, saison()));
+    const txt = el('span', 'bb-m-reg-txt');
+    txt.append(el('b', null, 'Règlements de la ligue'), el('span', null, 'Le livre officiel · saison ' + saison()), el('span', 'bb-m-reg-fl', 'Ouvrir le livre →'));
+    regl.append(el('i', 'bb-punaise haut'), livre, txt);    // Les équipes : médaillons sur bois.
     const eqs = el('section', 'bb-m-groupe');
     const bois = el('div', 'bb-m-bois');
     codesTries.forEach(c => { const a = el('a', 'bb-medaille'); a.href = lienEquipe(c); a.setAttribute('aria-label', nomEq(c)); a.append(logo(c)); bois.append(a); });
     eqs.append(el('span', 'bb-ruban', 'Les équipes'), bois);
     // Le marché a maintenant ses 4 fiches (zones) : plus de groupe de post-its.
-    col.append(mur, eqs);
+    col.append(regl, eqs);
   })();
 
   // Enseigne « En direct » : allumée quand un DG est en direct avec #LNHQ (vérifié chaque minute).
@@ -1047,6 +1053,11 @@
     if(document.hidden) return;
     let live = [];
     try{ const r = await (await fetch('https://api.lnhq.ca/twitch', { cache: 'no-store' })).json(); live = (r.chaines || []).filter(c => c.live && c.lnhq).sort((a, b) => (b.spectateurs || 0) - (a.spectateurs || 0)); }catch(e){}
+    document.querySelectorAll('.bb-m-live').forEach(a => {
+      a.hidden = !live.length;
+      a.href = live.length ? lien('tv', { chaine: live[0].chaine }) : lien('tv');
+      a.querySelector('.bb-m-live-qui').textContent = live.length ? (live[0].nom || live[0].chaine) + (live.length > 1 ? ' +' + (live.length - 1) : '') : '';
+    });
     document.querySelectorAll('[data-objet="tv"]').forEach(a => {
       a.classList.toggle('is-allume', live.length > 0);
       a.href = live.length ? lien('tv', { chaine: live[0].chaine }) : lien('tv');
@@ -1065,6 +1076,11 @@
     // Éléments du panneau : chacun est un lien (un match → sa fiche ; les équipes disponibles → l'inscription).
     const noms = new Map((window.LNHQ_TEAMS || []).map(t => [t.name, t.code]));
     const libres = dispo && dispo.ok && Array.isArray(dispo.equipes) ? dispo.equipes.filter(e => !e.approuves).map(e => e.code || noms.get(e.equipe) || e.equipe) : [];
+    document.querySelectorAll('.bb-m-recrute').forEach(a => {
+      a.hidden = !libres.length;
+      const eqs = a.querySelector('.bb-m-recrute-eqs');
+      eqs.replaceChildren(el('span', 'bb-m-recrute-nb', libres.length + (libres.length > 1 ? ' équipes disponibles' : ' équipe disponible')), ...libres.map(c => { const lg = logo(c); lg.title = nomEq(c); lg.alt = nomEq(c); return lg; }));
+    });
     const matchs = liste.slice(0, 24);
     if(!libres.length && !matchs.length) return;
     const eqDel = (code, cls) => { const q = el('span', 'bb-ruban-eq' + (cls ? ' ' + cls : '')); const lg = logo(code); lg.alt = ''; q.append(lg, code); return q; };
