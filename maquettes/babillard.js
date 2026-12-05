@@ -1080,14 +1080,19 @@
     // Les règlements : leur propre feuille (le répertoire des DG est retiré : les équipes y mènent déjà).
     const regl = el('a', 'bb-m-reglements'); regl.href = lien('reglements');
     const txt = el('span', 'bb-m-reg-txt');
-    txt.append(el('b', null, 'Règlements de la ligue'), el('span', null, 'Le livre officiel · saison ' + saison()), el('span', 'bb-m-reg-fl', 'Ouvrir le livre →'));
+    txt.append(el('b', null, 'Le livre officiel'), el('span', null, 'Saison ' + saison()), el('span', 'bb-m-reg-fl', 'Ouvrir →'));
     regl.append(el('i', 'bb-punaise haut'), el('span', 'bb-m-reg-ico', '📒'), txt);    // Les équipes : médaillons sur bois.
     const eqs = el('section', 'bb-m-groupe');
     const bois = el('div', 'bb-m-bois');
     codesTries.forEach(c => { const a = el('a', 'bb-medaille'); a.href = lienEquipe(c); a.setAttribute('aria-label', nomEq(c)); a.append(logo(c)); bois.append(a); });
     eqs.append(el('span', 'bb-ruban', 'Les équipes'), bois);
     // Le marché a maintenant ses 4 fiches (zones) : plus de groupe de post-its.
-    col.append(regl, eqs);
+    // Règlements : une demi-feuille à la place des transactions (retirées du téléphone), à côté des meneurs.
+    const reglCarte = el('section', 'bb-m-regl-carte');
+    reglCarte.append(el('span', 'bb-ruban', 'Règlements'), regl);
+    const tx = col.querySelector('.bb-carte[data-zone="transactions"]');
+    if(tx) tx.after(reglCarte); else col.append(reglCarte);
+    col.append(eqs);
   })();
 
   // Enseigne « En direct » : allumée quand un DG est en direct avec #LNHQ (vérifié chaque minute).

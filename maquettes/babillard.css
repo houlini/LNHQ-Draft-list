@@ -1003,6 +1003,20 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
 .bb-m-avis-item b{ font:700 15px/1.2 'Playfair Display', Georgia, serif; }
 .bb-m-avis-vide{ padding:8px 0; font:400 14px var(--main); color:#6a5d50; }
 .bb-m-reg-ico{ flex:none; font-size:38px; line-height:1; }
+/* Téléphone : transactions retirées (la Gazette a son cahier) ; les règlements prennent leur place, en demi-feuille. */
+@media (max-width:899px){
+  .bb-colonne > .bb-carte[data-zone="transactions"]{ display:none; }
+  .bb-colonne > .bb-m-regl-carte{ grid-column:auto; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .bb-colonne > .bb-m-regl-carte .bb-ruban{ font-size:13.5px; padding:2px 10px; }
+  .bb-colonne > .bb-m-regl-carte{ align-self:start; }
+  .bb-m-regl-carte .bb-m-reglements{ width:100%; aspect-ratio:196 / 153; flex-direction:column; justify-content:center; gap:4px; padding:14px 8px 8px; text-align:center; }
+  .bb-m-regl-carte .bb-m-reg-ico{ font-size:26px; }
+  .bb-m-regl-carte .bb-m-reg-txt{ gap:2px; }
+  .bb-m-regl-carte .bb-m-reg-txt .bb-m-reg-fl{ margin-top:2px; }
+  .bb-m-regl-carte .bb-m-reg-txt{ align-items:center; }
+  .bb-m-regl-carte .bb-m-reg-txt b{ font-size:17px; }
+  .bb-m-regl-carte .bb-m-reg-txt span{ font-size:12.5px; }
+}
 .bb-zoom-barre .bb-ruban[hidden]{ display:none; }
 /* Téléphone : pas de bords de cadre sur les côtés en plein écran ; chaque feuille est centrée de la même façon d'une section à l'autre. */
 @media (max-width:900px){
