@@ -21,6 +21,22 @@
 .dg-message{ margin:0; padding:12px 14px; border-radius:8px; font-size:15px; }
 .dg-message.is-ok{ background:var(--accent-soft); color:var(--ink); }
 .dg-message.is-erreur{ background:var(--danger-soft); color:var(--danger); }
+/* Glisser-déposer à la souris (alignement-dg.js). */
+@media (hover:hover) and (pointer:fine){
+  .al-modifiable .al-carte:not(.is-vide){ cursor:grab; user-select:none; -webkit-user-select:none; }
+}
+.al-en-glisse, .al-en-glisse *{ cursor:grabbing !important; user-select:none; -webkit-user-select:none; }
+.al-modifiable .al-carte.is-soulevee{ opacity:0.35; transform:none; outline:2px dashed var(--app-accent, #FF7A1A); outline-offset:2px; }
+.al-modifiable .al-carte.is-cible{
+  outline:3px solid var(--app-accent, #FF7A1A); outline-offset:2px; transform:translateY(-2px) scale(1.02);
+  box-shadow:0 0 0 6px color-mix(in srgb, var(--app-accent, #FF7A1A) 25%, transparent), 0 6px 18px rgba(0,0,0,0.35);
+}
+.al-carte.al-fantome{
+  position:fixed; left:0; top:0; z-index:1000; margin:0; pointer-events:none; box-sizing:border-box;
+  opacity:0.92; transition:none; outline:2px solid var(--app-accent, #FF7A1A); outline-offset:0;
+  box-shadow:0 14px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(0,0,0,0.3);
+}
+@media (prefers-reduced-motion:reduce){ .al-modifiable .al-carte.is-cible{ transform:none; } }
 @media (max-width:600px){
   .dg-equipe, .dg-admin{ width:100%; box-sizing:border-box; }
   .dg-actions{ width:100%; margin-left:0; }

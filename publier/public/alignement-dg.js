@@ -1,5 +1,6 @@
 /* LNHQ — modification de l'alignement par le DG (publier.lnhq.ca, derrière Cloudflare Access).
    Toucher un joueur, puis un autre, les échange (alignement ↔ alignement ou ↔ réservistes).
+   À la souris, on peut aussi glisser une carte sur une autre (voir « Glisser-déposer »).
    Le script revérifie l'équipe du membre et que chaque joueur appartient bien à l'équipe. */
 (function(){
   const $ = id => document.getElementById(id);
@@ -127,12 +128,131 @@
     rendre();
   }
 
+  /* Glisser-déposer à la souris (Pointer Events, souris seulement : au toucher, le défilement
+     et le « toucher pour échanger » restent intacts). Sous 6 px de déplacement, c'est un clic
+     ordinaire (toucher). Au-delà : une copie de la carte suit le pointeur, la carte visée est
+     surlignée, et le dépôt passe par echanger() (mêmes règles que le toucher). Déposer hors
+     d'une cible, ou Échap, annule. */
+  const SEUIL = 6;
+  let glisse = null;        // { cle, carte, x, y, dx, dy, fantome, cible, id }
+  let sansClic = false;     // avale le clic qui suit un glisser
+
+  function cibleSous(x, y){
+    const el = document.elementFromPoint(x, y);
+    const carte = el && el.closest('#contenu .al-carte[data-cle]');
+    if(!carte || carte === glisse.carte) return null;
+    const cle = carte.dataset.cle;
+    // Deux réservistes ne s'échangent pas (echanger() refuserait) : pas de surbrillance.
+    if(cle.startsWith('R:') && glisse.cle.startsWith('R:')) return null;
+    return carte;
+  }
+  function demarrerGlisse(){
+    const r = glisse.carte.getBoundingClientRect();
+    const f = glisse.carte.cloneNode(true);
+    f.classList.remove('is-choisie');
+    f.classList.add('al-fantome');
+    f.removeAttribute('tabindex'); f.removeAttribute('role');
+    delete f.dataset.cle; delete f.dataset.joueur;
+    f.setAttribute('aria-hidden', 'true');
+    f.style.width = r.width + 'px';
+    f.style.height = r.height + 'px';
+    glisse.dx = glisse.x - r.left; glisse.dy = glisse.y - r.top;
+    $('zone').append(f);
+    glisse.fantome = f;
+    glisse.carte.classList.add('is-soulevee');
+    document.documentElement.classList.add('al-en-glisse');
+    glisse.zone = zoneDefilante();
+    glisse.boucle = requestAnimationFrame(defiler);
+  }
+  // Défilement automatique près du haut ou du bas de la zone qui défile (main dans le thème
+  // app, sinon la page) : pour amener un réserviste jusqu'au premier trio.
+  function zoneDefilante(){
+    for(let e = $('contenu').parentElement; e && e !== document.body; e = e.parentElement){
+      const o = getComputedStyle(e).overflowY;
+      if((o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight) return e;
+    }
+    return document.scrollingElement;
+  }
+  function defiler(){
+    if(!glisse || !glisse.fantome) return;
+    const z = glisse.zone, page = z === document.scrollingElement;
+    const haut = page ? 0 : z.getBoundingClientRect().top, bas = page ? innerHeight : z.getBoundingClientRect().bottom;
+    const marge = 60, y = glisse.dernierY;
+    const pas = y < haut + marge ? -Math.ceil((haut + marge - y) / 4) : y > bas - marge ? Math.ceil((y - (bas - marge)) / 4) : 0;
+    if(pas){
+      z.scrollTop += pas;
+      deplacerGlisse(glisse.dernierX, glisse.dernierY);
+    }
+    glisse.boucle = requestAnimationFrame(defiler);
+  }
+  function deplacerGlisse(x, y){
+    glisse.dernierX = x; glisse.dernierY = y;
+    glisse.fantome.style.transform = `translate(${x - glisse.dx}px, ${y - glisse.dy}px) rotate(-2deg)`;
+    const cible = cibleSous(x, y);
+    if(cible !== glisse.cible){
+      if(glisse.cible) glisse.cible.classList.remove('is-cible');
+      if(cible) cible.classList.add('is-cible');
+      glisse.cible = cible;
+    }
+  }
+  function finirGlisse(deposer){
+    const g = glisse;
+    glisse = null;
+    window.removeEventListener('pointermove', surMouvement);
+    window.removeEventListener('pointerup', surRelache);
+    window.removeEventListener('pointercancel', surAnnule);
+    window.removeEventListener('keydown', surEchap, true);
+    if(!g.fantome) return;   // simple clic : le « click » natif s'en charge
+    sansClic = true;
+    setTimeout(() => { sansClic = false; }, 0);
+    cancelAnimationFrame(g.boucle);
+    g.fantome.remove();
+    g.carte.classList.remove('is-soulevee');
+    if(g.cible) g.cible.classList.remove('is-cible');
+    document.documentElement.classList.remove('al-en-glisse');
+    if(deposer && g.cible && !envoi && echanger(g.cle, g.cible.dataset.cle)){
+      choisie = '';
+      afficher('', false);
+      rendre();
+    }
+  }
+  function surMouvement(ev){
+    if(!glisse || ev.pointerId !== glisse.id) return;
+    if(!glisse.fantome){
+      if(Math.hypot(ev.clientX - glisse.x, ev.clientY - glisse.y) < SEUIL) return;
+      demarrerGlisse();
+    }
+    ev.preventDefault();
+    deplacerGlisse(ev.clientX, ev.clientY);
+  }
+  function surRelache(ev){ if(glisse && ev.pointerId === glisse.id) finirGlisse(true); }
+  function surAnnule(ev){ if(glisse && ev.pointerId === glisse.id) finirGlisse(false); }
+  function surEchap(ev){
+    if(ev.key === 'Escape' && glisse && glisse.fantome){ ev.preventDefault(); ev.stopPropagation(); finirGlisse(false); }
+  }
+  function surAppui(cle, carte, ev){
+    if(ev.pointerType !== 'mouse' || ev.button !== 0 || envoi || glisse) return;
+    if(!joueurDe(cle)) return;   // place libre : on y dépose, on ne la soulève pas
+    glisse = { cle, carte, x: ev.clientX, y: ev.clientY, dx: 0, dy: 0, fantome: null, cible: null, id: ev.pointerId };
+    window.addEventListener('pointermove', surMouvement);
+    window.addEventListener('pointerup', surRelache);
+    window.addEventListener('pointercancel', surAnnule);
+    window.addEventListener('keydown', surEchap, true);
+  }
+  // Après un glisser, le navigateur peut envoyer un « click » (dépôt sur la carte d'origine) :
+  // on l'avale avant qu'il n'atteigne toucher().
+  document.addEventListener('click', ev => {
+    if(sansClic && ev.target.closest && ev.target.closest('#contenu')){ ev.stopPropagation(); ev.preventDefault(); sansClic = false; }
+  }, true);
+
   function rendre(){
     A.rendre($('contenu'), compo, {
       surCarte: (cle, carte) => {
         carte.tabIndex = 0;
         carte.setAttribute('role', 'button');
         carte.classList.toggle('is-choisie', cle === choisie);
+        carte.addEventListener('pointerdown', ev => surAppui(cle, carte, ev));
+        carte.addEventListener('dragstart', ev => ev.preventDefault());   // pas de glisser natif des photos
         carte.addEventListener('click', () => toucher(cle));
         carte.addEventListener('keydown', ev => { if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); toucher(cle); } });
       },
