@@ -110,9 +110,15 @@
       aria: 'Classement de la ligue', feuilles: [[476, 263, 245, 188, '#f8e4ce', '#e5cdbd']] },
     { id: 'calendrier', boite: [748, 268, 223, 183], epingles: '4', titre: 'Calendrier', etiquette: 'Calendrier · matchs du jour',
       aria: 'Calendrier du mois', feuilles: [[748, 268, 223, 183, '#fae5cf', '#e2cbbd']] },
-    { id: 'resultats', boite: [134, 485, 395, 132], epingles: 'haut', titre: 'Derniers résultats', etiquette: 'Tous les résultats', type: 'fiche',
-      aria: 'Derniers résultats', feuilles: [[134, 486, 92, 131, '#dcbea5', '#d8bfac'], [236, 485, 90, 132, '#e0c2a6', '#dcc2ac'],
-        [338, 485, 90, 132, '#e5c6a9', '#e1c5ad'], [439, 485, 90, 132, '#ebcaaa', '#e6c8ad']] },
+    // Le marché : une fiche par section, sur les 4 feuilles du bas (les résultats défilent sur le panneau DEL du haut).
+    { id: 'agents', boite: [134, 486, 92, 131], epingles: 'haut', titre: 'Agents libres', etiquette: 'Agents libres', type: 'fiche',
+      aria: 'Agents libres', feuilles: [[134, 486, 92, 131, '#dcbea5', '#d8bfac']] },
+    { id: 'encheres', boite: [236, 485, 90, 132], epingles: 'haut', titre: 'Enchères', etiquette: 'Enchères en cours', type: 'fiche',
+      aria: 'Enchères des agents libres', feuilles: [[236, 485, 90, 132, '#e0c2a6', '#dcc2ac']] },
+    { id: 'repechage', boite: [338, 485, 90, 132], epingles: 'haut', titre: 'Repêchage', etiquette: 'Repêchage', type: 'fiche',
+      aria: 'Repêchage', feuilles: [[338, 485, 90, 132, '#e5c6a9', '#e1c5ad']] },
+    { id: 'masse', boite: [439, 485, 90, 132], epingles: 'haut', titre: 'Masse salariale', etiquette: 'Masse salariale', type: 'fiche',
+      aria: 'Masse salariale', feuilles: [[439, 485, 90, 132, '#ebcaaa', '#e6c8ad']] },
     { id: 'meneurs', section: 'stats', boite: [565, 469, 196, 153], epingles: '4', titre: 'Meneurs', etiquette: 'Meneurs de la ligue', type: 'quadrille',
       aria: 'Meneurs de la ligue', feuilles: [[565, 469, 196, 153, '#ead1c2', '#dcc6b9']] },
     { id: 'transactions', boite: [812, 462, 123, 160], epingles: 'pile', titre: 'Dernière transaction', etiquette: 'Toutes les transactions',
@@ -297,7 +303,18 @@
   });
   pRes.then(res => remplir('classement', () => domClassement(R.classement(res, CODES), Object.keys(res).length)));
   pJours.then(jours => remplir('calendrier', () => domCalendrier(jours)));
-  pListe.then(liste => remplir('resultats', i => domFiche(liste[i])));
+  // Fiches du marché : en-tête, pictogramme, ce qu'on y trouve.
+  const MARCHE = {
+    agents: ['🏒', 'Agents libres', 'Joueurs autonomes et leurs demandes'],
+    encheres: ['🔨', 'Enchères', 'Mises en cours et historique'],
+    repechage: ['📋', 'Repêchage', 'L’ordre, ronde par ronde'],
+    masse: ['💰', 'Masse salariale', 'Plafond, plancher, espace'],
+  };
+  Object.entries(MARCHE).forEach(([id, [ico, titre, texte]]) => remplir(id, () => {
+    const d = el('span', 'mc');
+    d.append(el('span', 'mc-surtitre', 'Le marché'), el('span', 'mc-ico', ico), el('b', 'mc-titre', titre), el('span', 'mc-texte', texte));
+    return d;
+  }));
   pStats.then(stats => remplir('meneurs', () => domMeneurs(stats)));
 
   async function zoomJournal(){
@@ -561,7 +578,73 @@
     ['La ligue', [['dgs', 'Répertoire des DG'], ['reglements', 'Règlements'], ['inscription', 'Inscription']]],
     ['LNHQ TV', [['tv', 'LNHQ TV']]],
   ];
+  // Babillard : le plein écran est un gros plan de l'endroit de la photo. Plus de menu : seules les pages d'un
+  // même objet ont des onglets (feuille du classement), et des flèches mènent à l'objet voisin sur la photo.
+  if(HOTE !== 'bureau') GROUPES.splice(0, GROUPES.length,
+    ['Le classement', [['classement', 'Classement'], ['stats-equipes', 'Stats d’équipe']]],
+    ['Les résultats', [['resultats'], ['match']]],
+    ['Les équipes', [['equipes'], ['equipe']]]);
   const groupeDe = id => GROUPES.find(([, pages]) => pages.some(([p]) => p === id)) || null;
+
+  /* ---------- Plan de la photo : où est chaque objet, ses bords visibles, ses voisins ---------- */
+  const NOMS_PLAN = { journal: 'La Gazette', classement: 'Classement', calendrier: 'Calendrier', resultats: 'Résultats', stats: 'Stats des joueurs',
+    transactions: 'Transactions', agents: 'Agents libres', encheres: 'Enchères', repechage: 'Repêchage', masse: 'Masse salariale',
+    tv: 'LNHQ TV', dgs: 'Répertoire des DG', reglements: 'Règlements', inscription: 'Inscription', equipes: 'Les équipes' };
+  // lieu : babillard (liège, avec les bords du cadre visibles), pilier (brique), porte (vitre givrée), lambris (bois).
+  const PLAN = {
+    resultats: { lieu: 'lambris', bas: 'classement' },   // le panneau DEL au-dessus du babillard
+    journal: { lieu: 'babillard', bords: 'haut gauche', haut: 'resultats', droite: 'classement', bas: 'agents' },
+    classement: { lieu: 'babillard', bords: 'haut', haut: 'resultats', gauche: 'journal', droite: 'calendrier', bas: 'stats' },
+    calendrier: { lieu: 'babillard', bords: 'haut droite', haut: 'resultats', gauche: 'classement', droite: 'tv', bas: 'transactions' },
+    agents: { lieu: 'babillard', bords: 'bas gauche', haut: 'journal', droite: 'encheres', bas: 'equipes' },
+    encheres: { lieu: 'babillard', bords: 'bas', haut: 'journal', gauche: 'agents', droite: 'repechage', bas: 'equipes' },
+    repechage: { lieu: 'babillard', bords: 'bas', haut: 'journal', gauche: 'encheres', droite: 'masse', bas: 'equipes' },
+    masse: { lieu: 'babillard', bords: 'bas', haut: 'classement', gauche: 'repechage', droite: 'stats', bas: 'equipes' },
+    stats: { lieu: 'babillard', bords: 'bas', haut: 'classement', gauche: 'masse', droite: 'transactions', bas: 'equipes' },
+    transactions: { lieu: 'babillard', bords: 'bas droite', haut: 'calendrier', gauche: 'stats', droite: 'dgs', bas: 'equipes' },
+    tv: { lieu: 'pilier', gauche: 'calendrier', droite: 'inscription', bas: 'dgs' },
+    dgs: { lieu: 'pilier', haut: 'tv', gauche: 'transactions', droite: 'inscription', bas: 'reglements' },
+    reglements: { lieu: 'pilier', haut: 'dgs', gauche: 'transactions', droite: 'inscription', bas: 'equipes' },
+    inscription: { lieu: 'porte', gauche: 'dgs' },
+    equipes: { lieu: 'lambris', haut: 'stats', droite: 'reglements' },
+  };
+  const ALIAS_PLAN = { 'stats-equipes': 'classement', match: 'resultats', equipe: 'equipes' };
+  const DIRS = [['gauche', '←', 'ArrowLeft'], ['haut', '↑', 'ArrowUp'], ['droite', '→', 'ArrowRight'], ['bas', '↓', 'ArrowDown']];
+  let glisse = '';   // direction du dernier déplacement (animation de la feuille)
+  const fleches = el('nav', 'bb-fleches'); fleches.setAttribute('aria-label', 'Objets voisins sur le babillard');
+  DIRS.forEach(([d, sym]) => {
+    const a = el('a', 'bb-fleche is-' + d); a.dataset.dir = d;
+    a.append(el('span', 'bb-fleche-sym', sym), el('span', 'bb-fleche-nom'));
+    a.addEventListener('click', e => { if(e.button || e.ctrlKey || e.metaKey) return; glisse = d; });
+    fleches.append(a);
+  });
+  if(HOTE !== 'bureau') $('zoom').append(fleches);
+  function majPlan(id){
+    const z = $('zoom');
+    ['z-haut', 'z-bas', 'z-gauche', 'z-droite', 'z-babillard', 'z-pilier', 'z-porte', 'z-lambris'].forEach(c => z.classList.remove(c));
+    const p = HOTE === 'bureau' ? null : PLAN[ALIAS_PLAN[id] || id];
+    z.classList.toggle('a-plan', !!p);
+    if(!p){ fleches.hidden = true; return; }
+    fleches.hidden = false;
+    z.classList.add('z-' + p.lieu);
+    (p.bords || '').split(' ').filter(Boolean).forEach(b => z.classList.add('z-' + b));
+    fleches.querySelectorAll('a').forEach(a => {
+      const cible = p[a.dataset.dir];
+      a.hidden = !cible;
+      if(!cible) return;
+      a.href = lien(cible);
+      a.querySelector('.bb-fleche-nom').textContent = NOMS_PLAN[cible];
+      a.setAttribute('aria-label', 'Aller à : ' + NOMS_PLAN[cible] + ' (Alt + flèche)');
+      a.title = NOMS_PLAN[cible] + ' (Alt + flèche)';
+    });
+  }
+  // Alt + flèche : se tasser vers l'objet voisin.
+  document.addEventListener('keydown', e => {
+    if(!e.altKey || $('zoom').hidden || fleches.hidden) return;
+    const d = DIRS.find(x => x[2] === e.key);
+    const a = d && fleches.querySelector('.is-' + d[0]);
+    if(a && !a.hidden){ e.preventDefault(); glisse = d[0]; a.click(); }
+  });
   // Onglets de la section de la page id (aucun si la section n'a qu'une page).
   function majSommaire(id, actif){
     const g = groupeDe(id);
@@ -621,6 +704,8 @@
     document.title = titre + (HOTE === 'bureau' ? ' — Bureau des DG' : ' — Babillard LNHQ');
     const g = groupeDe(id);
     majSommaire(id, g && g[1].some(([p, o]) => p === id && o) ? id : (def && def.sommaire || id));
+    majPlan(id);
+    const dir = glisse; glisse = '';
     const dejaOuvert = !$('zoom').hidden;
     remplacer(el('p', 'bb-attente', 'On décroche la feuille…'));
     $('zoom').hidden = false; $('zoom').scrollTop = 0;
@@ -637,6 +722,12 @@
     remplacer(n);
     const src = source; source = null;
     if(def && def.apres) try{ def.apres(params, n); }catch(e){ console.error(e); }
+    // Déplacement vers un objet voisin : la nouvelle feuille arrive du côté où l'on s'est tassé.
+    if(dir && !reduit.matches && n.animate){
+      const dx = dir === 'droite' ? 1 : dir === 'gauche' ? -1 : 0, dy = dir === 'bas' ? 1 : dir === 'haut' ? -1 : 0;
+      n.animate([{ transform: `translate(${dx * 18}vw, ${dy * 14}vh)`, opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      return;
+    }
     // La feuille part de sa place sur le babillard et vient au centre.
     if(reduit.matches || !src || !n.getBoundingClientRect) return;
     const a = src.getBoundingClientRect(), b = n.getBoundingClientRect();
@@ -877,10 +968,6 @@
      ========================================================================= */
   const URL_RESULTAT = 'https://dg.lnhq.ca/resultat.html';
   const OBJETS = [
-    { id: 'agents', type: 'postit', couleur: 'jaune', boite: [942, 470, 48, 38], texte: ['Agents', 'libres'], href: lien('agents'), etiquette: 'Agents libres' },
-    { id: 'encheres', type: 'postit', couleur: 'rose', boite: [943, 513, 48, 38], texte: ['Enchères'], href: lien('encheres'), etiquette: 'Enchères en cours' },
-    { id: 'repechage', type: 'postit', couleur: 'vert', boite: [941, 556, 48, 38], texte: ['Repê-', 'chage'], href: lien('repechage'), etiquette: 'Repêchage 2026' },
-    { id: 'masse', type: 'postit', couleur: 'bleu', boite: [943, 599, 48, 38], texte: ['Masse', 'salariale'], href: lien('masse'), etiquette: 'Masse salariale' },
     { id: 'tv', type: 'enseigne', boite: [1056, 203, 88, 34], href: lien('tv'), etiquette: 'LNHQ TV · les directs' },
     { id: 'dgs', type: 'lettres', boite: [1050, 446, 100, 110], href: lien('dgs'), etiquette: 'Répertoire des DG' },
     { id: 'reglements', type: 'livret', boite: [1063, 576, 76, 98], href: lien('reglements'), etiquette: 'Règlements de la ligue' },
@@ -958,7 +1045,8 @@
     const bois = el('div', 'bb-m-bois');
     codesTries.forEach(c => { const a = el('a', 'bb-medaille'); a.href = lienEquipe(c); a.setAttribute('aria-label', nomEq(c)); a.append(logo(c)); bois.append(a); });
     eqs.append(el('span', 'bb-ruban', 'Les équipes'), bois);
-    col.append(marche, mur, eqs);
+    // Le marché a maintenant ses 4 fiches (zones) : plus de groupe de post-its.
+    col.append(mur, eqs);
   })();
 
   // Enseigne « En direct » : allumée quand un DG est en direct avec #LNHQ (vérifié chaque minute).
@@ -975,37 +1063,43 @@
       if(et) et.textContent = live.length ? 'En direct : ' + live.map(c => c.nom || c.chaine).join(', ') : 'LNHQ TV · personne en direct';
     });
   }
-  /* ---------- Ruban DEL de l'aréna, au bas des fenêtres (espace vide de la photo) ----------
-     Fait défiler les matchs du jour, puis les derniers résultats. Un clic ouvre le calendrier. */
+  /* ---------- Panneau DEL au-dessus du babillard (à la place des fenêtres de la photo) ----------
+     Fait défiler les équipes disponibles, puis les 12 derniers résultats, avec les logos. Un clic ouvre les résultats. */
   const URL_FONDS = { x: 0, y: 0, w: 1536, h: 152 };   // couvre la bande des fenêtres de la photo (le bureau est derrière ce mur)
   async function remplirRuban(){
-    const [liste, jours] = await Promise.all([pListe, pJours]);
+    // Équipes sans DG (inscription ouverte), puis les 12 derniers résultats.
+    const [liste, dispo] = await Promise.all([pListe, fetch('https://api.lnhq.ca/inscription/equipes', { cache: 'no-store' }).then(r => r.json()).catch(() => null)]);
+    // Chaque élément : [étiquette, morceaux] ; un morceau est du texte, ou { eq: CODE } (logo + code).
     const items = [];
-    const aujourd = jours.get(AUJ);
-    if(aujourd) aujourd.matchs.filter(m => !m.r).forEach(m => items.push(['auj', `${m.codeVisiteur} @ ${m.codeDomicile}`, heureTexte(m.heure || '')]));
-    liste.slice(0, 14).forEach(r => {
+    const noms = new Map((window.LNHQ_TEAMS || []).map(t => [t.name, t.code]));
+    const libres = dispo && dispo.ok && Array.isArray(dispo.equipes) ? dispo.equipes.filter(e => !e.approuves).map(e => e.code || noms.get(e.equipe) || e.equipe) : [];
+    if(libres.length) items.push(['dispo', libres.flatMap((c, i) => i ? [' · ', { eq: c }] : [{ eq: c }])]);
+    liste.slice(0, 12).forEach(r => {
       const fin = r.fin ? ' (' + (R.FINS[r.fin] || r.fin).replace(/prolongation/i, 'Prol.').replace(/tirs de barrage/i, 'T.B.') + ')' : '';
-      items.push(['final', `${r.visiteur} ${r.butsV} · ${r.domicile} ${r.butsD}`, fin]);
+      items.push(['final', [{ eq: r.visiteur }, ` ${r.butsV} · `, { eq: r.domicile }, ` ${r.butsD}${fin}`]]);
     });
     if(!items.length) return;
     const piste = el('span', 'bb-ruban-piste');
-    const remplirPiste = () => items.forEach(([etiq, texte, extra]) => {
-      const s = el('span', 'bb-ruban-item');
-      s.append(el('b', null, etiq === 'final' ? 'FINAL' : 'AUJOURD’HUI'), document.createTextNode(' ' + texte + (extra ? ' ' + extra : '')));
+    const remplirPiste = () => items.forEach(([etiq, morceaux]) => {
+      const s = el('span', 'bb-ruban-item' + (etiq === 'dispo' ? ' is-dispo' : ''));
+      s.append(el('b', null, etiq === 'final' ? 'FINAL' : 'ÉQUIPES DISPONIBLES'), ' ');
+      morceaux.forEach(m => {
+        if(typeof m === 'string'){ s.append(m); return; }
+        const q = el('span', 'bb-ruban-eq'); const lg = logo(m.eq); lg.alt = ''; q.append(lg, m.eq); s.append(q);
+      });
       piste.append(s);
-    });
-    remplirPiste(); remplirPiste();   // deux fois : la boucle du défilement est continue
-    piste.style.setProperty('--duree', Math.max(30, items.length * 5) + 's');
+    });    remplirPiste(); remplirPiste();   // deux fois : la boucle du défilement est continue
+    piste.style.setProperty('--duree', Math.max(45, items.length * 8) + 's');
     document.querySelectorAll('.bb-ruban-del').forEach(r => {
       if(r.classList.contains('is-mur')){ const e = el('span', 'bb-ruban-ecran'); e.append(piste.cloneNode(true)); r.replaceChildren(e); }
       else r.replaceChildren(piste.cloneNode(true));
     });
   }
   (function(){
-    const b = el('a', 'bb-ruban-del is-mur bb-pos'); b.href = lien('calendrier'); b.setAttribute('aria-label', 'Ruban de l’aréna : matchs du jour et derniers résultats (ouvre le calendrier)');
+    const b = el('a', 'bb-ruban-del is-mur bb-pos'); b.href = lien('resultats'); b.setAttribute('aria-label', 'Panneau : équipes disponibles et derniers résultats (ouvre les résultats)');
     Object.entries(URL_FONDS).forEach(([k, v]) => b.style.setProperty('--' + k, v));
     $('scene').append(b);
-    const m = el('a', 'bb-ruban-del is-mobile'); m.href = lien('calendrier'); m.setAttribute('aria-label', b.getAttribute('aria-label'));
+    const m = el('a', 'bb-ruban-del is-mobile'); m.href = lien('resultats'); m.setAttribute('aria-label', b.getAttribute('aria-label'));
     $('colonne').prepend(m);
     remplirRuban().catch(() => {});
   })();

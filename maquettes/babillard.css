@@ -658,7 +658,7 @@ body.zoom-ouvert{ overflow:hidden; }
 .bb-retour:hover{ filter:brightness(1.1); }
 .bb-retour:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
 @media (max-width:600px){
-  .bb-zoom-barre{ padding:8px 12px 4px; }
+  .bb-zoom-barre{ padding:8px 12px 4px; top:50px; }   /* le titre collant passe sous la rangée de boutons fixes */
   .bb-retour{ top:10px; font-size:13px; padding:7px 11px; }
   .bb-sommaire{ padding-inline:16px 10px; margin-inline:0 104px; }   /* la loupe et le ✕ sont en haut à droite : les onglets s'arrêtent avant */
   .bb-sommaire a{ font-size:13px; }
@@ -760,8 +760,8 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
   flex:1; display:flex; align-items:center; overflow:hidden; border-radius:.25cqw;
   background:radial-gradient(circle, rgba(0,0,0,0) 45%, rgba(0,0,0,.6) 46%) 0 0 / .3cqw .3cqw, linear-gradient(#0b0705, #150c07);
   box-shadow:0 0 0 .25cqw #1a0d06, 0 0 0 .4cqw #6b4a1c, 0 .6cqw 1.2cqw rgba(0,0,0,.7), inset 0 0 1.2cqw rgba(0,0,0,.9), 0 0 2.4cqw rgba(255,150,40,.18);
-  font:800 2.6cqw/1 'Orbitron', 'Saira Condensed', monospace; letter-spacing:.08em; color:#ffb547;
-  text-shadow:0 0 .4cqw rgba(255,160,50,.9), 0 0 1.2cqw rgba(255,120,20,.45);
+  font:700 1.85cqw/1 'Orbitron', 'Saira Condensed', monospace; letter-spacing:.1em; color:#e9a64a;
+  text-shadow:0 0 .25cqw rgba(255,160,50,.55);
 }
 .bb-ruban-del.is-mur .bb-ruban-piste{ gap:6cqw; padding-left:4cqw; }
 .bb-ruban-del.is-mur:hover, .bb-ruban-del.is-mur:focus-visible{ filter:none; box-shadow:inset 0 -.5cqw .6cqw -.3cqw rgba(0,0,0,.6); }
@@ -773,3 +773,96 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
 .bb-mobile .bb-ruban-piste{ gap:28px; padding-left:16px; }
 .bb-mobile .bb-ruban-item b{ margin-right:6px; }
 @media (prefers-reduced-motion: reduce){ .bb-ruban-piste{ animation:none; } }
+
+/* =========================================================================
+   Gros plan selon l'endroit de la photo (babillard) : on voit les bords du cadre qui entourent
+   l'objet ouvert (coin pour le calendrier, bord du haut pour le classement…), la brique du pilier,
+   la vitre de la porte ou le lambris ; des flèches de laiton mènent aux objets voisins.
+   ========================================================================= */
+.bb-zoom.a-plan{ border-inline-width:0; }
+.bb-zoom.a-plan .bb-zoom-lampes{ display:none; }
+.bb-zoom.a-plan .bb-zoom-ombre{ box-shadow:inset 0 0 50px rgba(25,10,0,.55); }
+/* Bord du haut : la tringle et les lampes. En coin, on voit l'extrémité du cadre (image plus grande, calée à gauche ou à droite). */
+.bb-zoom.z-haut .bb-zoom-lampes{ display:block; }
+.bb-zoom.z-haut.z-gauche .bb-zoom-lampes{ background-size:165% auto; background-position:left bottom; }
+.bb-zoom.z-haut.z-droite .bb-zoom-lampes{ background-size:165% auto; background-position:right bottom; }
+/* Bords de côté : le cadre de bois. */
+.bb-zoom.z-gauche{ border-left-width:clamp(14px, 2.4vw, 36px); }
+.bb-zoom.z-droite{ border-right-width:clamp(14px, 2.4vw, 36px); }
+/* Bord du bas : la traverse du cadre, au bout de la feuille. */
+.bb-zoom.z-bas .bb-fleches::after{
+  content:''; display:block; height:clamp(16px, 2.4vw, 36px); margin:24px 0 0;
+  background:linear-gradient(180deg, #5a2e18, #3a1b0d 55%, #24100a); box-shadow:0 -10px 18px rgba(20,8,0,.45), inset 0 2px 0 rgba(255,210,160,.18);
+}
+/* Le pilier de brique (TV, répertoire des DG, règlements). */
+.bb-zoom.z-pilier{
+  background:
+    radial-gradient(ellipse 60% 420px at 50% 0, rgba(255,190,110,.32), transparent 75%) local,
+    linear-gradient(rgba(20,8,2,.25), rgba(20,8,2,.5)) local,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='72'%3E%3Crect width='180' height='72' fill='%23281812'/%3E%3Cg fill='%2357301f'%3E%3Crect x='2' y='2' width='86' height='32' rx='2'/%3E%3Crect x='92' y='2' width='86' height='32' rx='2' fill='%234c2a1b'/%3E%3Crect x='-43' y='38' width='86' height='32' rx='2' fill='%23603424'/%3E%3Crect x='47' y='38' width='86' height='32' rx='2'/%3E%3Crect x='137' y='38' width='86' height='32' rx='2' fill='%23603424'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 180px 72px local,
+    #281812;
+}
+/* La vitre givrée de la porte du bureau (note d'inscription). */
+.bb-zoom.z-porte{
+  border-inline:clamp(14px, 2.4vw, 36px) solid; border-image:linear-gradient(90deg, #2a1208, #5a2c16 50%, #2a1208) 1;
+  background:radial-gradient(ellipse 50% 40% at 30% 25%, rgba(255,236,190,.55), transparent 70%) local, radial-gradient(ellipse 40% 35% at 75% 70%, rgba(255,226,170,.4), transparent 70%) local,
+    var(--grain) local, linear-gradient(160deg, #c9c2b2, #a39b89 60%, #8d8574);
+}
+/* Le lambris de bois sous le babillard (médaillons des équipes). */
+.bb-zoom.z-lambris{
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,.4) 0 5px, rgba(255,200,150,.07) 5px 7px, transparent 7px 33.33%) local,
+    linear-gradient(180deg, rgba(0,0,0,.35), transparent 12%, transparent 88%, rgba(0,0,0,.35)) local,
+    linear-gradient(90deg, #3a1a0d, #5a2c18 50%, #3a1a0d);
+}
+
+/* Flèches de laiton : se tasser vers l'objet voisin (aussi Alt + flèche).
+   Ordinateur : gauche et droite en plaques verticales dans une marge de liège réservée (jamais sur l'information),
+   haut sous le bouton Babillard, bas à la fin de la feuille, avant le bord du cadre. Téléphone : les 4 en bas. */
+.bb-fleches[hidden], .bb-fleche[hidden]{ display:none; }
+.bb-zoom.a-plan .bb-zoom-corps{ padding-bottom:28px; }
+.bb-fleches{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; padding:0 12px 34px; }
+.bb-fleche{
+  display:flex; align-items:center; gap:8px; padding:8px 14px; border-radius:3px; text-decoration:none;
+  font:700 13px/1 'Cinzel', Georgia, serif; letter-spacing:.04em; color:#4d3410; text-shadow:0 1px 0 rgba(255,236,170,.7);
+  background:linear-gradient(135deg, #8a6a2a, #e6c470 32%, #a47f32 58%, #f0d58b 80%, #8a6a2a);
+  box-shadow:0 4px 10px rgba(0,0,0,.5), inset 0 0 0 1px rgba(80,55,15,.5); transition:translate .15s, filter .15s;
+}
+.bb-fleche:hover, .bb-fleche:focus-visible{ outline:none; filter:brightness(1.1); }
+.bb-fleche:focus-visible{ box-shadow:0 0 0 3px #fff, 0 4px 10px rgba(0,0,0,.5); }
+.bb-fleche-sym{ font:700 16px/1 system-ui, sans-serif; }
+@media (min-width:901px){
+  .bb-zoom.a-plan .bb-zoom-corps{ padding-inline:76px; }
+  .bb-fleche.is-gauche, .bb-fleche.is-droite{
+    position:fixed; z-index:105; top:50%; translate:0 -50%; flex-direction:column; padding:14px 8px; writing-mode:vertical-rl;
+  }
+  .bb-fleche.is-gauche{ left:clamp(14px, 2.6vw, 42px); rotate:180deg; }
+  .bb-fleche.is-droite{ right:clamp(22px, 3vw, 48px); }
+  .bb-zoom.z-gauche .bb-fleche.is-gauche{ left:calc(clamp(14px, 2.4vw, 36px) + 10px); }
+  .bb-zoom.z-droite .bb-fleche.is-droite{ right:calc(clamp(14px, 2.4vw, 36px) + 18px); }
+  .bb-fleche.is-gauche .bb-fleche-sym, .bb-fleche.is-droite .bb-fleche-sym{ writing-mode:horizontal-tb; }
+  .bb-fleche.is-gauche .bb-fleche-sym{ rotate:180deg; }
+  .bb-fleche.is-haut{ position:fixed; z-index:105; left:clamp(14px, 2.2vw, 30px); top:58px; }
+  .bb-fleche.is-gauche:hover{ translate:-3px -50%; } .bb-fleche.is-droite:hover{ translate:3px -50%; }
+  .bb-fleche.is-haut:hover{ translate:0 -3px; } .bb-fleche.is-bas:hover{ translate:0 3px; }
+}
+@media (max-width:900px){
+  /* Téléphone et tablette : les 4 flèches en rangée à la fin de la feuille. */
+  .bb-fleche.is-gauche{ order:1; } .bb-fleche.is-haut{ order:2; } .bb-fleche.is-bas{ order:3; } .bb-fleche.is-droite{ order:4; flex-direction:row-reverse; }
+  .bb-fleche{ padding:8px 11px; font-size:12px; }
+}@media (prefers-reduced-motion: reduce){ .bb-fleche{ transition:none; } }
+/* Panneau DEL : plus calme (texte plus petit, lueur réduite) ; équipes disponibles en vert. */
+.bb-ruban-del .bb-ruban-item b{ color:#d9714f; text-shadow:0 0 .2cqw rgba(255,90,50,.5); }
+.bb-ruban-del .bb-ruban-item.is-dispo{ color:#9ed49a; text-shadow:0 0 .25cqw rgba(120,220,120,.45); }
+.bb-ruban-del .bb-ruban-item.is-dispo b{ color:#c9f0b8; }
+
+/* Fiches du marché (les 4 feuilles du bas du babillard) */
+.mc{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3cqi; height:100%; padding:10cqi 6cqi 6cqi; box-sizing:border-box; text-align:center; }
+.mc-surtitre{ font:400 7cqi var(--machine); letter-spacing:.14em; text-transform:uppercase; color:#7a6a5c; }
+.mc-ico{ font-size:20cqi; line-height:1; filter:saturate(.75) drop-shadow(0 .6cqi .4cqi rgba(0,0,0,.2)); }
+.mc-titre{ font:400 13cqi/1.05 var(--marqueur); color:var(--encre); }
+.mc-texte{ font:700 8.5cqi/1.25 var(--main); color:#5a5047; }
+/* Logos dans le panneau DEL : un peu atténués, comme affichés par les diodes. */
+.bb-ruban-eq{ display:inline-flex; align-items:center; gap:.35em; }
+.bb-ruban-eq img{ height:1.35em; width:auto; filter:saturate(.85) brightness(.92) drop-shadow(0 0 .12em rgba(255,170,80,.35)); }
+.bb-ruban-del.is-mobile .bb-ruban-eq img{ height:18px; }
