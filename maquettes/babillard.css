@@ -984,9 +984,21 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
 .bb-m-recrute-nb{ flex-basis:auto; margin-right:4px; }
 .bb-m-recrute-eqs img{ width:22px; height:22px; }
 .bb-m-recrute-fl{ font-size:13.5px; }
-/* Tableau à lettres du pilier : « Avis de la ligue » en ambre, puis le titre du dernier avis. */
-.bb-o-lettres span:not(.bb-etiquette):nth-child(-n+2){ color:#ffc76a; text-shadow:0 0 .25cqw rgba(255,170,60,.5); }
-.bb-o-lettres .bb-lettres-avis{ letter-spacing:.06em; }
+/* Avis de la ligue : feuille de papier collée au ruban adhésif sur la brique du pilier (titre et date du dernier avis). */
+.bb-o-avis{
+  display:flex; flex-direction:column; align-items:center; gap:.18cqw; padding:.55cqw .4cqw .4cqw; rotate:-1.6deg; text-align:center; overflow:visible;
+  background:var(--fibre, none), linear-gradient(172deg, #f7efdc, #e6d6b8); color:#2a2420;
+  box-shadow:.08cqw .25cqw .45cqw rgba(0,0,0,.55), inset 0 0 .6cqw rgba(120,90,50,.18);
+  border-top:.22cqw solid #b3261e;
+}
+.bb-o-avis .bb-avis-ruban{ position:absolute; top:-.42cqw; width:2.1cqw; height:.75cqw; background:rgba(236,228,200,.78); box-shadow:0 .04cqw .1cqw rgba(0,0,0,.25); }
+.bb-o-avis .bb-avis-ruban.g{ left:-.55cqw; rotate:-32deg; }
+.bb-o-avis .bb-avis-ruban.d{ right:-.55cqw; rotate:28deg; }
+.bb-o-avis .bb-avis-tete{ font:900 1.05cqw/1 'Playfair Display', Georgia, serif; letter-spacing:.14em; color:#b3261e; }
+.bb-o-avis .bb-avis-sous{ margin-top:-.12cqw; padding-bottom:.25cqw; width:100%; border-bottom:.06cqw solid rgba(42,36,32,.55); font:italic 400 .52cqw/1 'Playfair Display', Georgia, serif; }
+.bb-o-avis .bb-avis-titre{ flex:1; display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden; padding-top:.2cqw; font:400 .74cqw/1.22 'Special Elite', 'Courier New', monospace; text-transform:uppercase; }
+.bb-o-avis .bb-avis-date{ font:700 .48cqw/1 system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#b3261e; }
+.bb-o-avis:hover, .bb-o-avis:focus-visible{ rotate:0deg; scale:1.05; z-index:5; }
 /* Téléphone : feuille « Avis de la ligue » (annonces officielles), à part de la Gazette. */
 .bb-m-avis{
   position:relative; display:flex; flex-direction:column; gap:2px; padding:24px 14px 10px; rotate:.4deg; color:var(--encre);

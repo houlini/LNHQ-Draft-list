@@ -300,21 +300,12 @@
   pFils.then(f => {
     remplir('journal', () => domJournal(f.articles));
     remplir('transactions', () => f.transactions[0] ? domMemo(f.transactions[0]) : el('span', 'bb-attente', 'Aucune transaction.'));
-    // Tableau à lettres du pilier : le titre de la dernière annonce, en 3 lignes d'au plus 12 lettres.
-    const a = f.annonces[0], lignes = [];
-    if(a){
-      let cur = '', reste = false;
-      for(const mot of sansAccents(a.titre).toUpperCase().split(/\s+/).filter(Boolean)){
-        const essai = cur ? cur + ' ' + mot : mot;
-        if(essai.length <= 12){ cur = essai; continue; }
-        if(cur) lignes.push(cur);
-        if(lignes.length === 3){ reste = true; cur = ''; break; }
-        cur = mot.slice(0, 12);
-      }
-      if(cur && lignes.length < 3) lignes.push(cur); else if(cur) reste = true;
-      if(reste) lignes[2] = lignes[2].slice(0, 11) + '…';
-    }
-    document.querySelectorAll('.bb-o-lettres .bb-lettres-avis').forEach((s, i) => { s.textContent = lignes[i] || (i === 1 && !a ? 'AUCUN AVIS' : ''); });
+    // Avis papier collé sur la brique du pilier : le titre et la date de la dernière annonce.
+    const a = f.annonces[0];
+    document.querySelectorAll('.bb-o-avis').forEach(o => {
+      o.querySelector('.bb-avis-titre').textContent = a ? a.titre : 'Aucun avis pour l’instant.';
+      o.querySelector('.bb-avis-date').textContent = a && a.date ? fCourt.format(a.date) : '';
+    });
     // Téléphone : feuille « Avis de la ligue » (les 3 dernières annonces).
     const m = document.querySelector('.bb-m-avis-liste');
     if(m){
@@ -1006,7 +997,7 @@
   const URL_RESULTAT = 'https://dg.lnhq.ca/resultat.html';
   const OBJETS = [
     { id: 'tv', type: 'enseigne', boite: [1056, 203, 88, 34], href: lien('tv'), etiquette: 'LNHQ TV · les directs' },
-    { id: 'annonces', type: 'lettres', boite: [1050, 446, 100, 110], href: lien('annonces'), etiquette: 'Avis de la ligue · annonces officielles' },
+    { id: 'annonces', type: 'avis', boite: [1052, 440, 96, 120], href: lien('annonces'), etiquette: 'Avis de la ligue · annonces officielles' },
     { id: 'reglements', type: 'livret', boite: [1063, 576, 76, 98], href: lien('reglements'), etiquette: 'Règlements de la ligue' },
     { id: 'inscription', type: 'note', boite: [1334, 286, 66, 78], href: lien('inscription'), etiquette: 'Inscription DG' },
     { id: 'resultat', type: 'fente', boite: [1318, 571, 100, 17], href: URL_RESULTAT, etiquette: 'Soumettre un résultat (DG)' },
@@ -1018,7 +1009,7 @@
     const f = document.createDocumentFragment();
     if(o.type === 'postit') o.texte.forEach(t => f.append(el('span', null, t)));
     else if(o.type === 'enseigne') f.append(el('span', 'bb-enseigne-texte', 'EN DIRECT'), el('span', 'bb-enseigne-qui'));
-    else if(o.type === 'lettres') ['AVIS', 'DE LA LIGUE', '', '', ''].forEach((t, i) => f.append(el('span', i >= 2 ? 'bb-lettres-avis' : null, t)));
+    else if(o.type === 'avis') f.append(el('i', 'bb-avis-ruban g'), el('i', 'bb-avis-ruban d'), el('b', 'bb-avis-tete', 'AVIS'), el('small', 'bb-avis-sous', 'de la ligue'), el('span', 'bb-avis-titre'), el('small', 'bb-avis-date'));
     else if(o.type === 'livret') f.append(el('i', 'bb-livret-clou'), el('b', null, 'RÈGLEMENTS'), el('span', null, 'LNHQ'), el('small', null, saison()));
     else if(o.type === 'note') f.append(el('b', null, 'On recrute !'), el('span', null, 'DG recherchés'), el('span', 'fl', 'Inscription →'));
     else if(o.type === 'fente') f.append(el('i', 'bb-fente-trou'), el('small', null, 'FEUILLES DE MATCH'));
