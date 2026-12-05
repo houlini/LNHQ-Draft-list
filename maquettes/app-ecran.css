@@ -1,0 +1,1019 @@
+/* =========================================================================
+   L'APP DES DG — PAGES DE LA LIGUE (maquettes/ecran.html?style=app)
+   body.theme-ecran.theme-app : on garde la structure de l'habillage « écran »
+   (ecran*.css) et on le repeint au thème « app » (app-theme.css) : celui du
+   rapport de Dépistage du bureau — fond nuit, cartes translucides, titres
+   Oswald en MAJUSCULES, chiffres Orbitron, pilules ambre pour l'actif —
+   en plus gros et plus facile à toucher.
+   Règle : tout sélecteur commence par .theme-app (le papier et l'écran
+   normal ne changent pas). Ordre du fichier :
+   1. jetons (les variables --e-* de l'écran pointent vers la palette --app-*) ;
+   2. couleurs en dur de ecran*.css (blanc, gris pâle, texte foncé) repeintes,
+      règle pour règle, avec les mêmes sélecteurs (ce fichier est chargé en
+      dernier : à spécificité égale, il gagne) ;
+   3. chrome de la page (titre, onglets, boutons) ;
+   4. retouches par section.
+   ========================================================================= */
+
+/* ---------- 1. Jetons ---------- */
+.theme-app{
+  /* Polices de l'écran → polices de l'app */
+  --ui:var(--app-ui); --ui-titre:var(--app-titre); --del:var(--app-chiffre);
+  --main:var(--ui); --machine:var(--ui); --marqueur:var(--ui-titre); --journal:var(--ui-titre); --gothique:var(--ui-titre);
+  /* Couleurs de l'écran → palette sombre de l'app */
+  --e-fond:var(--app-fond); --e-carte:var(--app-carte); --e-ligne:var(--app-ligne); --e-ligne-forte:rgba(255,255,255,.2);
+  --e-texte:var(--app-texte); --e-doux:var(--app-doux); --e-accent:var(--app-accent); --e-accent-doux:var(--app-accent-doux);
+  --e-accent-fonce:var(--app-accent-clair);
+  --e-rouge:var(--app-rouge); --e-vert:var(--app-vert); --e-surligne:var(--app-surligne);
+  --encre:var(--app-texte); --rouge:var(--app-rouge);
+  /* Jetons propres à ce fichier (absents de app-theme.css) */
+  --app-accent-clair:#ffc94d;          /* ambre plus pâle : chiffre ou lien ambre sur fond ambre doux */
+  --app-surligne:rgba(255,176,0,.10);  /* rangée survolée */
+  --app-mauve:#b197fc;                 /* repêchage / tirage (remplace le violet foncé de l'écran) */
+  background:var(--app-fond); color:var(--app-texte); font-size:var(--app-t-base);
+  -webkit-text-size-adjust:100%;
+}
+
+/* ---------- 2a. Texte foncé du papier (babillard*.css) que l'écran n'avait pas repeint ----------
+   :where(.theme-app) : même spécificité que la règle du papier (gagne par l'ordre), mais plus faible que
+   les règles .theme-ecran, qui gardent le dernier mot. */
+
+/* ---------- 2b. Couleurs en dur de l'habillage écran, repeintes ----------
+   Blanc → --app-carte ; gris pâle → --app-carte-2 ou voile blanc 8 % ; bleu pâle → ambre doux ;
+   vert / rouge pâle → --app-vert-fond / --app-rouge-fond ; texte foncé → --app-texte / --app-doux ;
+   texte blanc sur l'accent (devenu ambre) → --app-accent-texte. Petits caractères remontés
+   (tableaux ≥ 14 px, étiquettes ≥ 12 px, le reste + 1 px jusqu'à 15 px). */
+/* --- babillard.css : texte fonc� --- */
+body:where(.theme-app){ color:var(--app-texte); }
+:where(.theme-app) .bb-tag{ color:var(--app-texte); }
+:where(.theme-app) .bb-etiquette{ color:var(--app-texte); }
+:where(.theme-app) .bb-plaque{ color:var(--app-jaune); }
+:where(.theme-app) .jr{ color:var(--app-texte); }
+:where(.theme-app) .cl{ color:var(--app-texte); }
+:where(.theme-app) .cl-sous{ color:var(--app-doux); }
+:where(.theme-app) .cl-table th{ color:var(--app-doux); }
+:where(.theme-app) .ca{ color:var(--app-texte); }
+:where(.theme-app) .ca-annee{ color:var(--app-doux); }
+:where(.theme-app) .ca-jours span{ color:var(--app-doux); }
+:where(.theme-app) .ca-case.fini .n{ color:var(--app-vert); }
+:where(.theme-app) .fi{ color:var(--app-texte); }
+:where(.theme-app) .fi-date{ color:var(--app-doux); }
+:where(.theme-app) .me-vide{ color:var(--app-doux); }
+:where(.theme-app) .mo{ color:var(--app-texte); }
+:where(.theme-app) .mo-date{ color:var(--app-doux); }
+:where(.theme-app) .mo-items small{ color:var(--app-doux); }
+:where(.theme-app) .mo-items .plus{ color:var(--app-doux); }
+:where(.theme-app) .bb-titre-mobile{ color:var(--app-texte); }
+:where(.theme-app) .bb-plaque-mobile{ color:var(--app-jaune); }
+:where(.theme-app) .bb-ruban{ color:var(--app-texte); }
+:where(.theme-app) .bb-fermer{ color:var(--app-texte); }
+:where(.theme-app) .bb-zoom-corps > .bb-attente{ color:var(--app-texte); }
+:where(.theme-app) .bb-grand{ color:var(--app-texte); }
+:where(.theme-app) .bb-postit{ color:var(--app-texte); }
+:where(.theme-app) .jz-tete{ color:var(--app-texte); }
+:where(.theme-app) .jz-meta{ color:var(--app-doux); }
+:where(.theme-app) .cz{ color:var(--app-texte); }
+:where(.theme-app) .cz-sous{ color:var(--app-doux); }
+:where(.theme-app) .cz-onglets button[aria-pressed="true"]{ color:var(--app-texte); }
+:where(.theme-app) .cz-table th{ color:var(--app-doux); }
+:where(.theme-app) .kz-jours span{ color:var(--app-doux); }
+:where(.theme-app) .kz-case.fini .c{ color:var(--app-vert); }
+:where(.theme-app) .kz-liste .h{ color:var(--app-doux); }
+:where(.theme-app) .kz-vide{ color:var(--app-doux); }
+:where(.theme-app) .mz-bloc li .v small{ color:var(--app-doux); }
+:where(.theme-app) .mo-recoit{ color:var(--app-texte); }
+:where(.theme-app) .bb-o-postit{ color:var(--app-texte); }
+:where(.theme-app) .bb-o-fente small{ color:var(--app-jaune); }
+:where(.theme-app) .bb-plaque-equipes{ color:var(--app-jaune); }
+:where(.theme-app) .bb-m-fente small{ color:var(--app-jaune); }
+:where(.theme-app) .bb-m-fente-texte{ color:var(--app-texte); }
+:where(.theme-app) .bb-m-postit{ color:var(--app-texte); }
+:where(.theme-app) .bb-sommaire a{ color:var(--app-texte); }
+:where(.theme-app) .bb-retour{ color:var(--app-jaune); }
+:where(.theme-app) .bb-equipes-div h3{ color:var(--app-jaune); }
+:where(.theme-app) .bb-loupe{ color:var(--app-texte); }
+:where(.theme-app) .bb-ch-fiche{ color:var(--app-texte); }
+:where(.theme-app) .bb-ch-fermer{ color:var(--app-doux); }
+:where(.theme-app) .bb-ch-t small{ color:var(--app-doux); }
+:where(.theme-app) .bb-ch-aide{ color:var(--app-doux); }
+:where(.theme-app) .bb-ruban-tous{ color:var(--app-jaune); }
+:where(.theme-app) .bb-fleche{ color:var(--app-jaune); }
+:where(.theme-app) .mc-surtitre{ color:var(--app-doux); }
+:where(.theme-app) .mc-texte{ color:var(--app-doux); }
+@media (max-width:899px){
+  :where(.theme-app) .bb-dock-app{ color:var(--app-texte); }
+  :where(.theme-app) .bb-dock-app small{ color:var(--app-doux); }
+  :where(.theme-app) .bb-dock-fl{ color:var(--app-accent); }
+}
+:where(.theme-app) .bb-ruban-cote{ color:var(--app-doux); }
+:where(.theme-app) .bb-m-reg-txt span{ color:var(--app-doux); }
+:where(.theme-app) .bb-o-avis{ color:var(--app-texte); }
+:where(.theme-app) .bb-o-avis .bb-avis-tete{ color:var(--app-rouge); }
+:where(.theme-app) .bb-o-avis .bb-avis-date{ color:var(--app-rouge); }
+:where(.theme-app) .bb-m-avis-vide{ color:var(--app-doux); }
+@media (max-width:899px){
+  :where(.theme-app) .bb-colonne > .bb-titre-mobile{ color:var(--app-jaune); }
+}
+/* --- babillard-nouvelles.css : texte fonc� --- */
+:where(.theme-app) .bbn-gazette{ color:var(--app-texte); }
+:where(.theme-app) .bbn-maj{ color:var(--app-doux); }
+:where(.theme-app) .bbn-onglet{ color:var(--app-texte); }
+:where(.theme-app) .bbn-presse-texte{ color:var(--app-doux); }
+:where(.theme-app) .bbn-erreur{ color:var(--app-rouge); }
+:where(.theme-app) .bbn-reessayer{ color:var(--app-texte); }
+:where(.theme-app) .bbn-vide{ color:var(--app-doux); }
+:where(.theme-app) .bbn-meta{ color:var(--app-texte); }
+:where(.theme-app) .bbn-equipe{ color:var(--app-texte); }
+:where(.theme-app) .bbn-titre{ color:var(--app-texte); }
+:where(.theme-app) .bbn-texte{ color:var(--app-texte); }
+:where(.theme-app) .bbn-texte li::marker{ color:var(--app-doux); }
+:where(.theme-app) .bbn-texte h1, :where(.theme-app) .bbn-texte h2, :where(.theme-app) .bbn-texte h3, :where(.theme-app) .bbn-texte h4, :where(.theme-app) .bbn-texte h5, :where(.theme-app) .bbn-texte h6{ color:var(--app-texte); }
+:where(.theme-app) .bbn-texte a{ color:var(--app-rouge); }
+:where(.theme-app) .bbn-suite{ color:var(--app-texte); }
+:where(.theme-app) .bbn-ech-titre{ color:var(--app-texte); }
+:where(.theme-app) .bbn-rien{ color:var(--app-doux); }
+:where(.theme-app) .bbn-tx-tete{ color:var(--app-texte); }
+:where(.theme-app) .bbn-tx-ligne{ color:var(--app-doux); }
+:where(.theme-app) .bbn-tx-charge, :where(.theme-app) .bbn-tx-vide{ color:var(--app-texte); }
+:where(.theme-app) .bbn-memo{ color:var(--app-texte); }
+:where(.theme-app) .bbn-memo-copie{ color:var(--app-doux); }
+:where(.theme-app) .bbn-memo-champs dt{ color:var(--app-doux); }
+:where(.theme-app) .bbn-memo .bbn-texte{ color:var(--app-texte); }
+:where(.theme-app) .bbn-tx-plus{ color:var(--app-texte); }
+/* --- babillard-saison.css : texte fonc� --- */
+:where(.theme-app) .bbsa-gar{ color:var(--app-texte); }
+:where(.theme-app) .bbsa-gar-sous, :where(.theme-app) .bbsa-gar-resume{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-gar-chevron{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-gar-tete small{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-gar-carte.retard .bbsa-gar-tete{ color:var(--app-jaune); }
+:where(.theme-app) .bbsa-gar-ligne.fait > b{ color:var(--app-vert); }
+:where(.theme-app) .bbsa-gar-ligne.sans-match > b{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-gar-vide{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-vues button[aria-pressed="true"]{ color:var(--app-texte); }
+:where(.theme-app) .bbsa-kz-compte{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-sem-choix option{ color:var(--app-texte); }
+:where(.theme-app) .bbsa-kz-maj{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-adv{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-adv b.v{ color:var(--app-vert); }
+:where(.theme-app) .bbsa-adv i{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-m{ color:var(--app-texte); }
+:where(.theme-app) .bbsa-m-h{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-m-at{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-m-note{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-sem-titre span{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-jour-tete .c{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-per-dates{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-per-badge.fini{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-per-info{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-per-info b{ color:var(--app-texte); }
+:where(.theme-app) .bbsa-per-ok{ color:var(--app-vert); }
+:where(.theme-app) .bbsa-per-gar{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-per-chev{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-choix{ color:var(--app-texte); }
+:where(.theme-app) .bbsa-choix-fermer{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-choix-grille button{ color:var(--app-texte); }
+:where(.theme-app) .bbsa-fm-note{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-fm-photo figcaption{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-res-bande{ color:var(--app-texte); }
+:where(.theme-app) .bbsa-res-equipe option{ color:var(--app-texte); }
+:where(.theme-app) .bbsa-res-maj{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-res-jour-titre{ color:var(--app-texte); }
+:where(.theme-app) .bbsa-res-jour-titre span{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-fi{ color:var(--app-texte); }
+:where(.theme-app) .bbsa-fi-num{ color:var(--app-texte); }
+:where(.theme-app) .bbsa-fi-ligne{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-fi-score{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-fi-ligne.gagne{ color:var(--app-texte); }
+:where(.theme-app) .bbsa-fi-final{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-fi-st{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-fi-st .nm{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-fi-cal, :where(.theme-app) .bbsa-fi-joue{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-fi-pied small{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-plus{ color:var(--app-texte); }
+:where(.theme-app) .bbsa-res-vide p{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-cl-vues button[aria-pressed="true"]{ color:var(--app-texte); }
+:where(.theme-app) .bbsa-cl-conf{ color:var(--app-texte); }
+:where(.theme-app) .bbsa-cl-titre{ color:var(--app-texte); }
+:where(.theme-app) .bbsa-cl-table{ color:var(--app-texte); }
+:where(.theme-app) .bbsa-cl .bbsa-cl-table thead th{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-cl .bbsa-cl-table .bbsa-cl-eq{ color:var(--app-texte); }
+:where(.theme-app) .bbsa-cl .bbsa-cl-table .bbsa-cl-diff.pos{ color:var(--app-vert); }
+:where(.theme-app) .bbsa-cl .bbsa-cl-table .bbsa-cl-diff.neg{ color:var(--app-rouge); }
+:where(.theme-app) .bbsa-cl .bbsa-cl-table tr.tete .bbsa-cl-rang{ color:var(--app-texte); }
+:where(.theme-app) .bbsa-cl-note{ color:var(--app-doux); }
+:where(.theme-app) .bbsa-per-passees-som{ color:var(--app-doux); }
+/* --- babillard-stats.css : texte fonc� --- */
+:where(.theme-app) .bbs-onglet{ color:var(--app-texte); }
+:where(.theme-app) .bbs-onglet[aria-selected="true"], :where(.theme-app) .bbs-onglet[aria-pressed="true"]{ color:var(--app-texte); }
+:where(.theme-app) .bbs .bbs-table th{ color:var(--app-texte); }
+:where(.theme-app) .bbs-etat{ color:var(--app-doux); }
+:where(.theme-app) .bbs-saison{ color:var(--app-doux); }
+:where(.theme-app) .bbs-bloc-tete small{ color:var(--app-doux); }
+:where(.theme-app) .bbs-sous button{ color:var(--app-doux); }
+:where(.theme-app) .bbs-sous button[aria-selected="true"]{ color:var(--app-texte); }
+:where(.theme-app) .bbs-vide-bloc{ color:var(--app-doux); }
+:where(.theme-app) .bbs-vequipe{ color:var(--app-doux); }
+:where(.theme-app) .bbs-lib{ color:var(--app-doux); }
+:where(.theme-app) .bbs-tous:hover{ color:var(--app-rouge); }
+:where(.theme-app) .bbs-cahier .bbs-note{ color:var(--app-doux); }
+:where(.theme-app) .bb-grand.bbs-listing{ color:var(--app-texte); }
+:where(.theme-app) .bbs-entete{ color:var(--app-texte); }
+:where(.theme-app) .bbs-select{ color:var(--app-texte); }
+:where(.theme-app) .bbs-seg button{ color:var(--app-texte); }
+:where(.theme-app) .bbs-table{ color:var(--app-texte); }
+:where(.theme-app) .bbs-table td.bbs-num{ color:var(--app-doux); }
+:where(.theme-app) .bbs-pm-pos{ color:var(--app-vert); }
+:where(.theme-app) .bbs-table td.bbs-vide-ligne{ color:var(--app-doux); }
+:where(.theme-app) .bbs-pages{ color:var(--app-doux); }
+:where(.theme-app) .bbs-pages button{ color:var(--app-texte); }
+:where(.theme-app) .bbs-listing .bbs-note{ color:var(--app-doux); }
+:where(.theme-app) .bbs-se-table .bbs-rang{ color:var(--app-doux); }
+:where(.theme-app) .bbs-reg-etiquette{ color:var(--app-jaune); }
+:where(.theme-app) .bbs-reg-tete h2{ color:var(--app-texte); }
+:where(.theme-app) .bbs-registre .bbs-se-table thead th{ color:var(--app-texte); }
+:where(.theme-app) .bbs-legende{ color:var(--app-texte); }
+:where(.theme-app) .bbs-rapport{ color:var(--app-texte); }
+:where(.theme-app) .bbs-rap-tete span{ color:var(--app-doux); }
+:where(.theme-app) .bbs-rap-objet dt{ color:var(--app-doux); }
+:where(.theme-app) .bbs-r thead th{ color:var(--app-texte); }
+:where(.theme-app) .bbs-r td.is-haut .bbs-cote{ color:var(--app-vert); }
+:where(.theme-app) .bbs-rap-note{ color:var(--app-texte); }
+:where(.theme-app) .bbs-fiche-int{ color:var(--app-texte); }
+:where(.theme-app) .bbs-fiche h4{ color:var(--app-doux); }
+:where(.theme-app) .bbs-tuile span{ color:var(--app-doux); }
+:where(.theme-app) .bbs-tuile small{ color:var(--app-doux); }
+:where(.theme-app) .bbs-tuile.is-haut b{ color:var(--app-vert); }
+:where(.theme-app) .bbs-fiche-note{ color:var(--app-doux); }
+/* --- babillard-equipe.css : texte fonc� --- */
+:where(.theme-app) .bbe{ color:var(--app-texte); }
+:where(.theme-app) .bbe-etiquette-texte small{ color:var(--app-doux); }
+:where(.theme-app) .bbe-nom{ color:var(--app-texte); }
+:where(.theme-app) .bbe-dg{ color:var(--app-texte); }
+:where(.theme-app) .bbe-dg-label{ color:var(--app-doux); }
+:where(.theme-app) .bbe-changer{ color:var(--app-texte); }
+:where(.theme-app) .bbe-sg{ color:var(--app-texte); }
+:where(.theme-app) .bbe-sg-nom small{ color:var(--app-doux); }
+:where(.theme-app) .bbe-sg-vide{ color:var(--app-doux); }
+:where(.theme-app) .bbe-registre-titre{ color:var(--app-texte); }
+:where(.theme-app) .bbe-meta{ color:var(--app-doux); }
+:where(.theme-app) .bbe-bouton{ color:var(--app-texte); }
+:where(.theme-app) .bbe-carte-label{ color:var(--app-doux); }
+:where(.theme-app) .bbe-carte.is-positif .bbe-carte-valeur{ color:var(--app-vert); }
+:where(.theme-app) .bbe-bloc-vide{ color:var(--app-doux); }
+:where(.theme-app) .bbe .bbe-table{ color:var(--app-texte); }
+:where(.theme-app) .bbe .bbe-table thead th{ color:var(--app-texte); }
+:where(.theme-app) .bbe .bbe-table thead th:hover{ color:var(--app-texte); }
+:where(.theme-app) .bbe .bbe-table tr.bbe-total td{ color:var(--app-texte); }
+:where(.theme-app) .bbe .sans-contrat{ color:var(--app-rouge) !important; }
+:where(.theme-app) .bbe-note-sc.sans-contrat-note{ color:var(--app-doux); }
+:where(.theme-app) .bbe .bbe-tableau.al-zone{ color:var(--app-texte); }
+:where(.theme-app) .bbe-al-etat{ color:var(--app-texte); }
+:where(.theme-app) .bbe-al-modifier{ color:var(--app-texte); }
+:where(.theme-app) .bbe-tableau .al-rangee-nom{ color:var(--app-texte); }
+:where(.theme-app) .bbe-dialogue-tete h2, :where(.theme-app) .bbe-plaque h3{ color:var(--app-jaune); }
+:where(.theme-app) .bbe-dialogue-fermer{ color:var(--app-texte); }
+/* --- babillard-marche.css : texte fonc� --- */
+:where(.theme-app) .bbm-filtre-etiquette{ color:var(--app-texte); }
+:where(.theme-app) .bbm-case span{ color:var(--app-texte); }
+:where(.theme-app) .bbm-maj{ color:var(--app-doux); }
+:where(.theme-app) .bbm-actualiser{ color:var(--app-texte); }
+:where(.theme-app) .bbm-vide{ color:var(--app-doux); }
+:where(.theme-app) .bbm-note .sans-contrat-note{ color:var(--app-doux); }
+:where(.theme-app) .bbm-tab{ color:var(--app-texte); }
+:where(.theme-app) .bbm-tri{ color:var(--app-texte); }
+:where(.theme-app) .bbm-pa-titre{ color:var(--app-texte); }
+:where(.theme-app) .bbm-pa-sous{ color:var(--app-doux); }
+:where(.theme-app) .bbm-tab-pa .bbm-nom{ color:var(--app-texte); }
+:where(.theme-app) .bbm-tab td.bbm-surligne{ color:var(--app-texte); }
+:where(.theme-app) .bbm-avis-sur{ color:var(--app-doux); }
+:where(.theme-app) .bbm-lancer{ color:var(--app-texte); }
+:where(.theme-app) .bbm-h-compte{ color:var(--app-doux); }
+:where(.theme-app) .bbm-fiche{ color:var(--app-texte); }
+:where(.theme-app) .bbm-fiche-joueur > span{ color:var(--app-doux); }
+:where(.theme-app) .bbm-etiq{ color:var(--app-doux); }
+:where(.theme-app) .bbm-montant span{ color:var(--app-doux); }
+:where(.theme-app) .bbm-chrono > span:first-child{ color:var(--app-doux); }
+:where(.theme-app) .bbm-fin{ color:var(--app-doux); }
+:where(.theme-app) .bbm-tirage-titre{ color:var(--app-mauve); }
+:where(.theme-app) .bbm-mises li:first-child{ color:var(--app-texte); }
+:where(.theme-app) .bbm-mises time{ color:var(--app-doux); }
+:where(.theme-app) .bbm-pied{ color:var(--app-doux); }
+:where(.theme-app) .bbm-tuile-nom{ color:var(--app-doux); }
+:where(.theme-app) .bbm-tuile-detail{ color:var(--app-doux); }
+:where(.theme-app) .bbm-carnet{ color:var(--app-texte); }
+:where(.theme-app) .bbm-groupe-tete::after{ color:var(--app-doux); }
+:where(.theme-app) .bbm-groupe-titre span{ color:var(--app-doux); }
+:where(.theme-app) .bbm-evt time{ color:var(--app-doux); }
+:where(.theme-app) .bbm-tirage{ color:var(--app-texte); }
+:where(.theme-app) .bbm-tirage-sur{ color:var(--app-mauve); }
+:where(.theme-app) .bbm-tirage-etat{ color:var(--app-doux); }
+:where(.theme-app) .bbm-tirage.is-fini .bbm-tirage-etat{ color:var(--app-texte); }
+:where(.theme-app) .bbm-tirage-fermer{ color:var(--app-jaune); }
+:where(.theme-app) .bbm-rep-sur{ color:var(--app-doux); }
+:where(.theme-app) .bbm-rep-sous{ color:var(--app-doux); }
+:where(.theme-app) .bbm-ronde{ color:var(--app-texte); }
+:where(.theme-app) .bbm-ronde-compte{ color:var(--app-doux); }
+:where(.theme-app) .bbm-tab-rep thead th{ color:var(--app-doux); }
+:where(.theme-app) .bbm-tab-rep thead th:hover{ color:var(--app-doux); }
+:where(.theme-app) .bbm-eq-lien{ color:var(--app-texte); }
+:where(.theme-app) .bbm-livre-sur{ color:var(--app-doux); }
+:where(.theme-app) .bbm-livre-titre{ color:var(--app-texte); }
+:where(.theme-app) .bbm-livre-sous{ color:var(--app-doux); }
+:where(.theme-app) .bbm-tab-livre .bbm-tri{ color:var(--app-texte); }
+:where(.theme-app) .bbm-tab-livre .bbm-eq-lien{ color:var(--app-texte); }
+:where(.theme-app) .bbm-tab td.bbm-masse{ color:var(--app-texte); }
+:where(.theme-app) .bbm-vert{ color:var(--app-vert); }
+/* --- babillard-ligue.css : texte fonc� --- */
+:where(.theme-app) .bbl-laiton{ color:var(--app-jaune); }
+:where(.theme-app) .bbl-dg-rien{ color:var(--app-doux); }
+:where(.theme-app) .bbl-reg-ouvrir{ color:var(--app-texte); }
+:where(.theme-app) .bbl-reg-pages{ color:var(--app-texte); }
+:where(.theme-app) .bbl-reg-etat{ color:var(--app-doux); }
+:where(.theme-app) .bbl-reg-message{ color:var(--app-doux); }
+:where(.theme-app) .bbl-reg-toc summary{ color:var(--app-rouge); }
+:where(.theme-app) .bbl-reg-toc a{ color:var(--app-texte); }
+:where(.theme-app) .bbl-reg-toc a:hover{ color:var(--app-rouge); }
+:where(.theme-app) .bbl-reg-section-titre{ color:var(--app-rouge); }
+:where(.theme-app) .bbl-reg-article-titre{ color:var(--app-rouge); }
+:where(.theme-app) .bbl-reg-texte{ color:var(--app-texte); }
+:where(.theme-app) .bbl-ins-aide{ color:var(--app-texte); }
+:where(.theme-app) .bbl-ins-code{ color:var(--app-doux); }
+:where(.theme-app) .bbl-ins-equipe.is-ok .bbl-ins-code{ color:var(--app-vert); }
+:where(.theme-app) .bbl-ins-equipe.is-attente .bbl-ins-code{ color:var(--app-jaune); }
+:where(.theme-app) .bbl-ins-attente{ color:var(--app-doux); }
+:where(.theme-app) .bbl-ins-legende{ color:var(--app-doux); }
+:where(.theme-app) .bbl-tv-plaque{ color:var(--app-jaune); }
+:where(.theme-app) .bbl-tv-touche[aria-pressed="true"]{ color:var(--app-texte); }
+:where(.theme-app) .bbl-tv-guide-titre{ color:var(--app-texte); }
+:where(.theme-app) .bbl-tv-guide-sous{ color:var(--app-doux); }
+:where(.theme-app) .bbl-tv-groupe h3{ color:var(--app-texte); }
+:where(.theme-app) .bbl-tv-compte{ color:var(--app-doux); }
+:where(.theme-app) .bbl-tv-carte{ color:var(--app-texte); }
+:where(.theme-app) .bbl-tv-carte-detail{ color:var(--app-doux); }
+:where(.theme-app) .bbl-tv-aucune{ color:var(--app-doux); }
+/* --- ecran.css --- */
+.theme-app .bb-sommaire a{ font-size:14.5px; }
+.theme-app .bb-sommaire a:focus-visible{ box-shadow:inset 0 0 0 2px rgba(255,176,0,.55); }
+.theme-app .bb-sommaire a[aria-current]{ color:var(--app-accent-texte); box-shadow:0 0 0 1px rgba(255,176,0,.55), 0 0 16px rgba(255,176,0,.55); }
+.theme-app .bb-retour{ font-size:15px; }
+.theme-app.dans-cadre .bb-zoom{ background:radial-gradient(ellipse 80% 50% at 50% 0, rgba(255,176,0,.16), transparent 70%), linear-gradient(#0d131b, #080b10); }
+.theme-app .bb-zoom-liens .bb-postit{ font-size:15px; }
+.theme-app .bb-zoom-liens .bb-postit:hover, .theme-app .bb-zoom-liens .bb-postit:focus-visible{ background:rgba(255,176,0,.45); }
+.theme-app .bb-zoom .bb-grand{ background:linear-gradient(165deg, rgba(255,255,255,.08) 0 28%, rgba(255,255,255,0) 28.2%) top left / 100% 46% no-repeat, var(--e-fond); }
+.theme-app .bb-ch-fiche h2{ font-size:15px; }
+.theme-app .bb-ch-groupe h3{ font-size:12px; }
+.theme-app .bbs-onglet[aria-selected="true"], .theme-app .bbs-onglet[aria-pressed="true"]{ background:var(--app-carte); box-shadow:0 0 0 1px var(--app-ligne), 0 4px 14px rgba(0,0,0,.4); }
+.theme-app .bbs-onglet.is-lien{ background:rgba(255,176,0,.3); box-shadow:inset 0 0 0 1px rgba(255,176,0,.45); }
+.theme-app .bbs-onglet.is-lien::after{ color:var(--app-accent-clair); }
+.theme-app .bbs-saison{ font-size:15px; }
+.theme-app .bbs-bloc-tete small{ font-size:13.5px; }
+.theme-app .bbs-sous button{ font-size:14px; }
+.theme-app .bbs-sous button:hover{ background:rgba(255,255,255,.08); }
+.theme-app .bbs-sous button[aria-selected="true"]{ color:var(--app-accent-texte); }
+.theme-app .bbs-prenom{ font-size:13.5px; }
+.theme-app .bbs-vequipe{ font-size:13.5px; }
+.theme-app .bbs-lib{ font-size:12px; }
+.theme-app .bbs-liste .bbs-r{ font-size:14px; }
+.theme-app .bbs-tous{ font-size:15px; }
+.theme-app .bbs-cahier .bbs-note, .theme-app .bbs-listing .bbs-note{ font-size:14px; }
+.theme-app .bbs-entete{ font-size:13.5px; }
+.theme-app .bbs-champ{ background:var(--app-carte); }
+.theme-app .bbs-recherche::placeholder{ color:var(--app-doux); }
+.theme-app .bbs-select{ background-color:var(--app-carte); font-size:15px; }
+.theme-app .bbs-seg{ background:rgba(255,255,255,.08); }
+.theme-app .bbs-seg button{ font-size:14.5px; }
+.theme-app .bbs-seg button[aria-pressed="true"]{ background:var(--app-carte); }
+.theme-app .bbs-table-wrap{ background:var(--app-carte); }
+.theme-app .bbs-table{ font-size:15px; }
+.theme-app .bbs-table th{ background:rgba(255,255,255,.08); font-size:14px; }
+.theme-app .bbs-table th[aria-sort]{ color:var(--app-accent-texte); }
+.theme-app .bbs-table td{ background:var(--app-carte); border-bottom:1px solid var(--app-ligne); }
+.theme-app .bbs .bbs-table td{ border-bottom:1px solid var(--app-ligne); }
+.theme-app .bbs-table tbody tr:nth-child(even) td, .theme-app .bbs .bbs-table tbody tr:nth-child(even) td:first-child{ background:var(--app-carte-2); }
+.theme-app .bbs .bbs-table tbody tr:nth-child(odd) td:first-child{ background:var(--app-carte); }
+.theme-app .bbs-table td.tri{ background:var(--app-accent-doux); }
+.theme-app .bbs-table tbody tr:nth-child(even) td.tri{ background:var(--app-accent-doux); }
+.theme-app .bbs-table td.bbs-num{ color:var(--app-doux); }
+.theme-app .bbs-pages{ font-size:14px; }
+.theme-app .bbs-pages button{ background:var(--app-carte); font-size:14px; }
+.theme-app .bbs-pages button[aria-current="page"]{ color:var(--app-accent-texte); }
+.theme-app .bbs-reg-etiquette{ font-size:12px; }
+.theme-app .bbs-reg-tete span, .theme-app .bbs-rap-tete span{ font-size:15px; }
+.theme-app .bbs-defile{ background:var(--app-carte); }
+.theme-app .bbs-registre .bbs-se-table thead th, .theme-app .bbs-r thead th{ font-size:14px; background:rgba(255,255,255,.08); }
+.theme-app .bbs-registre .bbs-se-table td, .theme-app .bbs-r td{ border-bottom:1px solid var(--app-ligne); font-size:15px; }
+.theme-app .bbs-registre .bbs-se-table td.is-trie, .theme-app .bbs-r td.is-trie{ background:var(--app-accent-doux); }
+.theme-app .bbs .bbs-registre .bbs-rang, .theme-app .bbs .bbs-registre .bbs-eq, .theme-app .bbs .bbs-rapport .bbs-rang, .theme-app .bbs .bbs-rapport .bbs-eq, .theme-app .bbs-r .bbs-rang, .theme-app .bbs-r .bbs-eq{ background:var(--app-carte); }
+.theme-app .bbs .bbs-registre thead .bbs-rang, .theme-app .bbs .bbs-registre thead .bbs-eq, .theme-app .bbs .bbs-rapport thead .bbs-rang, .theme-app .bbs .bbs-rapport thead .bbs-eq{ background:rgba(255,255,255,.08); }
+.theme-app .bbs-r .bbs-eq{ font-size:15px; }
+.theme-app .bbs-r td.is-haut .bbs-cote{ color:var(--app-accent-texte); }
+.theme-app .bbs-r td.is-bas .bbs-cote{ color:var(--app-accent-texte); }
+.theme-app .bbs-legende{ font-size:14px; }
+.theme-app .bbs-rap-note{ font-size:14px; }
+.theme-app .bbs-fiche-int{ background:var(--app-carte); }
+.theme-app .bbs-fiche-tete a{ font-size:15px; }
+.theme-app .bbs-tuile{ background:var(--app-carte-2); }
+.theme-app .bbsa-cl .cz-sous{ font-size:15px; }
+.theme-app .bbsa-cl-vues{ background:rgba(255,255,255,.08); }
+.theme-app .bbsa-cl-vues button{ font-size:15px; }
+.theme-app .bbsa-cl-vues button[aria-pressed="true"]{ background:var(--app-carte); }
+.theme-app .bbsa-cl-carte{ background:var(--app-carte); }
+.theme-app .bbsa-cl-table{ font-size:15px; }
+.theme-app .bbsa-cl .bbsa-cl-table thead th{ font-size:14px; }
+.theme-app .bbsa-cl .bbsa-cl-table tbody td{ border-bottom:1px solid var(--app-ligne); }
+.theme-app .bbsa-cl .bbsa-cl-table tbody tr:nth-child(even){ background:var(--app-carte-2); }
+.theme-app .bbsa-cl .bbsa-cl-table .bbsa-cl-pts{ background:var(--app-accent-doux); }
+.theme-app .bbsa-cl .bbsa-cl-table tr.tete .bbsa-cl-rang{ color:var(--app-accent-texte); }
+.theme-app .bbsa-cl-note{ font-size:14px; }
+/* --- ecran-nouvelles.css --- */
+.theme-app .jz-edition{ font-size:14.5px; }
+.theme-app .jz-edition > span + span::before{ color:var(--app-doux); }
+.theme-app .bbn-onglets{ background:rgba(255,255,255,.08); }
+.theme-app .bbn-onglet{ font-size:15px; }
+.theme-app .bbn-onglet:hover{ background:rgba(255,255,255,.08); }
+.theme-app .bbn-onglet[aria-selected="true"]{ color:var(--app-accent-texte); }
+.theme-app .bbn-onglet[aria-selected="true"]::before{ background:var(--app-carte); }
+.theme-app .bbn-publier{ font-size:15px; color:var(--app-accent-texte); box-shadow:0 2px 8px rgba(255,176,0,.3); }
+.theme-app .bbn-presse-bloc i{ background:linear-gradient(90deg, rgba(255,255,255,.08), rgba(255,255,255,.12), rgba(255,255,255,.08)) 0 0 / 200% 100%; }
+.theme-app .bbn-erreur{ background:var(--app-rouge-fond); box-shadow:inset 4px 0 0 var(--e-rouge), 0 0 0 1px rgba(255,135,135,.35); color:var(--app-rouge); }
+.theme-app .bbn-reessayer{ font-size:15px; color:var(--app-accent-texte); }
+.theme-app .bbn-art.is-epingle{ box-shadow:0 0 0 2px rgba(255,176,0,.55), 0 4px 14px rgba(255,176,0,.12); }
+.theme-app .bbn-couverture{ background:rgba(255,255,255,.08); }
+.theme-app .bbn-meta{ font-size:14px; }
+.theme-app .bbn-zone[aria-labelledby] .bbn-meta::before{ font-size:12px; color:var(--app-accent-texte); }
+.theme-app .bbn-equipe{ font-size:14.5px; background:rgba(255,255,255,.08); }
+.theme-app .bbn-type{ font-size:12px; color:color-mix(in srgb, var(--bbn-c) 55%, #fff); }
+.theme-app .bbn-epingle{ font-size:12px; }
+.theme-app .bbn-date{ font-size:14px; }
+.theme-app .bbn-texte{ color:var(--app-texte); }
+.theme-app .bbn-texte blockquote{ color:var(--app-texte); background:var(--app-carte-2); }
+.theme-app .bbn-texte code{ background:rgba(255,255,255,.08); }
+.theme-app .bbn-texte pre{ background:rgba(255,255,255,.08); }
+.theme-app .bbn-texte table{ font-size:15px; }
+.theme-app .bbn-texte th, .theme-app .bbn-texte td{ border-bottom:1px solid var(--app-ligne); }
+.theme-app .bbn-texte thead th{ font-size:14px; background:rgba(255,255,255,.08); }
+.theme-app .bbn-texte tbody tr:nth-child(even){ background:var(--app-carte-2); }
+.theme-app .bbn-suite{ font-size:15px; background:var(--app-carte); }
+.theme-app .bbn-galerie a{ background:rgba(255,255,255,.08); }
+.theme-app .bbn-ech-equipe{ background:var(--app-carte-2); }
+.theme-app .bbn-ech-titre::before{ font-size:14px; }
+.theme-app .bbn-rien{ font-size:15px; }
+.theme-app .bbn-tx-ligne{ font-size:15px; }
+.theme-app .bbn-memo.is-epingle{ box-shadow:0 0 0 2px rgba(255,176,0,.55), 0 12px 28px rgba(0,0,0,.4); }
+.theme-app .bbn-memo-entete::before{ font-size:15px; color:var(--app-accent-texte); }
+.theme-app .bbn-memo-champs{ font-size:15px; }
+.theme-app .bbn-memo-champs dt{ font-size:12px; }
+.theme-app .bbn-memo .bbn-equipe{ font-size:14.5px; }
+.theme-app .bbn-memo-equipes{ background:var(--app-carte-2); }
+.theme-app .bbn-memo-logo{ background:var(--app-carte); }
+.theme-app .bbn-fl{ color:var(--app-accent-texte); }
+.theme-app .bbn-memo .bbn-texte{ color:var(--app-texte); }
+.theme-app .bbn-memo .bbn-ech-equipe{ background:var(--app-carte-2); }
+.theme-app .bbn-memo-lien{ font-size:15px; }
+.theme-app .bbn-tampon{ font-size:12px; color:var(--app-vert); background:var(--app-vert-fond); box-shadow:inset 0 0 0 1px rgba(140,233,154,.35); }
+.theme-app .bbn-tx-plus{ color:var(--app-accent-texte); box-shadow:0 0 0 1px rgba(255,176,0,.55), 0 8px 20px rgba(0,0,0,.45); }
+.theme-app .bbn-tx > :not(.bbn-memos) :focus-visible, .theme-app .bb-zoom .bbn-tx-plus:focus-visible{ outline-color:rgba(255,176,0,.55); }
+.theme-app .jz-photo{ background:rgba(255,255,255,.08); }
+.theme-app .jz-tag{ font-size:12px; color:var(--app-accent-texte); }
+.theme-app .jz-meta{ font-size:14px; }
+.theme-app .jz-texte p, .theme-app .jz-art p{ color:var(--app-texte); }
+.theme-app .jz-art p{ font-size:15px; }
+.theme-app .mo-equipes{ background:var(--app-carte-2); }
+.theme-app .mo-equipes .fl{ color:var(--app-accent-texte); }
+.theme-app .mo-tampon{ color:var(--app-vert); background:var(--app-vert-fond); box-shadow:inset 0 0 0 .3cqi rgba(140,233,154,.35); }
+@media (max-width:600px){
+  .theme-app .bbn-onglet{ font-size:14.5px; }
+  .theme-app .bbn-publier{ font-size:15px; }
+}
+/* --- ecran-saison.css --- */
+.theme-app .bb-zoom :is(.bbsa-soumettre, .bbsa-res-soumettre, .bbsa-plus, .bbsa-res > .bb-postits .bb-postit):focus-visible, .theme-app .bbsa-res .bbsa-fiche:focus-visible{ outline:3px solid rgba(255,176,0,.55); }
+.theme-app .bbsa-2eg{ color:var(--app-accent-texte); font-size:12px; }
+.theme-app .bbsa-ajd{ background:var(--app-carte); font-size:15px; }
+.theme-app .bbsa-ajd:hover:not(:disabled){ color:var(--app-accent-texte); }
+.theme-app :is(.bbsa-kz, .bbsa-fm) .bb-postit, .theme-app :is(.bbsa-kz, .bbsa-fm) .bb-postit:nth-child(even){ font-size:15px; background:var(--app-carte); }
+.theme-app :is(.bbsa-kz, .bbsa-fm) .bb-postit:hover{ color:var(--app-accent-texte); }
+.theme-app .bbsa-res > .bb-postits .bb-postit, .theme-app .bbsa-res > .bb-postits .bb-postit:nth-child(even){ font-size:15px; }
+.theme-app .bbsa-res > .bb-postits .bb-postit:hover{ background:rgba(255,176,0,.45); }
+.theme-app .bbsa-soumettre{ color:var(--app-accent-texte); background:linear-gradient(180deg, var(--app-accent), var(--e-accent)); box-shadow:0 0 0 1px rgba(255,176,0,.55), 0 8px 22px rgba(255,176,0,.45); }
+.theme-app .bbsa-soumettre:hover, .theme-app .bbsa-soumettre:focus-visible{ background:linear-gradient(180deg, var(--app-accent), var(--app-accent)); box-shadow:0 0 0 1px rgba(255,176,0,.55), 0 10px 28px rgba(255,176,0,.6); }
+.theme-app .bbsa-gar-sous, .theme-app .bbsa-gar-resume{ font-size:14px; }
+.theme-app .bbsa-gar-chevron{ background:rgba(255,255,255,.08); }
+.theme-app .bbsa-gar-tete small{ font-size:13.5px; }
+.theme-app .bbsa-gar-carte.prec .bbsa-gar-tete > span{ background:var(--app-rouge-fond); }
+.theme-app .bbsa-gar-carte.retard .bbsa-gar-tete > span{ color:var(--app-jaune); }
+.theme-app .bbsa-gar-declarer{ color:var(--app-accent-texte); }
+.theme-app .bbsa-gar-ligne > b{ font-size:14.5px; }
+.theme-app .bbsa-gar-logos span{ background:var(--app-carte-2); }
+.theme-app .bbsa-gar-ligne.fait span{ border-color:rgba(140,233,154,.35); background:var(--app-vert-fond); }
+.theme-app .bbsa-gar-ligne.illegal span{ border-color:rgba(255,135,135,.35); background:var(--app-rouge-fond); }
+.theme-app .bbsa-gar-vide{ font-size:14.5px; }
+.theme-app .bbsa-eq-btn{ background:var(--app-carte); }
+.theme-app .bbsa-eq-btn:hover{ background:var(--app-carte); }
+.theme-app .bbsa-vues{ background:rgba(255,255,255,.08); }
+.theme-app .bbsa-vues button{ font-size:15px; }
+.theme-app .bbsa-vues button[aria-pressed="true"]{ background:var(--app-carte); }
+.theme-app .bbsa-kz-compte{ font-size:14.5px; }
+.theme-app .kz-nav, .theme-app .bbsa-fleche{ background:var(--app-carte); }
+.theme-app .kz-jours span{ font-size:12px; }
+.theme-app .kz-case{ background:var(--app-carte); }
+.theme-app .kz-case.hors{ background:var(--app-fond-2); }
+.theme-app .kz-case.passe{ background:var(--app-carte); }
+.theme-app .kz-case:not(:disabled):not([aria-pressed="true"]):hover{ background:var(--app-carte-2); }
+.theme-app .kz-case:disabled:not(.hors) .d{ color:var(--app-doux); }
+.theme-app .kz-case.auj .d{ color:var(--app-accent-texte); }
+.theme-app .kz-case[aria-pressed="true"] .c{ color:var(--app-accent-texte); }
+.theme-app .kz-case.fini .c{ color:var(--app-vert); background:var(--app-vert-fond); }
+.theme-app .bbsa-adv{ background:rgba(255,255,255,.08); font-size:12px; }
+.theme-app .kz-case[aria-pressed="true"] .bbsa-adv{ background:var(--app-carte); }
+.theme-app .bbsa-adv b{ font-size:14px; }
+.theme-app .bbsa-adv b.v{ color:var(--app-vert); }
+.theme-app .bbsa-adv i{ font-size:12px; }
+@media (max-width:600px){
+  .theme-app .kz-case .d{ font-size:14px; }
+  .theme-app .kz-case .c{ font-size:12px; }
+  .theme-app .bbsa-adv b{ font-size:12px; }
+  .theme-app .kz-jours span{ font-size:12px; }
+  .theme-app .bbsa-vues button{ font-size:15px; }
+}
+.theme-app .bbsa-ms{ background:var(--app-carte); }
+.theme-app .bbsa-m{ border-bottom:1px solid var(--app-ligne); }
+.theme-app .bbsa-m-h{ font-size:14px; }
+.theme-app .bbsa-m-h small{ font-size:12px; }
+.theme-app .bbsa-m-note{ font-size:13.5px; }
+@media (max-width:600px){
+  .theme-app .bbsa-m{ font-size:15px; }
+  .theme-app .bbsa-m-s{ font-size:15px; }
+  .theme-app a.bbsa-m-h{ font-size:12px; }
+}
+.theme-app .bbsa-sem-choix{ background-color:var(--app-carte); }
+.theme-app .bbsa-sem-titre span{ font-size:14.5px; }
+.theme-app .bbsa-jour.auj{ box-shadow:0 0 0 2px var(--e-accent), 0 6px 18px rgba(255,176,0,.18); }
+@media (max-width:600px){
+  .theme-app .bbsa-sem-titre span{ font-size:14px; }
+}
+.theme-app .bbsa-p{ background:rgba(255,255,255,.08); font-size:12px; }
+.theme-app .kz-case:disabled .bbsa-p-case{ color:var(--app-doux); background:var(--app-carte-2); }
+.theme-app .kz-case.bbsa-p-debut .bbsa-p-case{ color:var(--app-accent-texte); }
+.theme-app .bbsa-jour-tete .bbsa-p{ font-size:12px; }
+@media (max-width:600px){
+  .theme-app .kz-case .bbsa-p-case{ font-size:12px; }
+}
+.theme-app .bbsa-per.passee:not([open]){ background:var(--app-carte); }
+.theme-app .bbsa-per.courante{ box-shadow:0 0 0 2px var(--e-accent), 0 6px 18px rgba(255,176,0,.16); }
+.theme-app .bbsa-per-som:hover{ background:var(--app-carte-2); }
+.theme-app .bbsa-per-dates{ font-size:15px; }
+.theme-app .bbsa-per-badge{ font-size:12px; color:var(--app-accent-texte); }
+.theme-app .bbsa-per-badge.fini{ background:rgba(255,255,255,.08); }
+.theme-app .bbsa-per-info{ font-size:14px; }
+.theme-app .bbsa-per-gar{ font-size:14px; }
+.theme-app .bbsa-per-chev{ background:rgba(255,255,255,.08); }
+.theme-app .bbsa-choix-tete{ background:var(--app-carte); }
+.theme-app .bbsa-choix-fermer{ background:rgba(255,255,255,.08); }
+.theme-app .bbsa-choix-fermer:hover{ background:rgba(255,255,255,.14); }
+.theme-app .bbsa-choix-grille button{ background:var(--app-carte); font-size:14.5px; }
+.theme-app .bbsa-choix-grille button:hover{ background:var(--app-carte); }
+.theme-app .kz-liste{ background:var(--app-carte); }
+.theme-app .kz-liste li{ border-bottom:1px solid var(--app-ligne); }
+.theme-app .kz-liste .h{ font-size:14px; }
+.theme-app .kz-liste .fin{ font-size:12px; }
+.theme-app .bbsa-fm-tampon{ color:var(--app-accent-texte); font-size:13.5px; }
+.theme-app .bbsa-fm-tampon::before{ background:var(--app-carte); }
+.theme-app .bbsa-fm-tampon.a-jouer{ box-shadow:inset 0 0 0 1px rgba(255,176,0,.55); }
+.theme-app .bbsa-fm-org{ font-size:12px; }
+.theme-app .bbsa-fm-num{ background:var(--app-carte); }
+.theme-app .bbsa-fm-num small{ font-size:12px; }
+.theme-app :is(.bbsa-fm-champ .lab, .bbsa-fm-fin .lab, .bbsa-fm-buts small){ font-size:12px; }
+.theme-app .bbsa-fm-champ{ background:var(--app-carte); }
+.theme-app .bbsa-fm-eq.gagne{ background:rgba(255,176,0,.16); box-shadow:inset 0 0 0 1px rgba(255,176,0,.35), inset 0 -3px 0 var(--e-accent); }
+.theme-app .bbsa-fm-role{ font-size:12px; }
+.theme-app a.bbsa-eq-lien:hover .bbsa-fm-nom{ color:var(--app-accent-clair); }
+.theme-app .bbsa-fm .bbsa-fm-2eg{ font-size:12px; }
+.theme-app .bbsa-fm-final{ color:var(--app-accent-texte); }
+.theme-app .bbsa-fm-case{ font-size:12px; }
+.theme-app .bbsa-fm-case.coche i{ border-color:rgba(255,176,0,.55); background:var(--app-accent); box-shadow:0 0 0 3px rgba(255,176,0,.28); }
+.theme-app .bbsa-fm-defile{ background:var(--app-carte); }
+.theme-app .bbsa-fm-stats caption{ font-size:12px; }
+.theme-app .bbsa-fm-stats thead th{ background:rgba(255,255,255,.08); font-size:14px; }
+.theme-app .bbsa-fm-stats thead th:nth-child(2){ font-size:14px; }
+.theme-app .bbsa-fm-stats tbody th{ border-top:1px solid var(--app-ligne); font-size:14px; }
+.theme-app .bbsa-fm-stats tbody td{ border-top:1px solid var(--app-ligne); }
+.theme-app .bbsa-fm-stats tbody tr:nth-child(even){ background:var(--app-carte-2); }
+@media (max-width:620px){
+  .theme-app .bbsa-fm-stats tbody th{ font-size:14px; }
+}
+.theme-app .bbsa-fm-note{ font-size:14.5px; }
+.theme-app .bbsa-fm-photo{ background:var(--app-carte); }
+.theme-app .bbsa-fm-photo.sans a{ background:rgba(255,255,255,.08); }
+.theme-app .bbsa-fm-photo figcaption{ font-size:14.5px; }
+.theme-app .bbsa-res-lab{ font-size:14px; }
+.theme-app .bbsa-res-equipe{ background-color:var(--app-carte); }
+.theme-app .bbsa-res-maj{ font-size:13.5px; }
+.theme-app .bbsa-res-soumettre{ font-size:15px; color:var(--app-accent-texte); }
+.theme-app .bbsa-res-jour-titre span{ font-size:14px; }
+.theme-app .bbsa-fi-num{ font-size:12px; }
+.theme-app .bbsa-fi-photo{ background:rgba(255,255,255,.08); font-size:12px; }
+.theme-app .bbsa-fi-score{ color:var(--app-doux); }
+.theme-app .bbsa-fi-2eg{ color:var(--app-accent-texte); font-size:12px; }
+.theme-app .bbsa-fi-final, .theme-app .bbsa-fi.a-fin .bbsa-fi-final{ font-size:12px; background:rgba(255,255,255,.08); }
+.theme-app .bbsa-fi-stats{ background:var(--app-carte-2); box-shadow:inset 0 0 0 1px var(--app-ligne); }
+.theme-app .bbsa-fi-st{ border-bottom:1px solid var(--app-ligne); font-size:14.5px; }
+.theme-app .bbsa-fi-st .nm{ font-size:12px; }
+.theme-app .bbsa-fi-pied{ border-top:1px solid var(--app-ligne); }
+.theme-app .bbsa-fi-cal, .theme-app .bbsa-fi-joue{ font-size:13.5px; }
+.theme-app .bbsa-fi-pied small{ font-size:12px; }
+.theme-app .bbsa-plus{ color:var(--app-accent-texte); box-shadow:0 0 0 1px rgba(255,176,0,.55), 0 8px 20px rgba(255,176,0,.4); }
+.theme-app .bbsa-plus:hover, .theme-app .bbsa-plus:focus-visible{ background:var(--app-accent); }
+.theme-app .bbsa-per-passees-som{ font-size:15px; }
+/* --- ecran-equipe.css --- */
+.theme-app .bbe-onglet[aria-pressed="true"]{ background:var(--app-carte); box-shadow:0 0 0 1px var(--app-ligne), 0 4px 14px rgba(0,0,0,.4); }
+.theme-app .bbe .bbe-onglet:focus-visible{ outline:2px solid rgba(255,176,0,.55); }
+.theme-app .bbe-etiquette-logo{ background:var(--app-carte); }
+.theme-app .bbe-dg{ font-size:14.5px; }
+.theme-app .bbe-dg-label{ font-size:12px; }
+.theme-app .bbe-changer{ font-size:15px; background:var(--app-carte); }
+.theme-app .bbe-changer:hover{ background:var(--app-accent-doux); }
+.theme-app .bbe .bbe-entete :is(a, button, input):focus-visible{ outline:3px solid var(--app-ligne); }
+.theme-app .bbe-champ{ background:var(--app-carte); }
+.theme-app .bbe-champ::placeholder{ color:var(--app-doux); }
+.theme-app .bbe-suggestions{ background:var(--app-carte); }
+.theme-app .bbe-sg + .bbe-sg{ box-shadow:0 -1px 0 var(--app-ligne); }
+.theme-app .bbe-sg-ov{ color:var(--app-accent-texte); }
+.theme-app .bbe-sg-nom small{ font-size:13.5px; }
+.theme-app .bbe-sg-vide{ font-size:15px; }
+.theme-app .bbe-meta{ font-size:14px; }
+.theme-app .bbe-bouton{ font-size:15px; color:var(--app-accent-texte); }
+.theme-app .bbe-carte{ background:var(--app-carte-2); }
+.theme-app .bbe-carte-label{ font-size:12px; }
+.theme-app a.bbe-carte.is-lien:hover, .theme-app a.bbe-carte.is-lien:focus-visible{ box-shadow:inset 3px 0 0 var(--e-accent), 0 0 0 1px rgba(255,176,0,.55), 0 6px 14px rgba(20,40,70,.12); }
+.theme-app .bbe-bloc-compte{ background:rgba(255,255,255,.08); }
+.theme-app .bbe-defile{ background:var(--app-carte); scrollbar-color:rgba(255,255,255,.25) transparent; }
+.theme-app .bbe .bbe-table{ font-size:15px; }
+.theme-app .bbe .bbe-table thead th{ background:rgba(255,255,255,.08); font-size:14px; }
+.theme-app .bbe .bbe-table td{ background:var(--app-carte); border-bottom:1px solid var(--app-ligne); }
+.theme-app .bbe .bbe-table td.is-saison{ font-size:14px; }
+.theme-app .bbe .bbe-table tbody tr:nth-child(even) td{ background:var(--app-carte-2); }
+.theme-app .bbe .bbe-table th:first-child{ background:rgba(255,255,255,.08); }
+.theme-app .bbe .bbe-table tbody tr td:first-child{ background:var(--app-carte); }
+.theme-app .bbe .bbe-table tbody tr:nth-child(even) td:first-child{ background:var(--app-carte-2); }
+.theme-app .bbe-col-nom{ font-size:15px; }
+.theme-app .bbe .bbe-table tr.bbe-total td{ background:var(--app-accent-doux); }
+.theme-app .bbe .bbe-table tbody tr.bbe-total td:first-child{ background:var(--app-accent-doux); font-size:15px; }
+.theme-app .bbe .sans-contrat{ color:var(--app-rouge) !important; }
+.theme-app .bbe-note-sc.sans-contrat-note{ font-size:14.5px; }
+.theme-app .bbe-picks-liste{ background:var(--app-carte); }
+.theme-app .bbe-pick{ border-bottom:1px solid var(--app-ligne); font-size:15px; }
+.theme-app .bbe-pick-via{ color:var(--app-rouge); background:var(--app-rouge-fond); }
+.theme-app .bbe .bbe-tableau.al-zone{ background:radial-gradient(circle at 50% 50%, transparent 86px, rgba(255,176,0,.09) 87px 89px, transparent 90px),
+    linear-gradient(90deg, transparent calc(50% - 2px), rgba(212,44,44,.08) calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)),
+    linear-gradient(90deg, transparent calc(28% - 3px), rgba(255,176,0,.06) calc(28% - 3px) calc(28% + 3px), transparent calc(28% + 3px)),
+    linear-gradient(90deg, transparent calc(72% - 3px), rgba(255,176,0,.06) calc(72% - 3px) calc(72% + 3px), transparent calc(72% + 3px)),
+    var(--e-carte); }
+.theme-app .bbe-al-etat{ font-size:15px; }
+.theme-app .bbe-al-modifier{ font-size:15px; color:var(--app-accent-texte); box-shadow:0 4px 12px rgba(255,176,0,.3); }
+.theme-app .bbe-tableau .al-rangee-nom{ font-size:14px; background:rgba(255,255,255,.08); }
+.theme-app .bbe-tableau .al-carte.is-vide{ background:var(--app-carte-2); }
+.theme-app .bbe-tableau .al-carte.is-vide .al-place{ background:rgba(255,255,255,.08); }
+.theme-app .bbe-tableau .al-aucun{ font-size:15px; }
+.theme-app :is(.bbe-eq, .bb-equipes-eq) .bb-medaille{ background:var(--app-carte); }
+.theme-app :is(.bbe-eq, .bb-equipes-eq){ font-size:13.5px; background:var(--app-carte-2); }
+.theme-app :is(a.bbe-eq, .bb-equipes-eq):hover, .theme-app :is(a.bbe-eq, .bb-equipes-eq):focus-visible{ box-shadow:0 0 0 1.5px var(--e-accent), 0 6px 14px rgba(255,176,0,.15); }
+.theme-app .bbe-eq.is-courant{ color:var(--app-accent-texte); }
+.theme-app .bbe-dialogue-fermer{ background:rgba(255,255,255,.08); }
+.theme-app .bbe-dialogue-fermer:hover{ background:rgba(255,255,255,.14); }
+@media (max-width:600px){
+  .theme-app .bbe-onglet{ font-size:15px; }
+  .theme-app .bbe-dg{ font-size:13.5px; }
+  .theme-app .bbe-changer{ font-size:15px; }
+  .theme-app .bbe-carte-label{ font-size:12px; }
+  .theme-app .bbe .bbe-table{ font-size:14px; }
+  .theme-app .bbe-col-nom{ font-size:14.5px; }
+  .theme-app .bbe-al-modifier{ font-size:15px; }
+  .theme-app :is(.bbe-eq, .bb-equipes-eq){ font-size:12px; }
+}
+/* --- ecran-marche.css --- */
+.theme-app .bbm-cherche{ background:var(--app-carte); }
+.theme-app .bbm-cherche-champ::placeholder{ color:var(--app-doux); }
+.theme-app .bbm-filtre-etiquette{ font-size:12px; }
+.theme-app .bbm-select{ font-size:15px; background:linear-gradient(45deg, transparent 50%, var(--e-doux) 50%) calc(100% - 15px) 55% / 6px 6px no-repeat,
+             linear-gradient(-45deg, transparent 50%, var(--e-doux) 50%) calc(100% - 10px) 55% / 6px 6px no-repeat, var(--app-carte); }
+.theme-app .bbm-curseur-valeur{ font-size:15px; }
+.theme-app .bbm-case{ background:rgba(255,255,255,.08); }
+.theme-app .bbm-case span{ font-size:14.5px; }
+.theme-app .bbm-compte{ font-size:15px; }
+.theme-app .bbm-maj{ font-size:13.5px; }
+.theme-app .bbm-actualiser{ background:var(--app-carte); font-size:15px; }
+.theme-app .bbm-bouton{ font-size:14px; color:var(--app-accent-texte); box-shadow:0 2px 6px rgba(255,176,0,.3); }
+.theme-app .bbm-charge i{ background:linear-gradient(90deg, rgba(255,255,255,.08) 30%, var(--app-carte-2) 50%, rgba(255,255,255,.08) 70%) 0 0 / 300% 100%; }
+.theme-app .bbm-erreur{ background:var(--app-rouge-fond); box-shadow:inset 0 0 0 1px rgba(255,135,135,.35); }
+.theme-app .bbm-erreur p{ font-size:15px; color:var(--app-rouge); }
+.theme-app .bbm-note .sans-contrat-note{ font-size:14px; }
+.theme-app .bbm-decompte-case strong{ color:var(--app-accent-clair); text-shadow:0 0 10px rgba(255,176,0,.45) !important; }
+.theme-app .bbm-decompte-case span{ font-size:12px; }
+.theme-app .bbm-decompte-date{ font-size:15px; }
+.theme-app :is(.bbm-pa, .bbm-livre) .bb-postit{ box-shadow:inset 0 0 0 1px rgba(255,176,0,.55); font-size:15px; }
+.theme-app :is(.bbm-pa, .bbm-livre) .bb-postit:hover{ color:var(--app-accent-texte); }
+.theme-app :is(.bbm-ench, .bbm-rep) > .bb-postits .bb-postit{ font-size:15px; }
+.theme-app :is(.bbm-ench, .bbm-rep) > .bb-postits .bb-postit:hover{ background:rgba(255,176,0,.5); }
+.theme-app .bbm-pa-rubrique{ font-size:12px; }
+.theme-app .bbm-pa-sous{ font-size:15px; }
+.theme-app .bbm-tab-pa{ font-size:15px; }
+.theme-app .bbm-tab-pa thead tr::before{ font-size:14px; }
+.theme-app .bbm-tab-pa .bbm-tri{ background:rgba(255,255,255,.08); font-size:14px; }
+.theme-app .bbm-tab-pa .bbm-tri:hover{ background:rgba(255,255,255,.14); }
+.theme-app .bbm-tab-pa th[aria-sort] .bbm-tri{ color:var(--app-accent-texte); }
+.theme-app .bbm-tab-pa tbody tr:hover{ box-shadow:0 0 0 1px var(--app-ligne), 0 8px 20px rgba(20,40,70,.12); }
+.theme-app .bbm-tab-pa tbody tr td, .theme-app .bbm-tab-pa tbody tr:hover td, .theme-app .bbm-tab-pa tbody tr td.bbm-col-nom{ font-size:14px; }
+.theme-app .bbm-tab-pa tbody tr td:nth-child(2){ color:var(--app-accent-texte); }
+.theme-app .bbm-tab-pa tbody tr td:nth-child(5){ font-size:14px; }
+.theme-app .bbm-tab-pa tbody tr td:is(:nth-child(3), :nth-child(4), :nth-child(6), :nth-child(7), :nth-child(8), :nth-child(9)){ background:var(--app-carte-2); font-size:14px; }
+.theme-app .bbm-tab-pa tbody tr td:is(:nth-child(3), :nth-child(4), :nth-child(6), :nth-child(7), :nth-child(8), :nth-child(9), :nth-child(n+11))::before{ font-size:14px; }
+.theme-app .bbm-tab-pa tbody tr td:is(:nth-child(3), :nth-child(4), :nth-child(6), :nth-child(7), :nth-child(8), :nth-child(9)):empty::after{ color:var(--app-doux); }
+.theme-app .bbm-tab-pa tbody tr td:nth-child(10)::before{ font-size:14px; }
+.theme-app .bbm-tab-pa tbody tr td:nth-child(n+11){ background:var(--app-carte-2); box-shadow:inset 0 0 0 1px var(--app-ligne); font-size:14px; }
+.theme-app .bbm-pastille{ font-size:12px; }
+.theme-app .bbm-pastille img{ background:var(--app-carte); }
+.theme-app .bbm-avis-sur{ font-size:12px; }
+.theme-app .bbm-regles{ font-size:15px; }
+.theme-app .bbm-lancer{ box-shadow:0 4px 14px rgba(255,176,0,.35); color:var(--app-accent-texte); }
+.theme-app .bbm-fiche::before{ font-size:12px; color:var(--app-accent-texte); background-image:radial-gradient(circle at 9px 50%, var(--app-carte) 0 3.2px, transparent 3.8px); }
+.theme-app .bbm-fiche.is-ciblee, .theme-app .bbm-groupe.is-ciblee{ box-shadow:0 0 0 3px var(--e-accent), 0 0 0 7px rgba(255,176,0,.25), 0 10px 26px rgba(0,0,0,.35); }
+.theme-app .bbm-fiche-joueur > span{ font-size:14px; }
+.theme-app .bbm-meneur{ box-shadow:inset 0 0 0 1px rgba(255,176,0,.55); }
+.theme-app .bbm-etiq{ font-size:12px; }
+.theme-app .bbm-montant span{ font-size:12px; }
+.theme-app .bbm-egalite-eq{ background:var(--app-carte-2); font-size:14.5px; }
+.theme-app .bbm-chrono > span:first-child{ font-size:12px; }
+.theme-app .bbm-reste{ color:var(--app-accent-clair); text-shadow:0 0 8px rgba(255,176,0,.45) !important; }
+.theme-app .bbm-fin{ font-size:13.5px; }
+.theme-app .bbm-tirage-titre{ font-size:15px; color:var(--app-mauve); }
+.theme-app .bbm-mises{ font-size:14px; }
+.theme-app .bbm-mises li{ border-bottom:1px solid var(--app-ligne); background:var(--app-carte); }
+.theme-app .bbm-mises li:nth-child(even){ background:var(--app-carte-2); }
+.theme-app .bbm-mises li:first-child{ background:var(--app-accent-doux); }
+.theme-app .bbm-pied{ font-size:14px; }
+.theme-app .bbm-tuile{ background:var(--app-carte-2); }
+.theme-app .bbm-tuile-nom{ font-size:13.5px; }
+.theme-app .bbm-tuile-detail{ font-size:12px; }
+.theme-app .bbm-groupe{ background:var(--app-carte-2); box-shadow:inset 4px 0 0 var(--app-ligne); }
+.theme-app .bbm-groupe-tete:hover{ background:rgba(255,255,255,.08); }
+.theme-app .bbm-groupe-titre .bbm-joueur{ font-size:15px; }
+.theme-app .bbm-montant-petit{ font-size:15px; }
+.theme-app .bbm-evt{ border-bottom:1px solid var(--app-ligne); }
+.theme-app .bbm-evt-corps{ font-size:14px; }
+.theme-app .bbm-evt time{ font-size:12px; }
+.theme-app .bbm-evt .bbm-montant-petit{ font-size:14px; }
+.theme-app .bbm-lien-carnet{ font-size:14.5px; }
+.theme-app .bbm-tirage-sur{ color:var(--app-mauve); }
+.theme-app .bbm-tirage-case{ font-size:14px; }
+.theme-app .bbm-tirage-case.is-gagnant{ background:rgba(255,176,0,.35); box-shadow:inset 0 0 0 3px rgba(255,176,0,.55); }
+.theme-app .bbm-tirage-fermer{ box-shadow:0 4px 12px rgba(255,176,0,.35); font-size:15px; color:var(--app-accent-texte); }
+.theme-app .bbm-rep-sur{ font-size:12px; }
+.theme-app .bbm-ronde-compte{ background:rgba(255,255,255,.08); font-size:13.5px; }
+.theme-app .bbm-tab-rep{ font-size:15px; }
+.theme-app .bbm-tab-rep thead th, .theme-app .bbm-tab-rep thead th:hover{ background:rgba(255,255,255,.08); font-size:14px; }
+.theme-app .bbm-tab-rep tbody td{ background:var(--app-carte); border-bottom:1px solid var(--app-ligne); }
+.theme-app .bbm-tab-rep tbody tr:nth-child(even) td{ background:var(--app-carte-2); }
+.theme-app .bbm-choix{ font-size:14px; color:var(--app-doux); }
+.theme-app .bbm-rep-joueur{ font-size:15px; }
+.theme-app .bbm-rep-pos{ font-size:13.5px; }
+.theme-app .bbm-rep-ovr{ font-size:14px; }
+.theme-app .bbm-livre-sur{ font-size:12px; }
+.theme-app .bbm-livre-sous{ font-size:15px; }
+.theme-app .bbm-defile-livre{ background:var(--app-carte); }
+.theme-app .bbm-tab-livre{ font-size:15px; }
+.theme-app .bbm-tab-livre thead th, .theme-app .bbm-tab-livre thead th.bbm-col-nom{ background:rgba(255,255,255,.08); }
+.theme-app .bbm-tab-livre .bbm-tri{ font-size:14px; }
+.theme-app .bbm-tab-livre tbody td{ border-bottom:1px solid var(--app-ligne); background-color:var(--app-carte); }
+.theme-app .bbm-tab-livre tbody tr:nth-child(even) td{ background-color:var(--app-carte-2); }
+.theme-app .bbm-tab-livre tbody td.bbm-col-nom{ font-size:15px; }
+.theme-app .bbm-tab-livre th.bbm-masse{ background:var(--app-accent-doux); }
+.theme-app .bbm-tab-livre tbody td.bbm-masse{ background-color:var(--app-accent-doux); }
+.theme-app .bbm-tab-livre tbody tr:nth-child(even) td.bbm-masse{ background-color:var(--app-accent-doux); }
+.theme-app .bbm-tab-livre tbody td:is(.bbm-vert, .bbm-rouge){ background-image:linear-gradient(var(--bbm-barre), var(--bbm-barre)),
+    linear-gradient(var(--app-carte-2), var(--app-carte-2)); }
+@media (max-width:600px){
+  .theme-app .bbm-tab-pa tbody tr td:is(:nth-child(3), :nth-child(4), :nth-child(6), :nth-child(7), :nth-child(8), :nth-child(9)){ font-size:14px; }
+  .theme-app .bbm-tab-pa tbody tr td:is(:nth-child(3), :nth-child(4), :nth-child(6), :nth-child(7), :nth-child(8), :nth-child(9))::before{ font-size:14px; }
+  .theme-app .bbm-regles{ font-size:14px; }
+  .theme-app .bbm-tab-rep{ font-size:14px; }
+  .theme-app .bbm-rep-joueur{ font-size:14.5px; }
+  .theme-app .bbm-tab-livre{ font-size:14px; }
+}
+/* --- ecran-ligue.css --- */
+.theme-app .bbl-laiton{ font-size:15px; color:var(--app-accent-texte); box-shadow:0 2px 6px rgba(255,176,0,.3); }
+.theme-app .bbl-dg{ background:linear-gradient(165deg, rgba(255,255,255,.08) 0 28%, rgba(255,255,255,0) 28.2%) top left / 100% 46% no-repeat, var(--e-fond); }
+.theme-app .bbl-dg-sous{ font-size:15px; }
+.theme-app .bbl-dg-cherche{ background:var(--app-carte); }
+.theme-app .bbl-dg-cherche input::placeholder{ color:var(--app-doux); }
+.theme-app .bbl-dg-actu{ background:var(--app-carte); }
+.theme-app .bbl-dg-etat{ font-size:14px; }
+.theme-app .bbl-dg-logo{ background:var(--app-carte-2); }
+.theme-app .bbl-dg-infos{ font-size:15px; }
+.theme-app .bbl-dg-infos dt{ font-size:12px; }
+.theme-app .bbl-dg-copier{ font-size:14.5px; background:rgba(255,255,255,.08); }
+.theme-app .bbl-dg-copier:hover{ box-shadow:inset 0 0 0 1px rgba(255,176,0,.55); }
+.theme-app .bbl-dg-copier.is-copie{ background:var(--app-vert-fond); box-shadow:inset 0 0 0 1px rgba(140,233,154,.35); }
+.theme-app .bbl-dg-twitch{ font-size:15px; color:var(--app-mauve); }
+.theme-app .bbl-reg-d1{ font-size:12px; }
+.theme-app .bbl-reg-d3{ font-size:13.5px; }
+.theme-app .bbl-reg-d4{ font-size:14px; }
+.theme-app .bbl-reg-ouvrir{ font-size:15px; color:var(--app-accent-texte); box-shadow:0 2px 6px rgba(255,176,0,.3); }
+.theme-app .bbl-reg-cherche{ background:var(--app-carte); }
+.theme-app .bbl-reg-cherche input::placeholder{ color:var(--app-doux); }
+.theme-app .bbl-reg-etat{ font-size:14px; }
+.theme-app .bbl-reg-bouton{ font-size:15px; color:var(--app-accent-texte); box-shadow:0 2px 6px rgba(255,176,0,.3); }
+.theme-app .bbl-reg-toc a{ font-size:15px; }
+.theme-app .bbl-reg-sections{ background:var(--app-carte); }
+.theme-app .bbl-reg-article{ border-top:1px solid var(--app-ligne); }
+.theme-app .bbl-reg-texte th{ font-size:14px; background:rgba(255,255,255,.08); }
+.theme-app .bbl-reg-texte tr:nth-child(even) td{ background:var(--app-carte-2); }
+.theme-app .bbl-reg-mark{ box-shadow:inset 0 -2px 0 rgba(255,212,59,.35); }
+.theme-app .bbl-ins-sous{ font-size:15px; color:var(--app-accent-texte); }
+.theme-app .bbl-ins-acces{ background:linear-gradient(160deg, var(--app-carte) 30%, var(--e-accent-doux)); box-shadow:0 0 0 1px rgba(255,176,0,.55), inset 0 4px 0 var(--e-accent), 0 6px 18px rgba(255,176,0,.12); }
+.theme-app .bbl-ins-apres{ font-size:15px; }
+.theme-app .bbl-ins-equipe{ background:var(--app-carte-2); }
+.theme-app .bbl-ins-code{ font-size:12px; }
+.theme-app .bbl-ins-equipe.is-ok{ border-color:rgba(140,233,154,.35); background:var(--app-vert-fond); }
+.theme-app .bbl-ins-equipe.is-attente{ border-color:rgba(255,212,59,.35); background:rgba(255,212,59,.14); }
+.theme-app .bbl-ins-equipe.is-attente .bbl-ins-code{ color:var(--app-jaune); }
+.theme-app .bbl-ins-legende{ font-size:14px; }
+@media (max-width:600px){
+  .theme-app .bbl-ins-code{ font-size:12px; }
+}
+.theme-app .bbl-tv-plaque{ color:var(--app-accent-texte); box-shadow:0 0 14px rgba(255,176,0,.5); }
+.theme-app .bbl-tv-resume{ font-size:13.5px; color:var(--app-accent-clair); }
+.theme-app .bbl-tv-infos-titre span{ font-size:15px; }
+.theme-app .bbl-tv-lien{ font-size:15px; color:var(--app-accent-clair); }
+.theme-app .bbl-tv-touche{ font-size:14.5px; }
+.theme-app .bbl-tv-touche[aria-pressed="true"], .theme-app .bbl-tv-modes .bbl-tv-touche[aria-pressed="true"]{ color:var(--app-accent-texte); box-shadow:0 0 12px rgba(255,176,0,.55); }
+.theme-app .bbl-tv-etat{ font-size:14px; }
+.theme-app .bbl-tv-case.is-chat{ box-shadow:0 0 0 2px rgba(255,176,0,.55); }
+.theme-app .bbl-tv-case-tete{ font-size:14.5px; }
+.theme-app .bbl-tv-case-nom:hover{ color:var(--app-accent-clair); }
+.theme-app .bbl-tv-case-detail{ font-size:13.5px; }
+.theme-app .bbl-tv-case-vide{ font-size:15px; }
+.theme-app .bbl-tv-quitter{ font-size:14.5px; }
+.theme-app .bb-zoom :is(.bbl-tv-meuble, .bbl-tv-plein) :is(a, button, [tabindex]):focus-visible, .theme-app .bbl-tv-plein .bbl-tv-quitter:focus-visible{ outline:2px solid rgba(255,176,0,.55); }
+.theme-app .bbl-tv-guide-sous{ font-size:15px; }
+.theme-app .bbl-tv-compte{ font-size:15px; }
+.theme-app .bbl-tv-carte:hover{ background:var(--app-carte-2); }
+.theme-app .bbl-tv-carte-detail{ font-size:14px; }
+.theme-app .bbl-tv-badge{ font-size:12px; color:var(--app-accent-texte); }
+.theme-app .bbl-tv-badge.is-autre{ background:rgba(255,255,255,.08); }
+
+/* ---------- 3. Chrome de la page ---------- */
+/* Plus de décor du bureau : fond nuit uni, pas de photo floue, de lampes ni d'ombre de cadre. */
+.theme-app .bb-zoom, .theme-app.dans-cadre .bb-zoom{ border:0; background:var(--app-fond); color:var(--app-texte); font:400 var(--app-t-base)/1.45 var(--app-ui); }
+.theme-app .bb-zoom-ombre, .theme-app .bb-zoom-lampes{ display:none; }
+/* Ordre de lecture de l'app : titre, onglets des sections, liens voisins, contenu. */
+.theme-app .bb-zoom:not([hidden]){ display:flex; flex-direction:column; }
+.theme-app .bb-zoom > *{ flex:none; }
+.theme-app .bb-zoom > .bb-zoom-barre{ order:1; }
+.theme-app .bb-zoom > .bb-sommaire{ order:2; }
+.theme-app .bb-zoom > .bb-zoom-liens{ order:3; }
+.theme-app .bb-zoom > .bb-zoom-corps{ order:4; }
+
+/* Bande de nuit sous les boutons fixes : le contenu qui défile passe dessous sans se mêler aux boutons. */
+/* (aussi dans le cadre du bureau : la loupe et le ✕ du bureau occupent la même rangée) */
+.theme-app .bb-zoom::before{
+  content:''; order:0; position:sticky; top:0; z-index:20; flex:none; height:60px; margin-bottom:-60px; pointer-events:none;
+  background:linear-gradient(var(--app-fond) 72%, rgba(6,10,16,0));
+}
+
+/* Titre de la section : comme .app-h1 (Oswald 26 px, MAJUSCULES), aligné à gauche. */
+.theme-app .bb-zoom .bb-zoom-barre{
+  position:static; z-index:auto; justify-content:flex-start; padding:62px var(--app-marge) 10px; pointer-events:auto;
+}
+.theme-app .bb-zoom .bb-zoom-barre .bb-ruban{
+  display:block; padding:0; border-radius:0; background:none; box-shadow:none; white-space:normal; overflow-wrap:anywhere;
+  font:500 var(--app-t-h1)/1.1 var(--app-titre); letter-spacing:.02em; text-transform:uppercase; color:var(--app-texte);
+}
+
+/* Le calendrier et les résultats n'ont pas de titre à eux : on garde celui de la section. */
+.theme-app .bb-zoom:has(> .bb-zoom-corps > :is(.bbsa-cal, .bbsa-res)) .bb-zoom-barre .bb-ruban[hidden]{ display:block !important; }   /* site.css : [hidden]{display:none !important} */
+
+/* Onglets des sections : pilules (actif = ambre), défilables à l'horizontale. */
+.theme-app .bb-zoom .bb-sommaire{
+  margin:0; padding:2px var(--app-marge) 10px; gap:8px; overflow-x:auto; scrollbar-width:none;
+  scroll-padding-inline:var(--app-marge);
+}
+.theme-app .bb-zoom .bb-sommaire a{
+  flex:none; display:inline-flex; align-items:center; min-height:38px; padding:0 16px; margin:0; box-sizing:border-box;
+  border-radius:var(--app-pilule); background:transparent; box-shadow:inset 0 0 0 1px var(--app-ligne);
+  font:600 14px var(--app-ui); letter-spacing:0; color:var(--app-texte);
+}
+.theme-app .bb-zoom .bb-sommaire a:hover{ background:var(--app-verre); color:var(--app-texte); }
+.theme-app .bb-zoom .bb-sommaire a:focus-visible{ outline:2px solid var(--app-accent); outline-offset:2px; box-shadow:inset 0 0 0 1px var(--app-ligne); }
+.theme-app .bb-zoom .bb-sommaire a[aria-current]{ background:var(--app-accent); color:var(--app-accent-texte); box-shadow:none; }
+@media (min-width:900px){
+  .theme-app .bb-zoom .bb-sommaire{ flex-wrap:wrap; overflow:visible; }
+}
+
+/* Liens vers les sections voisines (anciens post-its) : pilules. */
+.theme-app .bb-zoom .bb-zoom-liens{ padding:0 var(--app-marge) 6px; }
+.theme-app .bb-zoom .bb-zoom-liens .bb-postits{ justify-content:flex-start; gap:8px; margin:0; }
+.theme-app .bb-zoom .bb-zoom-liens .bb-postit{
+  display:inline-flex; align-items:center; min-height:36px; padding:0 14px; box-sizing:border-box; border-radius:var(--app-pilule);
+  background:var(--app-verre); box-shadow:inset 0 0 0 1px var(--app-ligne); font:600 14px var(--app-ui); color:var(--app-lien);
+}
+.theme-app .bb-zoom .bb-zoom-liens .bb-postit:hover, .theme-app .bb-zoom .bb-zoom-liens .bb-postit:focus-visible{ background:var(--app-carte-2); color:var(--app-texte); }
+
+/* Boutons fixes : « ← Bureau » en haut à gauche ; loupe et ✕ en haut à droite. Ronds, translucides, discrets. */
+.theme-app .bb-retour, .theme-app .bb-fermer, .theme-app .bb-loupe{
+  position:fixed; top:10px; height:40px; box-sizing:border-box; border:0; border-radius:var(--app-pilule); cursor:pointer;
+  color:var(--app-texte); background:rgba(11,17,25,.82); box-shadow:inset 0 0 0 1px var(--app-ligne);
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); text-shadow:none; filter:none;
+}
+.theme-app .bb-retour{ left:12px; padding:0 14px; font:600 14px/1 var(--app-ui); letter-spacing:0; }
+.theme-app .bb-fermer{ right:12px; width:40px; padding:0; font:500 17px/1 var(--app-ui); }
+.theme-app .bb-loupe{ right:12px; width:40px; }
+.theme-app .bb-loupe svg{ width:20px; height:20px; }
+.theme-app.zoom-ouvert .bb-loupe{ right:60px; top:10px; }
+.theme-app.dans-cadre.zoom-ouvert .bb-loupe{ right:64px; }
+.theme-app .bb-retour:hover, .theme-app .bb-fermer:hover, .theme-app .bb-loupe:hover{ background:var(--app-carte-2); filter:none; }
+.theme-app :is(.bb-retour, .bb-fermer, .bb-loupe):focus-visible{ outline:2px solid var(--app-accent); outline-offset:2px; }
+.theme-app.dans-cadre .bb-retour, .theme-app.dans-cadre .bb-fermer{ display:none; }
+/* Flèches de laiton vers les objets voisins du babillard : pilules discrètes. */
+.theme-app .bb-fleche{
+  border-radius:var(--app-pilule); background:var(--app-verre); box-shadow:inset 0 0 0 1px var(--app-ligne);
+  font:600 14px/1 var(--app-ui); letter-spacing:0; color:var(--app-texte); text-shadow:none;
+}
+
+/* Le contenu : plus de dalle d'écran, les cartes sont posées directement sur la nuit. */
+.theme-app .bb-zoom .bb-zoom-corps{ padding:8px var(--app-marge) 48px; }
+.theme-app .bb-zoom .bb-grand, .theme-app .bb-zoom .bb-grand.bbs-listing{
+  margin:0 auto; padding:0; border:0; border-radius:0; background:none; box-shadow:none; color:var(--app-texte);
+}
+.theme-app .bb-zoom .bb-attente{ font:500 16px var(--app-ui); color:var(--app-doux); }
+.theme-app .bb-zoom .bb-epingle > .bb-feuille{ border-radius:var(--app-rayon); background:var(--app-verre); box-shadow:inset 0 0 0 1px var(--app-ligne); }
+.theme-app .bb-zoom :is(a, button, input, select, [tabindex]):focus-visible{ outline:2px solid var(--app-accent); outline-offset:2px; }
+.theme-app .bb-zoom :is(input, select, textarea){ color-scheme:dark; }
+
+/* Recherche */
+.theme-app .bb-cherche::backdrop{ background:rgba(0,0,0,.7); }
+.theme-app .bb-ch-fiche{ border-radius:var(--app-rayon); color:var(--app-texte); background:var(--app-carte); box-shadow:0 0 0 1px var(--app-ligne), var(--app-ombre); }
+.theme-app .bb-ch-fiche h2{ font:500 var(--app-t-h2) var(--app-titre); letter-spacing:.04em; text-transform:uppercase; color:var(--app-texte); }
+.theme-app #chercheQ{ color:var(--app-texte); background:var(--app-fond-2); border-color:var(--app-ligne); color-scheme:dark; }
+.theme-app #chercheQ:focus{ border-color:var(--app-accent); box-shadow:0 0 0 3px var(--app-accent-doux); }
+.theme-app .bb-ch-fermer{ color:var(--app-texte); background:var(--app-verre); }
+.theme-app .bb-ch-res{ color:var(--app-texte); }
+.theme-app .bb-ch-res:hover, .theme-app .bb-ch-res:focus-visible{ background:var(--app-carte-2); }
+.theme-app .bb-ch-groupe h3{ color:var(--app-accent); }
+
+/* ---------- 4. Retouches communes ---------- */
+/* Onglets internes (vues, cahiers, périodes…) : pilules ambre, comme les choix d'adversaire du Dépistage. */
+.theme-app :is(.bbs-seg, .bbsa-cl-vues, .bbsa-vues, .bbn-onglets){ gap:6px; padding:0; border-radius:0; background:none; flex-wrap:wrap; }
+.theme-app :is(.bbs-seg, .bbsa-cl-vues, .bbsa-vues) button, .theme-app .bbn-onglet{
+  min-height:38px; padding:0 16px; border-radius:var(--app-pilule); background:transparent; box-shadow:inset 0 0 0 1px var(--app-ligne);
+  font:600 14px var(--app-ui); color:var(--app-texte);
+}
+.theme-app :is(.bbs-seg, .bbsa-cl-vues, .bbsa-vues) button[aria-pressed="true"],
+.theme-app .bbn-onglet[aria-selected="true"]{ background:var(--app-accent); color:var(--app-accent-texte); box-shadow:none; }
+.theme-app .bbn-onglet[aria-selected="true"]::before{ background:none; box-shadow:none; }
+.theme-app :is(.bbs-onglet, .bbe-onglet){ color:var(--app-texte); background:transparent; box-shadow:inset 0 0 0 1px var(--app-ligne); font-family:var(--app-ui); }
+.theme-app :is(.bbs-onglet, .bbe-onglet):hover{ background:var(--app-verre); color:var(--app-texte); }
+.theme-app :is(.bbs-onglet, .bbe-onglet):is([aria-selected="true"], [aria-pressed="true"]){ color:var(--app-accent-texte); background:var(--app-accent); box-shadow:none; }
+.theme-app .bbs-onglet.is-lien{ background:var(--app-verre); color:var(--app-lien); box-shadow:inset 0 0 0 1px var(--app-ligne); }
+.theme-app .bbs-onglet.is-lien::after{ color:var(--app-lien); }
+.theme-app .bbs-sous button[aria-selected="true"]{ background:var(--app-accent); }
+
+/* Cartes : verre translucide, bordure fine, rayon 14 px. */
+.theme-app :is(.bbs-bloc, .bbsa-cl-carte){ border-radius:var(--app-rayon); background:var(--app-verre); box-shadow:inset 0 0 0 1px var(--app-ligne); }
+
+/* Titres de section : Oswald en MAJUSCULES, sans le gras 800 des écrans. */
+.theme-app .bb-zoom-corps :is(.bbs-titre, .cz-titre, .bbs-bloc-titre, .bbsa-cl-conf, .bbsa-cl-titre, .bbs-reg-tete h2, .bbs-rap-tete h2, .bbs-entete b, .bbs-fiche-tete h3){ font-weight:500; }
+.theme-app .bb-zoom-corps :is(.bbs-titre, .bbsa-cl .cz-titre){ font-size:var(--app-t-h1); letter-spacing:.02em; }
+
+/* Positif / négatif */
+.theme-app .bbsa-cl .bbsa-cl-table tr.tete td{ background:var(--app-accent-doux); }
+
+/* Couleurs des cahiers de la Gazette : version claire, lisible sur la nuit. */
+.theme-app{ --cat-annonce:#ffa94d; --cat-nouvelle:var(--app-vert); --cat-transaction:var(--app-lien); }
+
+/* Calendrier : l'étiquette « Final » d'un match (fond --e-texte, devenu clair) → pastille sombre. */
+.theme-app a.bbsa-m-h{ color:var(--app-texte); background:var(--app-carte-2); box-shadow:inset 0 0 0 1px var(--app-ligne); }
+.theme-app a.bbsa-m-h:hover{ color:var(--app-accent-texte); background:var(--app-accent); }
+
+/* Enchères : le « + » du bouton ambre. */
+.theme-app .bbm-lancer-plus{ color:var(--app-accent-texte); }
+/* Repêchage : position dans le tableau ≥ 14 px, colonne assez large pour « C/RW » (le nom cède la place). */
+.theme-app .bbm-rep-pos{ font-size:14px; }
+.theme-app .bbm-tab-rep :is(th, td):nth-child(4){ width:54px; }
+/* Joueur sans contrat (site.css : rouge vif !important) : rouge pâle de l'app, lisible sur les rangées sombres. */
+.theme-app .sans-contrat{ color:var(--app-rouge) !important; }
+/* Gazette : étiquette de type (couleur de catégorie mêlée au blanc dans l'écran) → teinte sur la nuit. */
+.theme-app .bbn-type{ color:color-mix(in srgb, var(--bbn-c) 45%, #fff); background:color-mix(in srgb, var(--bbn-c) 22%, transparent); }
+/* Stats des joueurs : en-tête trié (fond ambre) et numéro de rang lisibles. */
+.theme-app .bbs-table th[aria-sort] .bbs-tri, .theme-app .bbs .bbs-table th[aria-sort] .bbs-tri{ color:var(--app-accent-texte); }
+.theme-app .bbs-table td.bbs-num{ font-size:14px; }
+/* Fiche de dépistage dans le tableau des ratings : étiquettes ≥ 13 px. */
+.theme-app .bbs-fiche-int :is(small, h4){ font-size:13px; }
+/* Règlements : pas de cadre d'écran autour du livre ; une seule carte (les sections). */
+.theme-app .bbl-reg-livre{ border:0; border-radius:0; background:none; box-shadow:none; }
+.theme-app .bbl-reg-pages{ padding:0; background:none; }
+.theme-app .bbl-reg-sections{ padding:16px; border-radius:var(--app-rayon); background:var(--app-verre); box-shadow:inset 0 0 0 1px var(--app-ligne); }
+.theme-app .bbl-reg-section-titre{ font-weight:500; }
+/* Répertoire des DG : pas de cadre d'écran ; « Actualiser » = bouton secondaire (pas ambre). */
+.theme-app .bbl-dg{ padding:0; border:0; border-radius:0; background:none; box-shadow:none; }
+.theme-app .bbl-dg-titre{ font-weight:500; font-size:var(--app-t-h1); }
+.theme-app .bbl-laiton.bbl-dg-actu{ color:var(--app-texte); background:var(--app-carte-2); box-shadow:inset 0 0 0 1px var(--app-ligne); }

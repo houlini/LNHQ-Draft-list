@@ -1,0 +1,266 @@
+/* =========================================================================
+   LNHQ — habillage « app » des pages de l'Espace DG (dg.lnhq.ca).
+   Chargé APRÈS site.css et la feuille de chaque page, avec
+   https://lnhq.ca/app-theme.css (jetons --app-* communs).
+   Tout est sous html.app-dg : rien ne change sans la classe.
+
+   Principe : on redéfinit les variables de site.css vers la palette app
+   (toujours sombre, même si le téléphone est en mode clair), puis on corrige
+   les quelques couleurs écrites en dur dans les feuilles de page.
+   Les variables sont en !important parce que alignement-dg.js et
+   transactions.js posent --accent, --accent-soft, --nav-dark… en style en
+   ligne sur <html> (couleurs d'équipe) : dans l'app, l'actif reste ambre
+   (les cartes de joueurs gardent leurs couleurs d'équipe, --al-couleur et
+   --tx-couleur ne sont pas touchées).
+   ========================================================================= */
+
+html.app-dg{
+  color-scheme:dark;
+  --bg:var(--app-fond) !important;
+  --surface:var(--app-carte) !important;
+  --ink:var(--app-texte) !important;
+  --ink-muted:var(--app-doux) !important;
+  --accent:var(--app-accent) !important;
+  --accent-soft:var(--app-accent-doux) !important;
+  --accent-ink:var(--app-accent-texte) !important;
+  --stripe:var(--app-carte-2) !important;
+  --line:var(--app-ligne) !important;
+  --danger:var(--app-rouge) !important;
+  --danger-soft:var(--app-rouge-fond) !important;
+  --positive:var(--app-vert) !important;
+  --negative:var(--app-rouge) !important;
+  --radius:var(--app-rayon) !important;
+  --row-py:9px; --row-px:10px; --row-font:14.5px;
+  --nav-dark:var(--app-fond-2) !important;
+  --nav-ink:var(--app-texte) !important;
+  --nav-ink-muted:var(--app-doux) !important;
+  background:var(--app-fond);
+}
+
+/* ---------- Base ---------- */
+.app-dg body{
+  font-family:var(--app-ui);
+  font-size:var(--app-t-base);
+  color:var(--app-texte);
+  background:radial-gradient(120% 60% at 50% 0, #0e1622 0, var(--app-fond) 70%) var(--app-fond);
+}
+.app-dg :is(button, input, select, textarea){ font-family:var(--app-ui); }
+.app-dg a:not([class]){ color:var(--app-lien); }
+.app-dg .adm-tuile{ color:var(--app-texte); }
+.app-dg :focus-visible{ outline-color:var(--app-accent); }
+
+/* ---------- En-tête : barre de nuit, sans la texture métallique ---------- */
+.app-dg .app-header{
+  background:var(--app-fond-2);
+  border-bottom:1px solid var(--app-ligne);
+  padding:12px var(--app-marge) 10px;
+}
+.app-dg .entete-saison{ display:none; }
+.app-dg .app-title{ font:500 var(--app-t-h1)/1.1 var(--app-titre); text-transform:uppercase; letter-spacing:.04em; color:var(--app-texte); }
+.app-dg .brand-logo{ width:34px; height:34px; }
+.app-dg .site-nav{ gap:8px; }
+.app-dg .site-nav .nav-btn{
+  min-height:40px; padding:0 14px; border:1px solid var(--app-ligne); border-radius:var(--app-pilule);
+  font:600 13px var(--app-ui); letter-spacing:.02em; color:var(--app-texte); text-transform:uppercase;
+}
+.app-dg .site-nav .nav-btn:hover{ background:var(--app-verre); }
+.app-dg .meta-row{ color:var(--app-doux); opacity:1; font-size:var(--app-t-petit); }
+@media (max-width:600px){
+  .app-dg .site-nav{ justify-content:flex-start; }
+  .app-dg .site-nav .nav-btn{ padding:0 14px; font-size:12px; }
+}
+
+/* ---------- Bande de commandes (était orange) : barre sombre ---------- */
+.app-dg .filter-band{
+  background:var(--app-fond-2); color:var(--app-texte);
+  border-bottom:1px solid var(--app-ligne); padding:10px var(--app-marge);
+}
+.app-dg .filter-band .nav-btn:not(.team-switch-btn){ color:var(--app-texte); border-color:var(--app-ligne); }
+
+/* ---------- Titres : Oswald 500, MAJUSCULES ---------- */
+.app-dg main :is(h1, h2),
+.app-dg :is(.adm-titre, .rt-titre, .mc-titre, .res-titre, .si-titre, .tx-bilan-titre, .tx-tete-nom h2){
+  font-family:var(--app-titre); font-weight:500; text-transform:uppercase; letter-spacing:.03em; color:var(--app-texte);
+}
+.app-dg :is(.adm-titre, .rt-titre, .si-titre){ font-size:var(--app-t-h1); line-height:1.1; }
+.app-dg :is(.mc-titre, .res-titre, .tx-bilan-titre){ font-size:var(--app-t-h2); }
+.app-dg :is(.adm-sous-titre, .tx-section-titre, .rt-groupe h4, .si-bloc h3, .tx-offre-titre h3, .gar-tete strong, .rt-fiche-tete h3){
+  font-family:var(--app-titre); font-weight:500;
+}
+.app-dg .adm-sous-titre{ color:var(--app-accent); }
+/* Gros chiffres : Orbitron, comme les pointages du Dépistage. */
+.app-dg :is(.adm-chiffre b, .adm-compteur b, .si-tuile strong, .rt-ov, .mise-jetons strong){
+  font-family:var(--app-chiffre); font-weight:700; letter-spacing:.02em;
+}
+.app-dg .adm-compteur b{ font-size:26px; }
+.app-dg .mise-jetons strong{ font-size:34px; }
+
+/* ---------- Cartes translucides ---------- */
+.app-dg :is(.adm-carte, .adm-tuile, .adm-compteur, .rt-carte, .mc-carte, .res-carte, .pub-carte, .mise-lancer,
+  .mise-jetons, .si-bloc, .si-tuile, .si-depot, .tx-bilan, .tx-colonne, .tx-offre, .gar-periode, .ench-carte){
+  background-color:var(--app-verre);
+}
+.app-dg :is(.tx-recoit){ background:var(--app-carte); }
+.app-dg .adm-tuile{ min-height:var(--app-touche); padding:16px; }
+.app-dg .adm-tuile b{ font-size:16px; }
+.app-dg .adm-tuile small{ font-size:var(--app-t-petit); }
+.app-dg .adm-tuile.is-vedette{ background:var(--app-accent-doux); }
+.app-dg :is(.adm-carte, .rt-carte, .mc-carte, .res-carte){ padding:16px; }
+@media (max-width:600px){
+  .app-dg :is(.adm-page, .gar-page, .mc-page, .res-page, .rt-page, .si-page){ padding-left:var(--app-marge); padding-right:var(--app-marge); }
+  .app-dg main:not([class]){ padding-left:var(--app-marge); padding-right:var(--app-marge); }
+}
+
+/* ---------- Texte courant un peu plus gros ---------- */
+.app-dg :is(.gar-intro, .dg-aide, .tx-aide, .si-aide, .res-aide, .mise-aide){ font-size:15px; color:var(--app-doux); }
+.app-dg :is(.adm-note, .rt-compte){ font-size:14px; }
+
+/* ---------- Champs : sombres, texte clair, 16 px (pas de zoom sur iPhone) ---------- */
+.app-dg main :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]), select, textarea),
+.app-dg .filter-band :is(input:not([type=checkbox]):not([type=radio]), select),
+.app-dg dialog :is(input:not([type=checkbox]):not([type=radio]), select){
+  background-color:var(--app-fond-2); color:var(--app-texte);
+  border:1px solid var(--app-ligne); border-radius:var(--app-rayon-petit);
+  font-size:16px;
+}
+.app-dg main :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]), select):not(.res-stats input),
+.app-dg .filter-band select{ min-height:var(--app-touche); }
+.app-dg main :is(input, select, textarea):focus{ border-color:var(--app-accent); outline:none; }
+.app-dg ::placeholder{ color:var(--app-pale); opacity:1; }
+.app-dg option{ background:var(--app-fond-2); color:var(--app-texte); }
+.app-dg :is(input[type=checkbox], input[type=radio]){ accent-color:var(--app-accent); width:20px; height:20px; }
+/* Étiquettes de champs en petites majuscules grises. */
+.app-dg :is(.adm-champ, .pub-champ, .mise-champ, .mc-champ, .res-champ) > span{ font-size:12.5px; color:var(--app-doux); }
+.app-dg :is(.adm-champ, .pub-champ, .mise-champ, .mc-champ, .res-champ) > span small{ font-size:12px; }
+
+/* ---------- Boutons : ≥ 44 px, primaires en ambre ---------- */
+.app-dg :is(.adm-bouton, .adm-petit, .dg-btn, .gar-bouton, .mc-posture, .mc-ajouter, .si-bouton, .tx-bouton,
+  .res-envoyer, .res-supprimer, .pub-envoyer, .pub-reessayer, .pub-ajout, .mise-tout, .ench-bouton, .tx-ajouter){
+  min-height:var(--app-touche); border-radius:12px; font-family:var(--app-ui); font-weight:600;
+}
+.app-dg :is(.adm-bouton, .res-envoyer, .pub-envoyer, .si-bouton.is-principal, .tx-bouton.tx-principal, .dg-btn.dg-principal){
+  background:var(--app-accent); border:1px solid var(--app-accent); color:var(--app-accent-texte); font-weight:700;
+}
+.app-dg :is(.adm-bouton, .res-envoyer, .pub-envoyer):disabled{ opacity:.5; }
+.app-dg .adm-bouton.adm-discord{ background:#5865F2; border-color:#5865F2; color:#fff; }
+.app-dg .adm-bouton.adm-secondaire,
+.app-dg :is(.si-bouton:not(.is-principal), .tx-bouton:not(.tx-principal), .mise-tout){
+  background:var(--app-carte-2); border:1px solid var(--app-ligne); color:var(--app-texte);
+}
+.app-dg .pub-envoyer{ font-family:var(--app-titre); font-weight:500; font-size:17px; letter-spacing:.06em; }
+.app-dg .res-envoyer{ border-radius:12px; font-size:16px; }
+.app-dg :is(.res-supprimer, .tx-bouton.tx-danger){ color:var(--app-rouge); border-color:var(--app-rouge); }
+.app-dg .adm-petit.is-oui{ background:#2B8A3E; border-color:#2B8A3E; color:#fff; }
+.app-dg .gar-bouton{ padding:0 14px; font-size:14px; border-radius:var(--app-pilule); color:var(--app-accent); border-color:var(--app-accent); }
+.app-dg .gar-bouton.is-choisi{ color:#fff; background:#2B8A3E; border-color:#2B8A3E; }
+
+/* Alignement / marché (alignement-dg.css) : boutons de la bande. */
+.app-dg .dg-admin{ color:var(--app-texte); border-color:var(--app-ligne); min-height:var(--app-touche); font-size:14px; }
+.app-dg .dg-admin input{ accent-color:var(--app-accent); }
+.app-dg .dg-equipe{ background:var(--app-carte-2); color:var(--app-texte); border:1px solid var(--app-ligne); font-size:16px; }
+.app-dg .dg-btn{ color:var(--app-texte); border-color:var(--app-ligne); background:var(--app-carte-2); font-size:13px; }
+.app-dg .dg-btn:hover:not(:disabled){ background:var(--app-verre); }
+.app-dg .dg-btn.dg-principal:hover:not(:disabled){ background:var(--app-accent); filter:brightness(1.08); }
+.app-dg .dg-message.is-ok{ background:var(--app-vert-fond); color:var(--app-vert); }
+
+/* Messages d'état (succès en vert plutôt qu'en ambre pâle). */
+.app-dg :is(.gar-message, .res-message, .tx-message, .dg-message, .pub-message, .si-message){ font-size:15px; border:1px solid var(--app-ligne-douce); }
+.app-dg :is(.gar-message.is-ok, .res-message.is-ok, .tx-message.is-ok, .pub-message.is-succes){ background:var(--app-vert-fond); color:var(--app-vert); }
+.app-dg .adm-etat.is-ok{ background:var(--app-vert-fond); color:var(--app-vert); }
+.app-dg .adm-etat.is-erreur{ background:var(--app-rouge-fond); color:var(--app-rouge); }
+
+/* ---------- Pilules / onglets (actif = ambre) ---------- */
+.app-dg :is(.rt-onglets, .rt-groupes) button{ min-height:40px; padding:0 16px; border-radius:var(--app-pilule); font-size:14px; color:var(--app-texte); }
+.app-dg :is(.rt-onglets, .rt-groupes) button[aria-selected="true"]{ color:var(--app-accent-texte); }
+.app-dg .mc-posture{ border-radius:var(--app-pilule); background:transparent; color:var(--app-texte); }
+.app-dg .mc-posture[aria-checked=true]:not(.acheteur):not(.vendeur):not(.neutre){ background:var(--app-accent); border-color:var(--app-accent); color:var(--app-accent-texte); }
+.app-dg .mc-joueur.is-choisi{ background:var(--app-accent-doux); }
+.app-dg .mc-suppr{ background:var(--app-carte-2); color:var(--app-doux); width:40px; height:40px; }
+
+/* Transactions : onglets dans la barre (texte foncé sur foncé sans ça). */
+.app-dg .tx-onglets button{ min-height:var(--app-touche); padding:0 16px; border-radius:var(--app-pilule); color:var(--app-texte); border:1px solid var(--app-ligne); }
+.app-dg .tx-onglets button:hover{ background:var(--app-verre); }
+.app-dg .tx-onglets button.is-active{ background:var(--app-accent); border-color:var(--app-accent); color:var(--app-accent-texte); }
+.app-dg .tx-pastille.is-douce{ background:rgba(255,255,255,.14); color:var(--app-texte); }
+.app-dg .tx-onglets button.is-active .tx-pastille.is-douce{ background:rgba(0,0,0,.25); color:var(--app-accent-texte); }
+.app-dg .tx-onglet-equipe{ background:var(--app-carte); }
+.app-dg .tx-panier{ background:var(--app-carte-2); color:var(--app-texte); border:1px solid var(--app-ligne); box-shadow:var(--app-ombre); }
+.app-dg .tx-contre{ color:var(--app-texte); }
+.app-dg .tx-puce b{ color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.5); }
+
+/* ---------- Tableaux ---------- */
+.app-dg :is(.adm-table, .rt-table, .si-table){ font-size:14.5px; }
+.app-dg :is(.adm-table, .rt-table) :is(th, td){ padding:9px 10px; }
+.app-dg .adm-table th{ background:var(--app-carte-2); color:var(--app-doux); }
+.app-dg .rt-table thead th{ background:var(--app-carte-2); }
+.app-dg thead th{ font-size:12.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--app-doux); }
+.app-dg .table-wrap, .app-dg :is(.adm-table-wrap, .rt-table-wrap, .si-table-wrap){ background:var(--app-carte); }
+.app-dg td.is-tri{ box-shadow:inset 0 0 0 999px rgba(255,176,0,.08); }
+@media (max-width:600px){
+  .app-dg :is(.adm-table, .rt-table){ font-size:14px; }
+  .app-dg :is(.adm-table, .rt-table) :is(th, td){ padding:9px 8px; }
+}
+
+/* ---------- Rouges en dur trop sombres sur la nuit ---------- */
+.app-dg .sans-contrat{ color:var(--app-rouge) !important; }
+.app-dg :is(.mise-note.is-plafond, .pub-compteur.is-trop, .si-nom small){ color:var(--app-rouge); }
+.app-dg .al-badge{ background:#2B8A3E; }
+.app-dg .si-table tr.is-alerte td.etat{ color:#ffa94d; }
+.app-dg .gar-periode.is-courante{ box-shadow:0 0 0 1px var(--app-accent); }
+
+/* ---------- Résultat : ?feuille=1 prend aussi le thème app (plus de papier ligné) ---------- */
+.app-dg body.feuille{ background:radial-gradient(120% 60% at 50% 0, #0e1622 0, var(--app-fond) 70%) var(--app-fond); }
+.app-dg .feuille .res-carte{
+  color:var(--app-texte); background:var(--app-verre); border:1px solid var(--app-ligne); border-radius:var(--app-rayon);
+  box-shadow:none; padding:18px 16px; gap:18px;
+}
+.app-dg .feuille .res-carte::before{ content:none; }
+.app-dg .feuille .res-titre{ text-align:left; font-size:var(--app-t-h2); letter-spacing:.04em; padding-bottom:0; border-bottom:none; }
+.app-dg .feuille .res-titre::before{ content:none; }
+.app-dg .feuille :is(.res-champ > span, .res-aide, .res-stats thead th, .res-stats tbody th){ color:var(--app-doux); }
+.app-dg .feuille .res-carte :is(select, input){
+  background:var(--app-fond-2); color:var(--app-texte); border:1px solid var(--app-ligne); border-radius:var(--app-rayon-petit); font-family:var(--app-ui);
+}
+.app-dg .feuille .res-carte select option{ color:var(--app-texte); background:var(--app-fond-2); }
+.app-dg .feuille .res-score input{ border:1px solid var(--app-ligne); background:var(--app-fond-2); }
+.app-dg .feuille .res-photo{ border-color:var(--app-ligne); color:var(--app-accent); background:transparent; }
+.app-dg .feuille .res-photo:hover{ border-color:var(--app-accent); }
+.app-dg .feuille .res-stats :is(tr, th, td){ border-color:var(--app-ligne-douce); }
+.app-dg .feuille .res-admin{ border-color:var(--app-accent); color:var(--app-texte); }
+.app-dg .feuille .res-envoyer{
+  align-self:stretch; padding:0 18px; border-radius:12px; transform:none; border:1px solid var(--app-accent);
+  background:var(--app-accent); color:var(--app-accent-texte); font-family:var(--app-titre); font-size:18px; letter-spacing:.08em;
+}
+.app-dg .feuille .res-envoyer:not(:disabled):hover{ background:var(--app-accent); color:var(--app-accent-texte); filter:brightness(1.08); }
+/* Score : gros chiffres façon DEL. */
+.app-dg .res-score input{ font-family:var(--app-chiffre); font-size:24px; color:var(--app-accent); }
+
+/* ---------- Publier : éditeur Toast UI en sombre ----------
+   La feuille toastui-editor-dark.css n'est pas dans vendor/ : on assombrit à la main
+   le cadre, la barre d'outils (icônes inversées) et la zone d'écriture.
+   Les petites fenêtres des outils (lien, tableau, couleur) restent claires. */
+.app-dg #editeur{ background:var(--app-fond-2); color:var(--app-texte); border-radius:var(--app-rayon-petit); }
+.app-dg #editeur .toastui-editor-defaultUI{ border-color:var(--app-ligne); background:var(--app-fond-2); }
+.app-dg #editeur .toastui-editor-defaultUI-toolbar{ background:var(--app-carte-2); border-bottom-color:var(--app-ligne); }
+.app-dg #editeur .toastui-editor-toolbar-icons{ border-color:transparent; background-color:transparent; filter:invert(.92) hue-rotate(180deg); }
+.app-dg #editeur .toastui-editor-toolbar-icons:not(:disabled):hover{ background-color:rgba(0,0,0,.12); border-color:transparent; }
+.app-dg #editeur .toastui-editor-toolbar-divider{ background-color:var(--app-ligne); }
+.app-dg #editeur .toastui-editor-toolbar-group:has(> .more):not([style*="none"]) > .toastui-editor-dropdown-toolbar{ border-top-color:var(--app-ligne); }
+.app-dg #editeur :is(.toastui-editor-main, .toastui-editor-ww-container, .toastui-editor-md-container, .toastui-editor){ background:var(--app-fond-2); }
+.app-dg #editeur .toastui-editor-contents,
+.app-dg #editeur .toastui-editor-contents :is(p, li, blockquote, h1, h2, h3, h4, h5, h6){ color:var(--app-texte); }
+.app-dg #editeur .toastui-editor-contents{ font-family:var(--app-ui); font-size:16px; }
+.app-dg #editeur .toastui-editor-contents blockquote{ border-left-color:var(--app-ligne); }
+.app-dg #editeur .toastui-editor-contents blockquote p{ color:var(--app-doux); }
+.app-dg #editeur .toastui-editor-contents a{ color:var(--app-lien); }
+.app-dg #editeur .toastui-editor-contents hr{ border-top-color:var(--app-ligne); }
+.app-dg #editeur .ProseMirror .placeholder,
+.app-dg #editeur .toastui-editor-contents .placeholder{ color:var(--app-pale); }
+.app-dg #editeur :is(thead th, tbody td, thead th:first-child, tbody td:first-child){ color:var(--app-texte); background:var(--app-fond-2); border-color:var(--app-ligne); }
+.app-dg #editeur :is(thead th, thead th:first-child){ background:var(--app-carte-2); }
+.app-dg #editeur .toastui-editor-mode-switch{ background:var(--app-carte-2); border-top-color:var(--app-ligne); }
+
+/* Ouverte dans l'app des DG (cadre du bureau) : l'app a déjà sa barre de titre et son ✕ ;
+   on retire le logo LNHQ et les boutons de l'en-tête de la page, on garde la ligne « qui ». */
+.app-dg.dans-cadre .app-header .header-row{ display:none; }
+.app-dg.dans-cadre .app-header{ padding-top:10px; }

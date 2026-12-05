@@ -1,0 +1,66 @@
+/* =========================================================================
+   THÈME « APP » DE LA LNHQ — l'app des DG (téléphone)
+   Un seul langage visuel pour toutes les pages ouvertes depuis l'écran
+   d'accueil mobile de l'Espace DG : celui du rapport de Dépistage (fond
+   nuit, cartes translucides, titres condensés en majuscules, chiffres
+   en DEL), en plus GROS et plus facile à toucher.
+
+   Utilisé par :
+   - maquettes/ecran.html?style=app  (body.theme-app) : les pages de la ligue ;
+   - les pages de dg.lnhq.ca (html.app-dg)            : les outils des DG.
+   Chaque côté a sa feuille d'habillage (maquettes/app-ecran.css,
+   publier/public/app-dg.css) ; ce fichier ne contient que le commun.
+   ========================================================================= */
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Orbitron:wght@500;700&display=swap');
+
+:root{
+  /* Fonds */
+  --app-fond:#060a10;              /* la page */
+  --app-fond-2:#0b1119;            /* barres (haut, onglets), champs */
+  --app-carte:#111822;             /* carte pleine (tableaux, listes) */
+  --app-carte-2:#18212d;           /* carte au survol, ligne surlignée, rangée paire */
+  --app-verre:rgba(255,255,255,.06);
+  --app-ligne:rgba(255,255,255,.12);
+  --app-ligne-douce:rgba(255,255,255,.06);
+  /* Texte (toujours clair sur foncé : jamais foncé sur foncé) */
+  --app-texte:#e9ecef;
+  --app-doux:#adb5bd;
+  --app-pale:#868e96;              /* seulement pour les étiquettes, jamais pour un chiffre important */
+  /* Couleurs */
+  --app-accent:#ffb000;            /* ambre du Dépistage : onglet actif, bouton principal */
+  --app-accent-texte:#111;         /* texte posé sur l'ambre */
+  --app-accent-doux:rgba(255,176,0,.14);
+  --app-lien:#74c0fc;
+  --app-vert:#8ce99a;  --app-vert-fond:rgba(64,192,87,.16);
+  --app-rouge:#ff8787; --app-rouge-fond:rgba(250,82,82,.16);
+  --app-jaune:#ffd43b;
+  --app-equipe:var(--ce-couleur, var(--app-accent));   /* couleur de l'équipe du DG quand on la connaît */
+  /* Typo — plus gros que le Dépistage (qui est en 10-13 px) */
+  --app-titre:'Oswald', 'Arial Narrow', sans-serif;    /* titres : 500, MAJUSCULES */
+  --app-ui:'IBM Plex Sans', system-ui, sans-serif;     /* texte courant */
+  --app-chiffre:'Orbitron', 'Oswald', monospace;       /* gros chiffres (pointages, points, OV) */
+  --app-t-base:15px;   --app-t-petit:13px;  --app-t-mini:12px;
+  --app-t-h1:26px;     --app-t-h2:19px;     --app-t-h3:16px;
+  /* Formes */
+  --app-rayon:14px; --app-rayon-petit:10px; --app-pilule:999px;
+  --app-touche:44px;   /* hauteur minimale d'un bouton, d'une rangée cliquable */
+  --app-marge:16px;    /* marge des côtés sur téléphone */
+  --app-ombre:0 6px 18px rgba(0,0,0,.45);
+}
+
+/* ---------- Briques communes (mêmes noms des deux côtés) ---------- */
+/* Titre de page : « CLASSEMENT » en Oswald, avec un sous-titre gris. */
+.app-h1{ margin:0; font:500 var(--app-t-h1)/1.1 var(--app-titre); text-transform:uppercase; letter-spacing:.02em; color:var(--app-texte); }
+.app-sous{ margin:4px 0 0; font:400 var(--app-t-petit)/1.35 var(--app-ui); color:var(--app-doux); }
+/* Titre de carte : petit, MAJUSCULES, ambre. */
+.app-h2{ margin:0 0 10px; font:500 var(--app-t-h2)/1.15 var(--app-titre); text-transform:uppercase; letter-spacing:.04em; color:var(--app-texte); }
+.app-carte{ padding:14px 16px; border-radius:var(--app-rayon); background:var(--app-verre); border:1px solid var(--app-ligne); }
+/* Onglets en pilules (comme les choix d'adversaire du Dépistage) ; actif = ambre. */
+.app-pilules{ display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; }
+.app-pilules::-webkit-scrollbar{ display:none; }
+.app-pilule{ flex:none; display:inline-flex; align-items:center; gap:6px; min-height:38px; padding:0 16px; border-radius:var(--app-pilule);
+  border:1px solid var(--app-ligne); background:transparent; color:var(--app-texte); font:600 14px var(--app-ui); text-decoration:none; cursor:pointer; }
+.app-pilule[aria-current], .app-pilule[aria-selected="true"], .app-pilule.actif{ background:var(--app-accent); border-color:var(--app-accent); color:var(--app-accent-texte); }
+.app-bouton{ display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:var(--app-touche); padding:0 18px; border-radius:12px;
+  border:1px solid var(--app-ligne); background:var(--app-carte-2); color:var(--app-texte); font:600 15px var(--app-ui); text-decoration:none; cursor:pointer; }
+.app-bouton.principal{ background:var(--app-accent); border-color:var(--app-accent); color:var(--app-accent-texte); }

@@ -540,7 +540,8 @@
     g.append(el('i', 'bb-punaise tl'), el('i', 'bb-punaise tr'));
     return g;
   }
-  const ADRESSE = location.pathname;
+  // Chemin de la page, et son adresse complète : on garde ?style=… (écrans du bureau, app des DG) d'une section à l'autre.
+  const CHEMIN = location.pathname, ADRESSE = location.pathname + location.search;
   // Adresse d'une section : à utiliser pour TOUS les liens internes (jamais les anciennes pages).
   function lien(id, params){
     const q = params ? new URLSearchParams(Object.entries(params).filter(([, v]) => v != null && v !== '')).toString() : '';
@@ -691,7 +692,7 @@
     source = src || null;
     if(!ouvert) retour = document.activeElement;
     const url = lien(id, params);
-    if(location.pathname + location.hash !== url) history.pushState({ bb: profondeur() + 1 }, '', url);
+    if(location.pathname + location.search + location.hash !== url) history.pushState({ bb: profondeur() + 1 }, '', url);
     route();
   }
   // Met à jour les paramètres de la section affichée sans recharger (filtres, onglets…).
@@ -775,7 +776,7 @@
     // On ne garde donc que les liens qui sortent du babillard (espace DG…).
     dernier.querySelectorAll('a.bb-postit').forEach(a => {
       const u = new URL(a.href, location.href);
-      if(u.origin === location.origin && u.pathname === ADRESSE) a.remove();
+      if(u.origin === location.origin && u.pathname === CHEMIN) a.remove();
     });
     if(!dernier.querySelector('a')){ dernier.remove(); $('zoomLiens').replaceChildren(); return; }
     $('zoomLiens').replaceChildren(dernier);
@@ -843,10 +844,10 @@
     const a = e.target.closest && e.target.closest('a[href]');
     if(!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     const u = new URL(a.href, location.href);
-    const ancien = u.pathname !== ADRESSE && versBabillard(u);
+    const ancien = u.pathname !== CHEMIN && versBabillard(u);
     if(ancien){ e.preventDefault(); ouvrir(ancien.id, ancien.params, null); return; }
     if(a.target === '_blank') return;
-    if(u.origin !== location.origin || u.pathname !== ADRESSE || !u.hash) return;
+    if(u.origin !== location.origin || u.pathname !== CHEMIN || !u.hash) return;
     e.preventDefault();
     const h = u.hash.slice(1), i = h.indexOf('?');
     const src = a.closest('.bb-zone, .bb-objet, .bb-medaille, .bb-carte, .bb-m-postit, .bb-m-note, .bb-m-enseigne, .bb-m-lettres, .bb-m-livret');

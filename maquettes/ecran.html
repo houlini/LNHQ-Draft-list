@@ -35,12 +35,18 @@
 <link rel="stylesheet" href="maquettes/ecran-equipe.css?v=1">
 <link rel="stylesheet" href="maquettes/ecran-marche.css?v=1">
 <link rel="stylesheet" href="maquettes/ecran-ligue.css?v=1">
+<!-- ?style=app : l'app des DG sur téléphone (thème commun avec les pages de dg.lnhq.ca). -->
+<link rel="stylesheet" href="app-theme.css?v=1">
+<link rel="stylesheet" href="maquettes/app-ecran.css?v=16">
 </head>
 <body class="theme-ecran" data-hote="bureau">
 <script>
   // Objet en papier du bureau (calendrier mural, cahier, cartable) : ?style=papier → mêmes feuilles que le babillard,
   // posées sur le bureau de bois. Sinon (écran vertical, télé, cellulaire, bandeau DEL) : style écran.
-  if(new URLSearchParams(location.search).get('style') === 'papier'){ document.body.classList.remove('theme-ecran'); document.body.classList.add('theme-papier'); }
+  // ?style=app : l'app des DG sur téléphone — thème « app » (celui du Dépistage, en plus gros) par-dessus l'habillage écran.
+  const STYLE = new URLSearchParams(location.search).get('style');
+  if(STYLE === 'papier'){ document.body.classList.remove('theme-ecran'); document.body.classList.add('theme-papier'); }
+  else if(STYLE === 'app') document.body.classList.add('theme-app');
 </script>
 
 <h1 class="bb-cache">Écrans du bureau des DG</h1>
@@ -82,7 +88,7 @@
   <symbol id="trombone" viewBox="0 0 24 60"><path d="M8 22V9a4 4 0 0 1 8 0v37a6 6 0 0 1-12 0V15" fill="none" stroke="#c4cad2" stroke-width="2.6" stroke-linecap="round"/></symbol>
 </svg>
 
-<script src="maquettes/babillard.js?v=31"></script>
+<script src="maquettes/babillard.js?v=32"></script>
 <script src="maquettes/babillard-nouvelles.js?v=4"></script>
 <script src="maquettes/babillard-saison.js?v=5"></script>
 <script src="maquettes/babillard-stats.js?v=2"></script>
