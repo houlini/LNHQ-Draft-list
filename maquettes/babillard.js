@@ -72,7 +72,7 @@
       return { fil, date: dateGviz(s(0)), equipe: s(1), type: s(2), titre: s(3), texte: s(4),
         photos: s(5).split(',').map(x => x.trim()).filter(x => /^[A-Za-z0-9_-]{20,}$/.test(x)),
         visible: c[6] ? c[6].v === true : false, epingle: c[7] ? c[7].v === true : false, id: s(9).replace(/[^A-Za-z0-9_-]/g, ''), details };
-    }).filter(x => x.visible && x.titre).sort((a, b) => (b.date || 0) - (a.date || 0));
+    }).filter(x => x.visible && x.titre).sort((a, b) => (b.epingle - a.epingle) || ((b.date || 0) - (a.date || 0)));   // épinglées d'abord, comme dans les sections
   }
 
   const pRes = R.chargerResultats().catch(() => ({}));
