@@ -21,7 +21,7 @@
 <script src="alignement.js?v=7"></script>
 <script src="encheres-donnees.js?v=6"></script>
 <link rel="stylesheet" href="alignement.css?v=5">
-<link rel="stylesheet" href="maquettes/babillard.css?v=53">
+<link rel="stylesheet" href="maquettes/babillard.css?v=54">
 <link rel="stylesheet" href="maquettes/babillard-nouvelles.css?v=3">
 <link rel="stylesheet" href="maquettes/babillard-saison.css?v=6">
 <link rel="stylesheet" href="maquettes/babillard-stats.css?v=2">
@@ -97,6 +97,7 @@
 <script src="maquettes/babillard-equipe.js?v=2"></script>
 <script src="maquettes/babillard-marche.js?v=3"></script>
 <script src="maquettes/babillard-ligue.js?v=3"></script>
-<script>BB.demarrer();</script>
+<script src="maquettes/decouverte.js?v=1"></script>
+<script>BB.demarrer(); LNHQ_decouverte('babillard', '.bb-zone[data-zone], .bb-objet[data-objet]', e => e.dataset.zone || e.dataset.objet);</script>
 </body>
 </html>

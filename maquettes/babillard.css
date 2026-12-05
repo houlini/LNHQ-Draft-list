@@ -1046,3 +1046,9 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
     box-shadow:0 4px 10px rgba(0,0,0,.45), inset 0 0 0 1px rgba(80,55,15,.55);
   }
 }
+/* Halo de découverte (maquettes/decouverte.js) : aux premières visites, les objets cliquables de la photo
+   respirent doucement ; le halo s'éteint quand on ouvre l'objet. */
+@keyframes lnhq-decouvrir{ 0%, 100%{ outline-color:rgba(255,214,150,0); } 50%{ outline-color:rgba(255,214,150,.9); } }
+.is-a-decouvrir{ outline:2px solid rgba(255,214,150,0); outline-offset:5px; border-radius:6px; animation:lnhq-decouvrir 2.8s ease-in-out var(--decalage, 0s) infinite; }
+.is-a-decouvrir:hover, .is-a-decouvrir:focus-visible{ animation:none; }
+@media (prefers-reduced-motion: reduce){ .is-a-decouvrir{ animation:none; outline-color:rgba(255,214,150,.55); } }
