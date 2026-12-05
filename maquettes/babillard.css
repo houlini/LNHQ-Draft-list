@@ -266,9 +266,12 @@ body.zoom-ouvert{ overflow:hidden; }
 /* Ombre du cadre sur le liège (reste en place pendant le défilement). */
 .bb-zoom-ombre{ position:fixed; inset:0; z-index:9; pointer-events:none; box-shadow:inset 0 0 70px rgba(25,10,0,.75), inset 0 0 220px rgba(25,10,0,.35); }
 .bb-zoom-lampes{
-  position:relative; z-index:2; height:clamp(44px, 8.6vw, 132px);
-  background:url("babillard-lampes.webp?v=1") center bottom / cover no-repeat;
-  box-shadow:0 10px 18px rgba(20,8,0,.55);
+  /* Traverse du haut du cadre et ses lampes (découpée sans liège ni montants : les côtés sont dessinés par la bordure),
+     posée sur une moulure foncée qui fait la jonction avec le liège. */
+  position:relative; z-index:2; height:clamp(40px, 6.2vw, 104px);
+  background:url("babillard-lampes.webp?v=2") center bottom / cover no-repeat;
+  border-bottom:clamp(4px, .45vw, 7px) solid #2a1208;
+  box-shadow:inset 0 -2px 0 rgba(255,210,150,.15), 0 10px 18px rgba(20,8,0,.55);
 }
 .bb-zoom-barre{ position:sticky; top:0; z-index:8; display:flex; justify-content:center; padding:14px 70px 4px; pointer-events:none; }
 .bb-zoom-barre .bb-ruban{ font-size:19px; pointer-events:auto; }
@@ -789,8 +792,6 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
 .bb-zoom.a-plan .bb-zoom-ombre{ box-shadow:inset 0 0 50px rgba(25,10,0,.55); }
 /* Bord du haut : la tringle et les lampes. En coin, on voit l'extrémité du cadre (image plus grande, calée à gauche ou à droite). */
 .bb-zoom.z-haut .bb-zoom-lampes{ display:block; }
-.bb-zoom.z-haut.z-gauche .bb-zoom-lampes{ background-size:165% auto; background-position:left bottom; }
-.bb-zoom.z-haut.z-droite .bb-zoom-lampes{ background-size:165% auto; background-position:right bottom; }
 /* Bords de côté : le cadre de bois. */
 .bb-zoom.z-gauche{ border-left-width:clamp(14px, 2.4vw, 36px); }
 .bb-zoom.z-droite{ border-right-width:clamp(14px, 2.4vw, 36px); }
@@ -799,28 +800,23 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
   content:''; display:block; height:clamp(16px, 2.4vw, 36px); margin:24px 0 0;
   background:linear-gradient(180deg, #5a2e18, #3a1b0d 55%, #24100a); box-shadow:0 -10px 18px rgba(20,8,0,.45), inset 0 2px 0 rgba(255,210,160,.18);
 }
-/* Le pilier de brique (TV, répertoire des DG, règlements). */
+/* Le pilier de brique (TV, répertoire des DG, règlements) : la brique de la photo, répétée, éclairée par la lampe. */
 .bb-zoom.z-pilier{
   background:
-    radial-gradient(ellipse 60% 420px at 50% 0, rgba(255,190,110,.32), transparent 75%) local,
-    linear-gradient(rgba(20,8,2,.25), rgba(20,8,2,.5)) local,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='72'%3E%3Crect width='180' height='72' fill='%23281812'/%3E%3Cg fill='%2357301f'%3E%3Crect x='2' y='2' width='86' height='32' rx='2'/%3E%3Crect x='92' y='2' width='86' height='32' rx='2' fill='%234c2a1b'/%3E%3Crect x='-43' y='38' width='86' height='32' rx='2' fill='%23603424'/%3E%3Crect x='47' y='38' width='86' height='32' rx='2'/%3E%3Crect x='137' y='38' width='86' height='32' rx='2' fill='%23603424'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 180px 72px local,
-    #281812;
+    radial-gradient(ellipse 55% 380px at 50% 0, rgba(255,190,110,.28), transparent 75%) local,
+    linear-gradient(rgba(20,8,2,.15), rgba(20,8,2,.45)) local,
+    url("babillard-brique.webp?v=1") 0 0 / 216px 416px local,
+    #2a1812;
 }
-/* La vitre givrée de la porte du bureau (note d'inscription). */
+/* La vitre givrée de la porte du bureau (note d'inscription) : la vitre de la photo, étirée, dans le cadre de la porte. */
 .bb-zoom.z-porte{
   border-inline:clamp(14px, 2.4vw, 36px) solid; border-image:linear-gradient(90deg, #2a1208, #5a2c16 50%, #2a1208) 1;
-  background:radial-gradient(ellipse 50% 40% at 30% 25%, rgba(255,236,190,.55), transparent 70%) local, radial-gradient(ellipse 40% 35% at 75% 70%, rgba(255,226,170,.4), transparent 70%) local,
-    var(--grain) local, linear-gradient(160deg, #c9c2b2, #a39b89 60%, #8d8574);
+  background:url("babillard-vitre.webp?v=1") center / cover fixed, #b08a5e;
 }
-/* Le lambris de bois sous le babillard (médaillons des équipes). */
+/* Le lambris de bois sous le babillard (médaillons des équipes) : les panneaux de la photo, en rangées. */
 .bb-zoom.z-lambris{
-  background:
-    repeating-linear-gradient(90deg, rgba(0,0,0,.4) 0 5px, rgba(255,200,150,.07) 5px 7px, transparent 7px 33.33%) local,
-    linear-gradient(180deg, rgba(0,0,0,.35), transparent 12%, transparent 88%, rgba(0,0,0,.35)) local,
-    linear-gradient(90deg, #3a1a0d, #5a2c18 50%, #3a1a0d);
+  background:linear-gradient(rgba(0,0,0,.12), rgba(0,0,0,.3)) local, url("babillard-lambris.webp?v=1") center top / 948px 116px local, #3a1a0d;
 }
-
 /* Flèches de laiton : se tasser vers l'objet voisin (aussi Alt + flèche).
    Ordinateur : gauche et droite en plaques verticales dans une marge de liège réservée (jamais sur l'information),
    haut sous le bouton Babillard, bas à la fin de la feuille, avant le bord du cadre. Téléphone : les 4 en bas. */
