@@ -1062,37 +1062,44 @@
   async function remplirRuban(){
     // Équipes sans DG (inscription ouverte), puis les 12 derniers résultats.
     const [liste, dispo] = await Promise.all([pListe, fetch('https://api.lnhq.ca/inscription/equipes', { cache: 'no-store' }).then(r => r.json()).catch(() => null)]);
-    // Chaque élément : [étiquette, morceaux] ; un morceau est du texte, ou { eq: CODE } (logo + code).
-    const items = [];
+    // Éléments du panneau : chacun est un lien (un match → sa fiche ; les équipes disponibles → l'inscription).
     const noms = new Map((window.LNHQ_TEAMS || []).map(t => [t.name, t.code]));
     const libres = dispo && dispo.ok && Array.isArray(dispo.equipes) ? dispo.equipes.filter(e => !e.approuves).map(e => e.code || noms.get(e.equipe) || e.equipe) : [];
-    if(libres.length) items.push(['dispo', libres.flatMap((c, i) => i ? [' · ', { eq: c }] : [{ eq: c }])]);
-    liste.slice(0, 12).forEach(r => {
-      const fin = r.fin ? ' (' + (R.FINS[r.fin] || r.fin).replace(/prolongation/i, 'Prol.').replace(/tirs de barrage/i, 'T.B.') + ')' : '';
-      items.push(['final', [{ eq: r.visiteur }, ` ${r.butsV} · `, { eq: r.domicile }, ` ${r.butsD}${fin}`]]);
-    });
-    if(!items.length) return;
+    const matchs = liste.slice(0, 24);
+    if(!libres.length && !matchs.length) return;
+    const eqDel = (code, cls) => { const q = el('span', 'bb-ruban-eq' + (cls ? ' ' + cls : '')); const lg = logo(code); lg.alt = ''; q.append(lg, code); return q; };
     const piste = el('span', 'bb-ruban-piste');
-    const remplirPiste = () => items.forEach(([etiq, morceaux]) => {
-      const s = el('span', 'bb-ruban-item' + (etiq === 'dispo' ? ' is-dispo' : ''));
-      s.append(el('b', null, etiq === 'final' ? 'FINAL' : 'ÉQUIPES DISPONIBLES'), ' ');
-      morceaux.forEach(m => {
-        if(typeof m === 'string'){ s.append(m); return; }
-        const q = el('span', 'bb-ruban-eq'); const lg = logo(m.eq); lg.alt = ''; q.append(lg, m.eq); s.append(q);
+    const remplirPiste = () => {
+      if(libres.length){
+        const a = el('a', 'bb-ruban-item is-dispo'); a.href = lien('inscription'); a.title = 'Équipes disponibles : devenir DG';
+        a.append(el('b', null, 'DISPONIBLES'));
+        libres.forEach(c => a.append(eqDel(c)));
+        piste.append(a);
+      }
+      matchs.forEach(r => {
+        const vGagne = Number(r.butsV) > Number(r.butsD);
+        const a = el('a', 'bb-ruban-item is-match'); a.href = lien('match', { num: r.match });
+        a.title = `Match nº ${r.match} : ${nomEq(r.visiteur)} ${r.butsV}, ${nomEq(r.domicile)} ${r.butsD}` + (r.fin ? ' (' + (R.FINS[r.fin] || r.fin) + ')' : '');
+        const cote = (code, buts, gagne) => { const s = el('span', 'bb-ruban-cote' + (gagne ? ' is-gagnant' : '')); s.append(eqDel(code), el('span', 'bb-ruban-buts', String(buts))); return s; };
+        a.append(cote(r.visiteur, r.butsV, vGagne), cote(r.domicile, r.butsD, !vGagne));
+        if(r.fin) a.append(el('span', 'bb-ruban-fin', /tir/i.test(R.FINS[r.fin] || r.fin) ? 'TB' : 'PR'));
+        piste.append(a);
       });
-      piste.append(s);
-    });    remplirPiste(); remplirPiste();   // deux fois : la boucle du défilement est continue
-    piste.style.setProperty('--duree', Math.max(45, items.length * 8) + 's');
+    };    remplirPiste(); remplirPiste();   // deux fois : la boucle du défilement est continue
+    piste.style.setProperty('--duree', Math.max(60, matchs.length * 4.5 + libres.length * 1.5) + 's');
     document.querySelectorAll('.bb-ruban-del').forEach(r => {
-      if(r.classList.contains('is-mur')){ const e = el('span', 'bb-ruban-ecran'); e.append(piste.cloneNode(true)); r.replaceChildren(e); }
+      if(r.classList.contains('is-mur')){
+        const tous = el('a', 'bb-ruban-tous', 'RÉSULTATS'); tous.href = lien('resultats'); tous.title = 'Tous les résultats';
+        const e = el('span', 'bb-ruban-ecran'); e.append(piste.cloneNode(true)); r.replaceChildren(tous, e);
+      }
       else r.replaceChildren(piste.cloneNode(true));
     });
   }
   (function(){
-    const b = el('a', 'bb-ruban-del is-mur bb-pos'); b.href = lien('resultats'); b.setAttribute('aria-label', 'Panneau : équipes disponibles et derniers résultats (ouvre les résultats)');
+    const b = el('div', 'bb-ruban-del is-mur bb-pos'); b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Panneau : équipes disponibles et derniers résultats (chaque match ouvre sa fiche)');
     Object.entries(URL_FONDS).forEach(([k, v]) => b.style.setProperty('--' + k, v));
     $('scene').append(b);
-    const m = el('a', 'bb-ruban-del is-mobile'); m.href = lien('resultats'); m.setAttribute('aria-label', b.getAttribute('aria-label'));
+    const m = el('div', 'bb-ruban-del is-mobile'); m.setAttribute('role', 'region'); m.setAttribute('aria-label', b.getAttribute('aria-label'));
     $('colonne').prepend(m);
     remplirRuban().catch(() => {});
   })();

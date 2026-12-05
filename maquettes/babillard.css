@@ -509,7 +509,7 @@ body.zoom-ouvert{ overflow:hidden; }
   border:.32cqw solid #4b2e16; border-radius:.12cqw; background:repeating-linear-gradient(180deg, #171717 0 .42cqw, #0a0a0a .42cqw .5cqw);
   box-shadow:0 .3cqw .6cqw rgba(0,0,0,.6), inset 0 0 .5cqw rgba(0,0,0,.8);
 }
-.bb-o-lettres span{ min-height:.62cqw; font:700 .62cqw/1 'Courier New', monospace; letter-spacing:.12em; color:#e9e7df; text-shadow:0 .05cqw 0 #000; }
+.bb-o-lettres span:not(.bb-etiquette){ min-height:.62cqw; font:700 .62cqw/1 'Courier New', monospace; letter-spacing:.12em; color:#e9e7df; text-shadow:0 .05cqw 0 #000; }
 .bb-o-lettres:hover, .bb-o-lettres:focus-visible{ filter:brightness(1.35); }
 
 /* Livre des règlements (cuir rouge, titre en dorure) posé sur une petite tablette du pilier */
@@ -518,17 +518,17 @@ body.zoom-ouvert{ overflow:hidden; }
   background:url("reglements-livre.webp?v=3") center / 100% 100% no-repeat; filter:brightness(.78) saturate(.9);
   box-shadow:.12cqw .3cqw .45cqw rgba(0,0,0,.55);
 }
-.bb-o-livret b, .bb-o-livret span, .bb-o-livret small, .bb-m-livret b, .bb-m-livret span, .bb-m-livret small{
+.bb-o-livret b, .bb-o-livret span:not(.bb-etiquette), .bb-o-livret small, .bb-m-livret b, .bb-m-livret span:not(.bb-etiquette), .bb-m-livret small{
   font-family:'Cinzel', Georgia, serif; font-weight:700; color:#e2bd62; text-shadow:0 .06cqw 0 rgba(60,10,5,.85), 0 -.03cqw 0 rgba(255,235,170,.5);
 }
 /* Titre placé comme sur le livre en plein écran : RÈGLEMENTS dans l'encadré creux du cuir (en haut),
    LNHQ au milieu, la saison en bas. Positions en % de l'image du livre. */
 .bb-o-livret b, .bb-m-livret b{ position:absolute; left:28%; width:44%; top:20%; height:20.5%; display:grid; place-items:center; line-height:1; letter-spacing:.02em; }
-.bb-o-livret span, .bb-m-livret span{ position:absolute; left:8%; right:4%; top:52%; text-align:center; line-height:1; letter-spacing:.06em; }
+.bb-o-livret span:not(.bb-etiquette), .bb-m-livret span:not(.bb-etiquette){ position:absolute; left:8%; right:4%; top:52%; text-align:center; line-height:1; letter-spacing:.06em; }
 .bb-o-livret small, .bb-m-livret small{ position:absolute; left:8%; right:4%; top:80%; text-align:center; line-height:1; letter-spacing:.06em; }
-.bb-o-livret b{ font-size:.42cqw; }
-.bb-o-livret span{ font-size:1.05cqw; }
-.bb-o-livret small{ font-size:.36cqw; }
+.bb-o-livret b{ font-size:.36cqw; }
+.bb-o-livret span:not(.bb-etiquette){ font-size:1.05cqw; }
+.bb-o-livret small{ font-size:.32cqw; }
 /* La tablette de bois sous le livre, avec ses deux équerres de laiton */
 .bb-o-livret::after{
   content:''; position:absolute; left:-14%; right:-14%; bottom:-.55cqw; height:.55cqw; pointer-events:none;
@@ -566,6 +566,8 @@ body.zoom-ouvert{ overflow:hidden; }
 
 /* Médaillons des 32 équipes (lambris) et leur plaque */
 .bb-medailles{ z-index:3; display:grid; grid-template-rows:repeat(2, 1fr); place-items:center; }
+/* Au survol, le panneau de médaillons passe devant la plaque et les feuilles (sinon l'étiquette est cachée dessous). */
+.bb-medailles:hover, .bb-medailles:focus-within{ z-index:9; }
 .bb-medaille{
   position:relative; display:grid; place-items:center; width:2.35cqw; aspect-ratio:1; border-radius:50%; filter:brightness(.8) sepia(.15);
   background:radial-gradient(circle at 50% 46%, #f3eee2 0 57%, transparent 59%), radial-gradient(circle at 35% 30%, #fff1bf, #d4a340 45%, #7a5414 85%);
@@ -615,7 +617,7 @@ body.zoom-ouvert{ overflow:hidden; }
   position:relative; display:block; height:120px; aspect-ratio:714 / 952; justify-self:center; text-decoration:none;
   background:url("reglements-livre.webp?v=3") center / 100% 100% no-repeat; box-shadow:2px 8px 12px rgba(0,0,0,.5);
 }
-.bb-m-livret b{ font-size:6.5px; } .bb-m-livret span{ font-size:16px; } .bb-m-livret small{ font-size:6px; }
+.bb-m-livret b{ font-size:5.6px; } .bb-m-livret span{ font-size:16px; } .bb-m-livret small{ font-size:6px; }
 .bb-m-livret .bb-livret-clou{ display:none; }
 .bb-m-bois{
   width:100%; box-sizing:border-box; padding:16px 12px; display:grid; grid-template-columns:repeat(8, 1fr); gap:8px; border-radius:3px;
@@ -747,7 +749,7 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
 /* Sur la scène : la bande des fenêtres de la photo est recouverte d'un mur de bois (le bureau des DG est
    derrière ce mur, pas l'aréna), avec un grand panneau DEL encastré. */
 .bb-ruban-del.is-mur{
-  border-radius:0; padding:1.1cqw 2.2cqw 1.6cqw; box-sizing:border-box; align-items:stretch;
+  border-radius:0; padding:3.4cqw 2.4cqw 3.6cqw; box-sizing:border-box; align-items:stretch; gap:.8cqw;
   background:
     linear-gradient(180deg, rgba(0,0,0,.55), transparent 18%, transparent 82%, rgba(0,0,0,.6)),
     repeating-linear-gradient(90deg, transparent 0 24.6cqw, rgba(0,0,0,.35) 24.6cqw 24.8cqw, rgba(255,220,180,.06) 24.8cqw 25cqw),
@@ -755,18 +757,20 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
   box-shadow:inset 0 -.5cqw .6cqw -.3cqw rgba(0,0,0,.6);
   text-shadow:none; font-size:0;
 }
-.bb-ruban-del.is-mur::before{ content:none; }
-.bb-ruban-del.is-mur > .bb-ruban-ecran{
-  flex:1; display:flex; align-items:center; overflow:hidden; border-radius:.25cqw;
-  background:radial-gradient(circle, rgba(0,0,0,0) 45%, rgba(0,0,0,.6) 46%) 0 0 / .3cqw .3cqw, linear-gradient(#0b0705, #150c07);
-  box-shadow:0 0 0 .25cqw #1a0d06, 0 0 0 .4cqw #6b4a1c, 0 .6cqw 1.2cqw rgba(0,0,0,.7), inset 0 0 1.2cqw rgba(0,0,0,.9), 0 0 2.4cqw rgba(255,150,40,.18);
-  font:700 1.85cqw/1 'Orbitron', 'Saira Condensed', monospace; letter-spacing:.1em; color:#e9a64a;
-  text-shadow:0 0 .25cqw rgba(255,160,50,.55);
+/* Plaque fixe à gauche de l'écran : tous les résultats. */
+.bb-ruban-tous{
+  flex:none; display:grid; place-items:center; padding:0 1cqw; border-radius:.2cqw; text-decoration:none;
+  font:700 .85cqw/1 'Cinzel', Georgia, serif; letter-spacing:.12em; color:#4d3410; text-shadow:0 .06cqw 0 rgba(255,236,170,.7);
+  background:linear-gradient(135deg, #8a6a2a, #e6c470 32%, #a47f32 58%, #f0d58b 80%, #8a6a2a); box-shadow:0 .2cqw .5cqw rgba(0,0,0,.6);
 }
-.bb-ruban-del.is-mur .bb-ruban-piste{ gap:6cqw; padding-left:4cqw; }
-.bb-ruban-del.is-mur:hover, .bb-ruban-del.is-mur:focus-visible{ filter:none; box-shadow:inset 0 -.5cqw .6cqw -.3cqw rgba(0,0,0,.6); }
-.bb-ruban-del.is-mur:hover > .bb-ruban-ecran, .bb-ruban-del.is-mur:focus-visible > .bb-ruban-ecran{ filter:brightness(1.2); box-shadow:0 0 0 .25cqw #1a0d06, 0 0 0 .4cqw #ffb547, 0 0 2.4cqw rgba(255,150,40,.4); }
-/* Téléphone : bande en haut de la colonne. */
+.bb-ruban-tous:hover, .bb-ruban-tous:focus-visible{ filter:brightness(1.12); outline:none; }
+.bb-ruban-del.is-mur > .bb-ruban-ecran{
+  flex:1; display:flex; align-items:center; overflow:hidden; border-radius:.2cqw;
+  background:radial-gradient(circle, rgba(0,0,0,0) 45%, rgba(0,0,0,.6) 46%) 0 0 / .22cqw .22cqw, linear-gradient(#0b0705, #150c07);
+  box-shadow:0 0 0 .2cqw #1a0d06, 0 0 0 .32cqw #6b4a1c, 0 .5cqw 1cqw rgba(0,0,0,.7), inset 0 0 1cqw rgba(0,0,0,.9);
+  font:700 1.15cqw/1 'Orbitron', 'Saira Condensed', monospace; letter-spacing:.06em; color:#a98656;
+}
+.bb-ruban-del.is-mur .bb-ruban-piste{ gap:2.4cqw; padding-left:1.4cqw; }/* Téléphone : bande en haut de la colonne. */
 .bb-ruban-del.is-mobile{ display:none; }
 .bb-mobile .bb-ruban-del.is-mobile{ display:flex; position:relative; height:30px; margin:0 0 14px; border-radius:4px; font-size:12.5px; }
 .bb-mobile .bb-ruban-del.is-mobile{ background:radial-gradient(circle, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 46%) 0 0 / 3px 3px, linear-gradient(#0b0705, #160d07); box-shadow:0 0 0 2px #2a1a0e, 0 4px 10px rgba(0,0,0,.5); }
@@ -904,3 +908,15 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
   .bb-dock-app small{ font:500 12px system-ui, sans-serif; color:#5a6a7e; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .bb-dock-fl{ margin-left:auto; font:700 26px/1 system-ui, sans-serif; color:#0b5fd6; }
 }
+/* Éléments du panneau DEL : liens. Le gagnant brille, le perdant reste en veilleuse. */
+.bb-ruban-item{ display:inline-flex; align-items:center; gap:.7em; padding:.15em .35em; border-radius:.2em; color:inherit; text-decoration:none; }
+.bb-ruban-item:hover, .bb-ruban-item:focus-visible{ background:rgba(255,170,60,.16); outline:none; }
+.bb-ruban-cote{ display:inline-flex; align-items:center; gap:.35em; color:#7d6545; }
+.bb-ruban-cote .bb-ruban-eq img{ opacity:.55; filter:grayscale(.5); }
+.bb-ruban-cote.is-gagnant{ color:#ffc76a; text-shadow:0 0 .3em rgba(255,170,60,.55); }
+.bb-ruban-cote.is-gagnant .bb-ruban-eq img{ opacity:1; filter:none; }
+.bb-ruban-buts{ min-width:1ch; text-align:right; }
+.bb-ruban-fin{ font-size:.7em; padding:.1em .3em; border:1px solid currentColor; border-radius:.2em; color:#c98a4a; }
+.bb-ruban-item.is-dispo{ color:#8fc98a; gap:.6em; }
+.bb-ruban-item.is-dispo b{ color:#c9f0b8; margin-right:.2em; }
+.bb-ruban-item.is-match + .bb-ruban-item.is-match::before{ content:''; width:.25em; height:.25em; margin-right:1em; border-radius:50%; background:#5a4428; }
