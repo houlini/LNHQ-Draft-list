@@ -955,8 +955,9 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
 .bb-m-reg-txt .bb-m-reg-fl{ margin-top:4px; color:var(--encre); text-decoration:underline; }
 @media (prefers-reduced-motion: reduce){ .bb-m-live{ animation:none; } }
 /* Téléphone : raccourci « Résultats » à gauche de la bande DEL ; règlements sans photo du livre. */
-.bb-ruban-del.is-mobile{ gap:6px; padding:0; background:none !important; box-shadow:none !important; height:32px; }
-.bb-ruban-del.is-mobile > .bb-ruban-tous{ padding:0 10px; font-size:10.5px; border-radius:4px; }
+.bb-ruban-del.is-mobile{ gap:6px; padding:0; background:none !important; box-shadow:none !important; height:34px; align-items:stretch; }
+/* « Résultats » : même hauteur que la bande DEL, bien lisible. */
+.bb-ruban-del.is-mobile > .bb-ruban-tous{ padding:0 12px; font-size:13px; letter-spacing:.08em; border-radius:4px; }
 .bb-ruban-del.is-mobile > .bb-ruban-ecran{
   flex:1; min-width:0; display:flex; align-items:center; overflow:hidden; border-radius:4px;
   background:radial-gradient(circle, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 46%) 0 0 / 3px 3px, linear-gradient(#0b0705, #160d07);
