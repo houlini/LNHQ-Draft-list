@@ -260,7 +260,7 @@ body.zoom-ouvert{ overflow:hidden; }
     radial-gradient(ellipse 22% 520px at 50% 0, rgba(255,196,112,.5), transparent 75%) local,
     radial-gradient(ellipse 22% 520px at 82% 0, rgba(255,196,112,.5), transparent 75%) local,
     linear-gradient(180deg, transparent 40%, rgba(40,15,0,.35)) local,
-    var(--liege-b) local, var(--liege) local, var(--liege-couleur);
+    var(--liege) local, var(--liege-couleur);
 }
 /* Ombre du cadre sur le liège (reste en place pendant le défilement). */
 .bb-zoom-ombre{ position:fixed; inset:0; z-index:9; pointer-events:none; box-shadow:inset 0 0 70px rgba(25,10,0,.75), inset 0 0 220px rgba(25,10,0,.35); }
@@ -514,16 +514,21 @@ body.zoom-ouvert{ overflow:hidden; }
 
 /* Livre des règlements (cuir rouge, titre en dorure) posé sur une petite tablette du pilier */
 .bb-o-livret{
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.12cqw; padding-left:.35cqw;
+  display:block; padding:0;
   background:url("reglements-livre.webp?v=3") center / 100% 100% no-repeat; filter:brightness(.78) saturate(.9);
   box-shadow:.12cqw .3cqw .45cqw rgba(0,0,0,.55);
 }
 .bb-o-livret b, .bb-o-livret span, .bb-o-livret small, .bb-m-livret b, .bb-m-livret span, .bb-m-livret small{
   font-family:'Cinzel', Georgia, serif; font-weight:700; color:#e2bd62; text-shadow:0 .06cqw 0 rgba(60,10,5,.85), 0 -.03cqw 0 rgba(255,235,170,.5);
 }
-.bb-o-livret b{ font-size:.55cqw; letter-spacing:.05em; }
-.bb-o-livret span{ font-size:1cqw; }
-.bb-o-livret small{ font-size:.42cqw; letter-spacing:.06em; }
+/* Titre placé comme sur le livre en plein écran : RÈGLEMENTS dans l'encadré creux du cuir (en haut),
+   LNHQ au milieu, la saison en bas. Positions en % de l'image du livre. */
+.bb-o-livret b, .bb-m-livret b{ position:absolute; left:28%; width:44%; top:20%; height:20.5%; display:grid; place-items:center; line-height:1; letter-spacing:.02em; }
+.bb-o-livret span, .bb-m-livret span{ position:absolute; left:8%; right:4%; top:52%; text-align:center; line-height:1; letter-spacing:.06em; }
+.bb-o-livret small, .bb-m-livret small{ position:absolute; left:8%; right:4%; top:80%; text-align:center; line-height:1; letter-spacing:.06em; }
+.bb-o-livret b{ font-size:.42cqw; }
+.bb-o-livret span{ font-size:1.05cqw; }
+.bb-o-livret small{ font-size:.36cqw; }
 /* La tablette de bois sous le livre, avec ses deux équerres de laiton */
 .bb-o-livret::after{
   content:''; position:absolute; left:-14%; right:-14%; bottom:-.55cqw; height:.55cqw; pointer-events:none;
@@ -607,10 +612,10 @@ body.zoom-ouvert{ overflow:hidden; }
 .bb-m-lettres{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; height:120px; border:5px solid #4b2e16; background:repeating-linear-gradient(180deg, #171717 0 7px, #0a0a0a 7px 8px); text-decoration:none; }
 .bb-m-lettres span{ min-height:10px; font:700 10px/1 'Courier New', monospace; letter-spacing:.1em; color:#e9e7df; }
 .bb-m-livret{
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; height:120px; aspect-ratio:408 / 527; justify-self:center; padding-left:6px; text-decoration:none;
+  position:relative; display:block; height:120px; aspect-ratio:714 / 952; justify-self:center; text-decoration:none;
   background:url("reglements-livre.webp?v=3") center / 100% 100% no-repeat; box-shadow:2px 8px 12px rgba(0,0,0,.5);
 }
-.bb-m-livret b{ font-size:9px; } .bb-m-livret span{ font-size:16px; } .bb-m-livret small{ font-size:8px; }
+.bb-m-livret b{ font-size:6.5px; } .bb-m-livret span{ font-size:16px; } .bb-m-livret small{ font-size:6px; }
 .bb-m-livret .bb-livret-clou{ display:none; }
 .bb-m-bois{
   width:100%; box-sizing:border-box; padding:16px 12px; display:grid; grid-template-columns:repeat(8, 1fr); gap:8px; border-radius:3px;
