@@ -1109,7 +1109,7 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .bu-page .cart-nom:nth-child(n){ translate:none; }   /* l'inclinaison « à la main » reste, sans décalage vertical */
 /* Page de gauche : la patinoire va d'environ 16 % à 90 % de la hauteur ; titre au-dessus, 4 trios à intervalles égaux. */
 .bu-page.gauche > *{ left:0.8cqw; right:0.8cqw; }
-.bu-page.gauche > :nth-child(1){ --b:0.15; }
+.bu-page.gauche > :nth-child(1){ --b:0.18; font-size:0.8cqw; }   /* titre : entre le haut de la page et la bande de la patinoire */
 .bu-page.gauche > :nth-child(2){ --b:0.36; }
 .bu-page.gauche > :nth-child(3){ --b:0.54; }
 .bu-page.gauche > :nth-child(4){ --b:0.72; }
@@ -1586,9 +1586,10 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
   *, *::before, *::after{ animation-duration:1ms !important; animation-delay:0ms !important; transition-duration:1ms !important; }
 }
 
-/* Halo de découverte (maquettes/decouverte.js) : aux premières visites, les objets cliquables de la photo
-   respirent doucement ; le halo s'éteint quand on ouvre l'objet. */
-@keyframes lnhq-decouvrir{ 0%, 100%{ outline-color:rgba(255,214,150,0); } 50%{ outline-color:rgba(255,214,150,.9); } }
-.is-a-decouvrir{ outline:2px solid rgba(255,214,150,0); outline-offset:5px; animation:lnhq-decouvrir 2.8s ease-in-out var(--decalage, 0s) infinite; }
-.is-a-decouvrir:hover, .is-a-decouvrir:focus-visible{ animation:none; }
-@media (prefers-reduced-motion: reduce){ .is-a-decouvrir{ animation:none; outline-color:rgba(255,214,150,.55); } }
+/* Découverte (maquettes/decouverte.js) : aux premières visites, les objets cliquables s'allument comme au survol
+   (photo éclaircie sous l'objet, écrans plus clairs), 4 fois en ~6 s à l'arrivée ; pas de contour. */
+@keyframes lnhq-clignote-photo{ 0%, 100%{ opacity:0; } 50%{ opacity:1; } }
+@keyframes lnhq-clignote{ 0%, 100%{ filter:none; } 50%{ filter:brightness(1.15); } }
+.bu-objet.is-a-decouvrir{ animation:lnhq-clignote 1.5s ease-in-out 4; }
+.bu-objet.is-a-decouvrir::before{ animation:lnhq-clignote-photo 1.5s ease-in-out 4; }
+@media (prefers-reduced-motion: reduce){ .bu-objet.is-a-decouvrir, .bu-objet.is-a-decouvrir::before{ animation:none; } }

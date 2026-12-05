@@ -1,7 +1,7 @@
 /* =========================================================================
    LNHQ — halo de découverte (babillard et bureau des DG, sur ordinateur)
-   Aux premières visites, les objets cliquables de la photo « respirent » doucement
-   (contour lumineux) pour montrer qu'on peut cliquer dessus. Le halo d'un objet
+   Aux premières visites, les objets cliquables de la photo clignotent doucement à l'arrivée
+   (~6 s, sans contour) pour montrer qu'on peut cliquer dessus. Le halo d'un objet
    s'éteint dès qu'on l'a ouvert ; après 3 objets ouverts, tous s'éteignent
    (le visiteur a compris). Gardé dans ce navigateur (localStorage).
    Usage : LNHQ_decouverte('babillard', '.bb-zone[data-zone], .bb-objet[data-objet]', el => el.dataset.zone || el.dataset.objet);
