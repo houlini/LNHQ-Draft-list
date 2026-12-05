@@ -810,7 +810,7 @@
     $('qui').textContent = 'Transactions' + (sienne ? ' · ' + r.equipe : '') + (moi.admin ? ' · dirigeant' : '');
     if(sienne){
       couleursPage(sienne);
-      $('lienEquipe').href = 'https://lnhq.ca/equipe.html?team=' + EQUIPES[sienne][1];
+      $('lienEquipe').href = 'https://lnhq.ca/maquettes/babillard.html#equipe?team=' + EQUIPES[sienne][1];
     }else{
       // Dirigeant sans équipe : seulement le mode admin pour composer.
       $('lienEquipe').href = 'https://lnhq.ca/';

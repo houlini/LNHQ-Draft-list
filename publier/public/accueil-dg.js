@@ -26,7 +26,7 @@
         location.replace('inscription.html');
         return;
       }else if(moi.erreur === 'inconnu'){
-        refuser("Ton courriel n'est pas dans la liste d'accès de la ligue.", 'https://lnhq.ca/inscription.html', "S'inscrire");
+        refuser("Ton courriel n'est pas dans la liste d'accès de la ligue.", 'https://lnhq.ca/maquettes/babillard.html#inscription', "S'inscrire");
       }else if(moi.erreur === 'acces'){
         refuser('Ta session n’est plus valide.', '/', 'Se reconnecter');
       }else{

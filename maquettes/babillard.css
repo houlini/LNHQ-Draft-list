@@ -954,3 +954,12 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
 .bb-m-reg-txt span{ font:700 14px var(--main); color:#5a5047; }
 .bb-m-reg-txt .bb-m-reg-fl{ margin-top:4px; color:var(--encre); text-decoration:underline; }
 @media (prefers-reduced-motion: reduce){ .bb-m-live{ animation:none; } }
+/* Téléphone : raccourci « Résultats » à gauche de la bande DEL ; règlements sans photo du livre. */
+.bb-ruban-del.is-mobile{ gap:6px; padding:0; background:none !important; box-shadow:none !important; height:32px; }
+.bb-ruban-del.is-mobile > .bb-ruban-tous{ padding:0 10px; font-size:10.5px; border-radius:4px; }
+.bb-ruban-del.is-mobile > .bb-ruban-ecran{
+  flex:1; min-width:0; display:flex; align-items:center; overflow:hidden; border-radius:4px;
+  background:radial-gradient(circle, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 46%) 0 0 / 3px 3px, linear-gradient(#0b0705, #160d07);
+  box-shadow:0 0 0 2px #2a1a0e, 0 4px 10px rgba(0,0,0,.5); font:700 12px/1 'Orbitron', 'Saira Condensed', monospace; letter-spacing:.05em; color:#a98656;
+}
+.bb-m-reg-ico{ flex:none; font-size:38px; line-height:1; }

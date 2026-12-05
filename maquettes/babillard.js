@@ -1035,11 +1035,9 @@
     col.querySelector('.bb-titre-mobile').after(alertes);
     // Les règlements : leur propre feuille (le répertoire des DG est retiré : les équipes y mènent déjà).
     const regl = el('a', 'bb-m-reglements'); regl.href = lien('reglements');
-    const livre = el('span', 'bb-m-livret'); livre.setAttribute('aria-hidden', 'true');
-    livre.append(el('b', null, 'RÈGLEMENTS'), el('span', null, 'LNHQ'), el('small', null, saison()));
     const txt = el('span', 'bb-m-reg-txt');
     txt.append(el('b', null, 'Règlements de la ligue'), el('span', null, 'Le livre officiel · saison ' + saison()), el('span', 'bb-m-reg-fl', 'Ouvrir le livre →'));
-    regl.append(el('i', 'bb-punaise haut'), livre, txt);    // Les équipes : médaillons sur bois.
+    regl.append(el('i', 'bb-punaise haut'), el('span', 'bb-m-reg-ico', '📒'), txt);    // Les équipes : médaillons sur bois.
     const eqs = el('section', 'bb-m-groupe');
     const bois = el('div', 'bb-m-bois');
     codesTries.forEach(c => { const a = el('a', 'bb-medaille'); a.href = lienEquipe(c); a.setAttribute('aria-label', nomEq(c)); a.append(logo(c)); bois.append(a); });
@@ -1104,7 +1102,7 @@
     };    remplirPiste(); remplirPiste();   // deux fois : la boucle du défilement est continue
     piste.style.setProperty('--duree', Math.max(60, matchs.length * 4.5 + libres.length * 1.5) + 's');
     document.querySelectorAll('.bb-ruban-del').forEach(r => {
-      if(r.classList.contains('is-mur')){
+      if(r.classList.contains('is-mur') || r.classList.contains('is-mobile')){
         const tous = el('a', 'bb-ruban-tous', 'RÉSULTATS'); tous.href = lien('resultats'); tous.title = 'Tous les résultats';
         const e = el('span', 'bb-ruban-ecran'); e.append(piste.cloneNode(true)); r.replaceChildren(tous, e);
       }

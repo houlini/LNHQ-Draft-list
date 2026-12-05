@@ -145,7 +145,7 @@
     appliquerCouleurs(c);
     choisie = '';
     afficher('', false);
-    $('lienEquipe').href = 'https://lnhq.ca/equipe.html?team=' + EQUIPES[c][1] + '&vue=alignement';
+    $('lienEquipe').href = 'https://lnhq.ca/maquettes/babillard.html#equipe?team=' + EQUIPES[c][1] + '&vue=alignement';
     $('contenu').replaceChildren();
     $('zone').hidden = false;
     try{

@@ -273,7 +273,9 @@
       const vide = el('p', 'bbl-reg-message'); vide.hidden = true;
       pages.append(outils, charge, erreur, page, vide);
       livre.append(pages);
-      racine.append(couv, livre);
+      // La couverture n'est plus affichée : le livre s'ouvre directement sur ses pages.
+      racine.classList.add('is-ouvert');
+      racine.append(livre);
 
       couv.addEventListener('click', () => {
         racine.classList.add('is-ouvert');
