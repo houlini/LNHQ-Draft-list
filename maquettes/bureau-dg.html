@@ -4289,7 +4289,7 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
     }
     // À la une : la dernière annonce, avec sa photo (remplie quand le fil arrive).
     const une = el('button', 'mb-widget large mb-une'); une.type = 'button'; une.hidden = true;
-    une.addEventListener('click', () => page(une, 'Annonces', ECRAN('journal', { fil: 'annonces' })));
+    une.addEventListener('click', () => page(une, 'Annonces', ECRAN('annonces')));
     widgets.append(une);
     blocs.push(titre('En bref'), widgets);
 
@@ -4303,7 +4303,7 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
     }
     const ligue = el('div', 'mb-apps');
     [[iconeCalendrier(), 'Calendrier', '', ECRAN('calendrier')], ['🏆', 'Classement', '#f59f00', ECRAN('classement')], ['📈', 'Stats', '#12b886', ECRAN('stats')],
-      ['🚨', 'Résultats', '#e03131', ECRAN('resultats', { equipe })], ['📢', 'Annonces', '#fa5252', ECRAN('journal', { fil: 'annonces' })], ['📰', 'Nouvelles', '#339af0', ECRAN('journal', { fil: 'nouvelles' })],
+      ['🚨', 'Résultats', '#e03131', ECRAN('resultats', { equipe })], ['📢', 'Annonces', '#fa5252', ECRAN('annonces')], ['📰', 'Nouvelles', '#339af0', ECRAN('journal', { fil: 'nouvelles' })],
       ['🔄', 'Échanges', '#845ef7', ECRAN('transactions')], ['🗞️', 'Gazette', '#5c4033', 'journal'], ['👕', 'Mon équipe', 'var(--ce-couleur)', ECRAN('equipe', { team: slug, vue: 'alignement' })],
       ...(estDG() ? [] : [['💰', 'Enchères', '#2f9e44', ECRAN('encheres')]]), ['💵', 'Masse', '#37b24d', ECRAN('masse')], ['📒', 'Règlements', '#a0522d', ECRAN('reglements')], ['📺', 'LNHQ TV', '#343a40', ECRAN('tv')],
     ].forEach(([icone, nomApp, couleur, url]) => ligue.append(app(icone, nomApp, couleur, b => url === 'journal' ? ouvrirZoom('journal', b) : page(b, nomApp, url))));
@@ -4751,7 +4751,7 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
     if(type === 'tele'){
       if($('o-tele').querySelector('.tv-live')) return ['LNHQ TV', ECRAN('tv')];
       if(cible && cible.closest('#tv-tx')) return ['Transactions', ECRAN('transactions')];
-      return ['Annonces et nouvelles', ECRAN('journal', { fil: 'annonces' })];
+      return ['Annonces et nouvelles', ECRAN('annonces')];
     }
     return ({
       resultats: ['Résultats', ECRAN('resultats', { equipe })],

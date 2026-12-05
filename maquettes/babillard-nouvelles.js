@@ -445,30 +445,34 @@
     ouvrirFil();
   }
 
+  // Les annonces (avis officiels de la ligue) sont à part : la Gazette n'a plus que les nouvelles et les transactions.
+  const FILS_GAZETTE = ['nouvelles', 'transactions'];
   function construireGazette(){
-    const g = BB.grand('jz bbn-gazette');
+    const solo = J.fil === 'annonces';
+    const FILS_VUS = solo ? [] : FILS_GAZETTE;
+    const g = BB.grand('jz bbn-gazette' + (solo ? ' bbn-avis' : ''));
     const ed = el('div', 'jz-edition bbn-edition');
     const compte = el('span', 'bbn-compte'), maj = el('span', 'bbn-maj');
     maj.setAttribute('aria-live', 'polite');
     ed.append(el('span', null, BB.cap(BB.fEdition.format(new Date()))), compte, maj, el('span', null, 'Saison ' + BB.saison()));
-    g.append(el('div', 'jz-tete', 'La Gazette LNHQ'), ed);
+    g.append(el('div', 'jz-tete', solo ? 'Avis de la ligue' : 'La Gazette LNHQ'), ed);
 
     // Bandeau : les cahiers (onglets) et « Publier » (espace DG).
     const bandeau = el('div', 'bbn-bandeau');
     const tabs = el('div', 'bbn-onglets');
     tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Fil affiché');
-    const onglets = ORDRE_FILS.map(f => {
+    const onglets = FILS_VUS.map(f => {
       const b = el('button', 'bbn-onglet');
       b.type = 'button'; b.id = 'bbn-onglet-' + f; b.dataset.fil = f;
       b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'bbn-fil');
-      b.append(el('small', null, 'Cahier ' + FILS[f].cahier), el('span', null, FILS[f].titre));
+      b.append(el('small', null, 'Cahier ' + 'AB'[FILS_VUS.indexOf(f)]), el('span', null, FILS[f].titre));
       b.addEventListener('click', () => choisirFil(f));
       b.addEventListener('keydown', e => {
-        const i = ORDRE_FILS.indexOf(f);
-        const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: ORDRE_FILS.length - 1 }[e.key];
+        const i = FILS_VUS.indexOf(f);
+        const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: FILS_VUS.length - 1 }[e.key];
         if(k == null) return;
         e.preventDefault();
-        choisirFil(ORDRE_FILS[(k + ORDRE_FILS.length) % ORDRE_FILS.length], true);
+        choisirFil(FILS_VUS[(k + FILS_VUS.length) % FILS_VUS.length], true);
       });
       tabs.append(b);
       return b;
@@ -477,6 +481,7 @@
     pub.href = PUBLIER; pub.target = '_blank'; pub.rel = 'noopener';
     pub.title = 'Publier une annonce, une nouvelle ou une transaction (espace DG, nouvel onglet)';
     pub.append(el('span', 'bbn-plus', '+'), el('span', null, 'Publier'));
+    tabs.hidden = solo;
     bandeau.append(tabs, pub);
 
     // Zone du fil : sous presse, erreur, publications, vide.
@@ -512,18 +517,20 @@
     return g;
   }
 
-  BB.section('journal', {
-    titre: 'La Gazette LNHQ',
+  // journal : la Gazette (nouvelles, transactions). annonces : les avis officiels, à part.
+  // Un ancien lien journal?fil=annonces (ou #n-<id> d'une annonce) montre aussi les avis seuls.
+  const sectionFil = (titre, filImpose) => ({
+    titre,
     async construire(params){
       nettoyerJournal();
       const jeton = ++jetonJ;
       const n = idPropre(params.get('n'));
-      let fil = String(params.get('fil') || '').toLowerCase();
+      let fil = filImpose || String(params.get('fil') || '').toLowerCase();
       if(!FILS[fil]) fil = '';
       let deduit = false;
       if(!fil && n){ fil = await trouverFil(n); deduit = !!fil; }
       if(jeton !== jetonJ) return el('div');
-      J = { fil: fil || 'annonces', cible: n, vise: !n, deduit, choix: new Map(), charge: 0 };
+      J = { fil: fil || 'nouvelles', cible: n, vise: !n, deduit: deduit && !filImpose, choix: new Map(), charge: 0 };
       return construireGazette();
     },
     apres(){
@@ -534,6 +541,8 @@
     },
     quitter(){ jetonJ++; nettoyerJournal(); },
   });
+  BB.section('journal', sectionFil(p => String(p.get('fil') || '').toLowerCase() === 'annonces' ? 'Avis de la ligue' : 'La Gazette LNHQ'));
+  BB.section('annonces', sectionFil('Avis de la ligue', 'annonces'));
 
   /* =========================================================================
      Le mur des transactions (notes de service épinglées, copies carbone)

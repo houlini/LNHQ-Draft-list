@@ -79,7 +79,7 @@
   const pCal = G.chargerCalendrier().catch(() => []);
   const pFils = Promise.all([['ANNONCES', 'annonce'], ['NOUVELLES', 'nouvelle'], ['TRANSACTIONS', 'transaction']]
     .map(([s, f]) => gvizTable('sheet=' + s).then(t => lireFil(t, f)).catch(() => [])))
-    .then(([annonces, nouvelles, transactions]) => ({ articles: [...annonces, ...nouvelles].sort((a, b) => (b.date || 0) - (a.date || 0)), transactions }));
+    .then(([annonces, nouvelles, transactions]) => ({ articles: nouvelles, annonces, transactions }));
   const pStats = Promise.resolve().then(() => window.LNHQ_STATS_JOUEUR.charger()).then(d => d.stats).catch(() => null);
 
   // Résultats, du plus récent au plus ancien (heure de soumission = ordre où les matchs ont été joués).
@@ -300,6 +300,29 @@
   pFils.then(f => {
     remplir('journal', () => domJournal(f.articles));
     remplir('transactions', () => f.transactions[0] ? domMemo(f.transactions[0]) : el('span', 'bb-attente', 'Aucune transaction.'));
+    // Tableau à lettres du pilier : le titre de la dernière annonce, en 3 lignes d'au plus 12 lettres.
+    const a = f.annonces[0], lignes = [];
+    if(a){
+      let cur = '', reste = false;
+      for(const mot of sansAccents(a.titre).toUpperCase().split(/\s+/).filter(Boolean)){
+        const essai = cur ? cur + ' ' + mot : mot;
+        if(essai.length <= 12){ cur = essai; continue; }
+        if(cur) lignes.push(cur);
+        if(lignes.length === 3){ reste = true; cur = ''; break; }
+        cur = mot.slice(0, 12);
+      }
+      if(cur && lignes.length < 3) lignes.push(cur); else if(cur) reste = true;
+      if(reste) lignes[2] = lignes[2].slice(0, 11) + '…';
+    }
+    document.querySelectorAll('.bb-o-lettres .bb-lettres-avis').forEach((s, i) => { s.textContent = lignes[i] || (i === 1 && !a ? 'AUCUN AVIS' : ''); });
+    // Téléphone : feuille « Avis de la ligue » (les 3 dernières annonces).
+    const m = document.querySelector('.bb-m-avis-liste');
+    if(m){
+      m.replaceChildren(...(f.annonces.length ? f.annonces.slice(0, 3).map(x => {
+        const l = el('a', 'bb-m-avis-item'); l.href = lien('annonces', { n: x.id || null });
+        l.append(el('small', null, x.date ? fCourt.format(x.date) : 'Annonce'), el('b', null, x.titre)); return l;
+      }) : [el('span', 'bb-m-avis-vide', 'Aucun avis pour l’instant.')]));
+    }
   });
   pRes.then(res => remplir('classement', () => domClassement(R.classement(res, CODES), Object.keys(res).length)));
   pJours.then(jours => remplir('calendrier', () => domCalendrier(jours)));
@@ -553,7 +576,7 @@
   const SECTIONS = new Map();
   function section(id, def){ SECTIONS.set(id, def); }
   // Sommaire du plein écran (onglets sous les lampes).
-  const SOMMAIRE = [['journal', 'Nouvelles'], ['calendrier', 'Calendrier'], ['resultats', 'Résultats'], ['classement', 'Classement'],
+  const SOMMAIRE = [['journal', 'Nouvelles'], ['annonces', 'Annonces'], ['calendrier', 'Calendrier'], ['resultats', 'Résultats'], ['classement', 'Classement'],
     ['stats', 'Stats'], ['equipes', 'Équipes'], ['transactions', 'Transactions'], ['agents', 'Agents libres'], ['encheres', 'Enchères'],
     ['repechage', 'Repêchage'], ['masse', 'Masse salariale'], ['dgs', 'DGs'], ['reglements', 'Règlements'], ['tv', 'TV']];
   const sommaire = $('zoomSommaire');
@@ -562,6 +585,7 @@
   // au babillard. [id de page, onglet] ; sans onglet : page de la section ouverte par un lien (fiche de match…).
   const GROUPES = HOTE === 'bureau' ? [
     ['La Gazette', [['journal', 'La Gazette'], ['transactions', 'Transactions']]],
+    ['Les annonces', [['annonces', 'Avis de la ligue']]],
     ['Le calendrier', [['calendrier', 'Calendrier'], ['resultats', 'Résultats'], ['match']]],
     ['Statistiques', [['classement', 'Classement'], ['stats-equipes', 'Stats d’équipe'], ['stats', 'Stats des joueurs']]],
     ['Les équipes', [['equipes', 'Les équipes'], ['equipe']]],
@@ -583,13 +607,13 @@
   if(HOTE !== 'bureau') GROUPES.splice(0, GROUPES.length,
     ['Le classement', [['classement', 'Classement'], ['stats-equipes', 'Stats d’équipe']]],
     ['Les résultats', [['resultats'], ['match']]],
-    ['Les équipes', [['equipes'], ['equipe']]]);
+    ['Les équipes', [['equipes', 'Les équipes'], ['dgs', 'Les DG'], ['equipe']]]);
   const groupeDe = id => GROUPES.find(([, pages]) => pages.some(([p]) => p === id)) || null;
 
   /* ---------- Plan de la photo : où est chaque objet, ses bords visibles, ses voisins ---------- */
   const NOMS_PLAN = { journal: 'La Gazette', classement: 'Classement', calendrier: 'Calendrier', resultats: 'Résultats', stats: 'Stats des joueurs',
     transactions: 'Transactions', agents: 'Agents libres', encheres: 'Enchères', repechage: 'Repêchage', masse: 'Masse salariale',
-    tv: 'LNHQ TV', dgs: 'Répertoire des DG', reglements: 'Règlements', inscription: 'Inscription', equipes: 'Les équipes' };
+    tv: 'LNHQ TV', annonces: 'Avis de la ligue', dgs: 'Répertoire des DG', reglements: 'Règlements', inscription: 'Inscription', equipes: 'Les équipes' };
   // lieu : babillard (liège, avec les bords du cadre visibles), pilier (brique), porte (vitre givrée), lambris (bois).
   const PLAN = {
     resultats: { lieu: 'lambris', bas: 'classement' },   // le panneau DEL au-dessus du babillard
@@ -601,14 +625,14 @@
     repechage: { lieu: 'babillard', bords: 'bas', haut: 'journal', gauche: 'encheres', droite: 'masse', bas: 'equipes' },
     masse: { lieu: 'babillard', bords: 'bas', haut: 'classement', gauche: 'repechage', droite: 'stats', bas: 'equipes' },
     stats: { lieu: 'babillard', bords: 'bas', haut: 'classement', gauche: 'masse', droite: 'transactions', bas: 'equipes' },
-    transactions: { lieu: 'babillard', bords: 'bas droite', haut: 'calendrier', gauche: 'stats', droite: 'dgs', bas: 'equipes' },
-    tv: { lieu: 'pilier', gauche: 'calendrier', droite: 'inscription', bas: 'dgs' },
-    dgs: { lieu: 'pilier', haut: 'tv', gauche: 'transactions', droite: 'inscription', bas: 'reglements' },
-    reglements: { lieu: 'pilier', haut: 'dgs', gauche: 'transactions', droite: 'inscription', bas: 'equipes' },
-    inscription: { lieu: 'porte', gauche: 'dgs' },
+    transactions: { lieu: 'babillard', bords: 'bas droite', haut: 'calendrier', gauche: 'stats', droite: 'annonces', bas: 'equipes' },
+    tv: { lieu: 'pilier', gauche: 'calendrier', droite: 'inscription', bas: 'annonces' },
+    annonces: { lieu: 'pilier', haut: 'tv', gauche: 'transactions', droite: 'inscription', bas: 'reglements' },
+    reglements: { lieu: 'pilier', haut: 'annonces', gauche: 'transactions', droite: 'inscription', bas: 'equipes' },
+    inscription: { lieu: 'porte', gauche: 'annonces' },
     equipes: { lieu: 'lambris', haut: 'stats', droite: 'reglements' },
   };
-  const ALIAS_PLAN = { 'stats-equipes': 'classement', match: 'resultats', equipe: 'equipes' };
+  const ALIAS_PLAN = { 'stats-equipes': 'classement', match: 'resultats', equipe: 'equipes', dgs: 'equipes' };
   const DIRS = [['gauche', '←', 'ArrowLeft'], ['haut', '↑', 'ArrowUp'], ['droite', '→', 'ArrowRight'], ['bas', '↓', 'ArrowDown']];
   let glisse = '';   // direction du dernier déplacement (animation de la feuille)
   const fleches = el('nav', 'bb-fleches'); fleches.setAttribute('aria-label', 'Objets voisins sur le babillard');
@@ -916,7 +940,7 @@
         prenomNom(j.nom), [j.ov ? j.ov + ' OV' : '', j.po, j.code ? nomEq(j.code) : 'Agent libre'].filter(Boolean).join(' · '), j.code ? logo(j.code) : null));
     if(js.length) groupes.push(['Joueurs', js]);
     const ps = pubs.filter(p => ok(p.cle)).slice(0, 6).map(({ a }) => resultat(
-      a.fil === 'transaction' ? lien('transactions') : lien('journal', { fil: a.fil + 's', n: a.id || null }),
+      a.fil === 'transaction' ? lien('transactions') : a.fil === 'annonce' ? lien('annonces', { n: a.id || null }) : lien('journal', { fil: 'nouvelles', n: a.id || null }),
       a.titre, [a.fil === 'annonce' ? 'Annonce' : a.fil === 'transaction' ? 'Transaction' : 'Nouvelle', a.date ? fCourt.format(a.date) : ''].filter(Boolean).join(' · ')));
     if(ps.length) groupes.push(['Publications', ps]);
     liste.replaceChildren(...(groupes.length ? rendreGroupes(groupes) : [el('p', 'bb-ch-aide', 'Aucun résultat pour « ' + q + ' ».')]));
@@ -982,7 +1006,7 @@
   const URL_RESULTAT = 'https://dg.lnhq.ca/resultat.html';
   const OBJETS = [
     { id: 'tv', type: 'enseigne', boite: [1056, 203, 88, 34], href: lien('tv'), etiquette: 'LNHQ TV · les directs' },
-    { id: 'dgs', type: 'lettres', boite: [1050, 446, 100, 110], href: lien('dgs'), etiquette: 'Répertoire des DG' },
+    { id: 'annonces', type: 'lettres', boite: [1050, 446, 100, 110], href: lien('annonces'), etiquette: 'Avis de la ligue · annonces officielles' },
     { id: 'reglements', type: 'livret', boite: [1063, 576, 76, 98], href: lien('reglements'), etiquette: 'Règlements de la ligue' },
     { id: 'inscription', type: 'note', boite: [1334, 286, 66, 78], href: lien('inscription'), etiquette: 'Inscription DG' },
     { id: 'resultat', type: 'fente', boite: [1318, 571, 100, 17], href: URL_RESULTAT, etiquette: 'Soumettre un résultat (DG)' },
@@ -994,7 +1018,7 @@
     const f = document.createDocumentFragment();
     if(o.type === 'postit') o.texte.forEach(t => f.append(el('span', null, t)));
     else if(o.type === 'enseigne') f.append(el('span', 'bb-enseigne-texte', 'EN DIRECT'), el('span', 'bb-enseigne-qui'));
-    else if(o.type === 'lettres') ['RÉPERTOIRE', 'DES DG', '', '32 ÉQUIPES', 'BUREAU 1'].forEach(t => f.append(el('span', null, t)));
+    else if(o.type === 'lettres') ['AVIS', 'DE LA LIGUE', '', '', ''].forEach((t, i) => f.append(el('span', i >= 2 ? 'bb-lettres-avis' : null, t)));
     else if(o.type === 'livret') f.append(el('i', 'bb-livret-clou'), el('b', null, 'RÈGLEMENTS'), el('span', null, 'LNHQ'), el('small', null, saison()));
     else if(o.type === 'note') f.append(el('b', null, 'On recrute !'), el('span', null, 'DG recherchés'), el('span', 'fl', 'Inscription →'));
     else if(o.type === 'fente') f.append(el('i', 'bb-fente-trou'), el('small', null, 'FEUILLES DE MATCH'));
@@ -1045,7 +1069,14 @@
     const recrute = el('a', 'bb-m-recrute'); recrute.href = lien('inscription'); recrute.hidden = true;
     recrute.append(el('b', null, 'On recrute !'), el('span', 'bb-m-recrute-eqs'), el('span', 'bb-m-recrute-fl', 'Devenir DG →'));
     alertes.append(live, recrute);
-    col.querySelector('.bb-titre-mobile').after(alertes);
+    const titreM = col.querySelector('.bb-titre-mobile');
+    if(titreM) titreM.after(alertes); else col.prepend(alertes);
+    // Les avis de la ligue (annonces officielles), à part de la Gazette (nouvelles).
+    const avis = el('section', 'bb-m-avis');
+    const avisTete = el('a', 'bb-m-avis-tete'); avisTete.href = lien('annonces');
+    avisTete.append(el('b', null, 'AVIS DE LA LIGUE'), el('span', null, 'Tous les avis →'));
+    avis.append(el('i', 'bb-punaise haut'), avisTete, el('div', 'bb-m-avis-liste'));
+    alertes.after(avis);
     // Les règlements : leur propre feuille (le répertoire des DG est retiré : les équipes y mènent déjà).
     const regl = el('a', 'bb-m-reglements'); regl.href = lien('reglements');
     const txt = el('span', 'bb-m-reg-txt');
