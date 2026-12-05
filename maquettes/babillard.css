@@ -521,15 +521,15 @@ body.zoom-ouvert{ overflow:hidden; }
 .bb-o-livret b, .bb-o-livret span:not(.bb-etiquette), .bb-o-livret small, .bb-m-livret b, .bb-m-livret span:not(.bb-etiquette), .bb-m-livret small{
   font-family:'Cinzel', Georgia, serif; font-weight:700; color:#e2bd62; text-shadow:0 .06cqw 0 rgba(60,10,5,.85), 0 -.03cqw 0 rgba(255,235,170,.5);
 }
-/* Titre placé comme sur le livre en plein écran : RÈGLEMENTS dans l'encadré creux du cuir (en haut),
-   LNHQ au milieu, la saison en bas. Positions en % de l'image du livre. */
-.bb-o-livret b, .bb-m-livret b{ position:absolute; left:28%; width:44%; top:20%; height:20.5%; display:grid; place-items:center; line-height:1; letter-spacing:.02em; }
-.bb-o-livret span:not(.bb-etiquette), .bb-m-livret span:not(.bb-etiquette){ position:absolute; left:8%; right:4%; top:52%; text-align:center; line-height:1; letter-spacing:.06em; }
-.bb-o-livret small, .bb-m-livret small{ position:absolute; left:8%; right:4%; top:80%; text-align:center; line-height:1; letter-spacing:.06em; }
-.bb-o-livret b{ font-size:.36cqw; }
-.bb-o-livret span:not(.bb-etiquette){ font-size:1.05cqw; }
-.bb-o-livret small{ font-size:.32cqw; }
-/* La tablette de bois sous le livre, avec ses deux équerres de laiton */
+/* Titre du petit livre (mesuré sur l'image) : LNHQ dans l'encadré creux du cuir (28,6 % / 20 %, 43 % × 20,5 %),
+   RÈGLEMENTS dessous sur la largeur de la couverture (entre les filets dorés, ~12 % à 88 %), la saison plus bas.
+   Centrage en flex : un texte trop long déborderait des deux côtés, jamais d'un seul. */
+.bb-o-livret span:not(.bb-etiquette), .bb-m-livret span:not(.bb-etiquette){ position:absolute; left:28.6%; width:43%; top:20.2%; height:20.5%; display:flex; align-items:center; justify-content:center; line-height:1; letter-spacing:.04em; }
+.bb-o-livret b, .bb-m-livret b{ position:absolute; left:14%; right:10%; top:50%; display:flex; justify-content:center; line-height:1; letter-spacing:.04em; white-space:nowrap; }
+.bb-o-livret small, .bb-m-livret small{ position:absolute; left:14%; right:10%; top:63%; display:flex; justify-content:center; line-height:1; letter-spacing:.06em; white-space:nowrap; }
+.bb-o-livret span:not(.bb-etiquette){ font-size:.55cqw; }
+.bb-o-livret b{ font-size:.44cqw; }
+.bb-o-livret small{ font-size:.3cqw; }/* La tablette de bois sous le livre, avec ses deux équerres de laiton */
 .bb-o-livret::after{
   content:''; position:absolute; left:-14%; right:-14%; bottom:-.55cqw; height:.55cqw; pointer-events:none;
   background:linear-gradient(#6a3b1f, #3a1d0c); box-shadow:0 .25cqw .4cqw rgba(0,0,0,.6);
@@ -617,7 +617,7 @@ body.zoom-ouvert{ overflow:hidden; }
   position:relative; display:block; height:120px; aspect-ratio:714 / 952; justify-self:center; text-decoration:none;
   background:url("reglements-livre.webp?v=3") center / 100% 100% no-repeat; box-shadow:2px 8px 12px rgba(0,0,0,.5);
 }
-.bb-m-livret b{ font-size:5.6px; } .bb-m-livret span{ font-size:16px; } .bb-m-livret small{ font-size:6px; }
+.bb-m-livret b{ font-size:7.5px; } .bb-m-livret span:not(.bb-etiquette){ font-size:10.5px; } .bb-m-livret small{ font-size:6px; }
 .bb-m-livret .bb-livret-clou{ display:none; }
 .bb-m-bois{
   width:100%; box-sizing:border-box; padding:16px 12px; display:grid; grid-template-columns:repeat(8, 1fr); gap:8px; border-radius:3px;
