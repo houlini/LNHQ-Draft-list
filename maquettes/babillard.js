@@ -773,6 +773,8 @@
     // Page « écran » ouverte dans le bureau des DG : c'est le bureau qui referme son gros plan.
     if(HOTE === 'bureau'){
       if(window.parent !== window) window.parent.postMessage({ lnhq: 'fermer' }, location.origin);
+      // Ouvert depuis une page de l'Espace DG : on y retourne (jamais vers le babillard).
+      else if(document.referrer && !/babillard\.html/.test(document.referrer)) history.go(-(profondeur() + 1));
       else location.href = PORTE;
       return;
     }

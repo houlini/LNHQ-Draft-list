@@ -255,3 +255,24 @@
    suffit ; seul (page ouverte directement) sur téléphone, les onglets passent sous la rangée de boutons. */
 .theme-ecran.dans-cadre .bb-retour{ display:none; }
 @media (max-width:600px){ .theme-ecran:not(.dans-cadre) .bb-sommaire{ margin-top:52px; } }
+
+/* =========================================================================
+   Objets en papier du bureau (?style=papier) : les feuilles du babillard, posées sur le bureau de bois
+   (pas de liège ni de lampes du babillard ici).
+   ========================================================================= */
+.theme-papier .bb-zoom{
+  border:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0, rgba(255,200,130,.22), transparent 70%) local,
+    repeating-linear-gradient(92deg, rgba(0,0,0,.08) 0 2px, transparent 2px 9px, rgba(255,210,160,.04) 9px 11px, transparent 11px 23px) local,
+    linear-gradient(180deg, #4a2514, #3a1c0f 60%, #2c140a);
+}
+.theme-papier .bb-zoom-lampes{ display:none; }
+.theme-papier .bb-zoom-ombre{ box-shadow:inset 0 0 90px rgba(0,0,0,.6); }
+.theme-papier.dans-cadre .bb-fermer, .theme-papier.dans-cadre .bb-retour{ display:none; }
+.theme-papier.dans-cadre.zoom-ouvert .bb-loupe{ right:16px; }
+.theme-papier.dans-cadre .bb-sommaire{ margin-inline:62px; }
+@media (max-width:600px){
+  .theme-papier.dans-cadre .bb-sommaire{ margin-inline:0 58px; }
+  .theme-papier:not(.dans-cadre) .bb-sommaire{ margin-top:52px; }
+}

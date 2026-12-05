@@ -1700,6 +1700,8 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
   const estDG = () => mode === 'dg' && !!equipe;
   // Écrans du bureau : les sections de la ligue (mêmes que le babillard), habillées en écrans. Jamais l'ancien site.
   const ECRAN = (id, p) => { const q = p ? new URLSearchParams(Object.entries(p).filter(([, v]) => v != null && v !== '')).toString() : ''; return 'maquettes/ecran.html#' + id + (q ? '?' + q : ''); };
+  // Objets en papier (calendrier mural, cahier, cartable) : la feuille du babillard, posée sur le bureau.
+  const PAPIER = (id, p) => ECRAN(id, p).replace('ecran.html#', 'ecran.html?style=papier#');
 
   async function charger(){
     const url = 'https://docs.google.com/spreadsheets/d/1YBEGww4PDPE2Tqn_vWrIgCbf7XMLhh6iJ9XSMoJDp38/gviz/tq?tqx=out:json&gid=1528349633&headers=0&t=' + Date.now();
@@ -4659,7 +4661,7 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
       const regl = r ? [el('p', null, r.titre), el('p', null, sansBalises(r.texte))] : [el('p', 'ce-vide', '—')];
       const params = el('dl', 'fiche-infos'); params.style.margin = '0';
       parametres.forEach(x => params.append(el('dt', null, x.libelle), el('dd', null, x.valeur)));
-      const lien = Object.assign(el('a', 'z-lien', 'Tous les règlements →'), { href: ECRAN('reglements') });
+      const lien = Object.assign(el('a', 'z-lien', 'Tous les règlements →'), { href: PAPIER('reglements') });
       grille.replaceChildren(papier('📅 Dates importantes', -1, ul), papier('📖 Règlement du jour', 1.2, ...regl, lien), papier('⚙️ Paramètres de la ligue', 0.6, params));
       grille.lastChild.style.gridColumn = '1 / -1';
     }).catch(() => grille.replaceChildren(el('p', 'ce-vide', 'Règlements indisponibles pour le moment.')));
@@ -4754,10 +4756,10 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
     return ({
       resultats: ['Résultats', ECRAN('resultats', { equipe })],
       meneurs: ['Stats des joueurs', ECRAN('stats')],
-      calendrier: ['Calendrier', ECRAN('calendrier')],
-      cartable: estDG() ? ['Alignement', DG + 'alignement.html'] : ['Alignement', ECRAN('equipe', { team: slug(equipe), vue: 'alignement' })],
-      effectif: ['Masse salariale', ECRAN('masse')],
-      reglements: ['Règlements', ECRAN('reglements')],
+      calendrier: ['Calendrier', PAPIER('calendrier')],
+      cartable: estDG() ? ['Alignement', DG + 'alignement.html'] : ['Alignement', PAPIER('equipe', { team: slug(equipe), vue: 'alignement' })],
+      effectif: ['Masse salariale', PAPIER('masse')],
+      reglements: ['Règlements', PAPIER('reglements')],
       ordinateur: ['Espace DG', DG],
       cellulaire: ['Enchères', ECRAN('encheres')],
       console: feuilleMatch(),
