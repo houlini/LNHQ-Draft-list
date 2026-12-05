@@ -1098,6 +1098,33 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .cart-nom.g{ color:#1a1a1a; }
 .cart-nom.vide{ color:#b02525; opacity:0.6; }
 .cart-ligne > i{ font:400 0.65cqw var(--ecrit); font-style:normal; color:#6c757d; }
+/* Rangées calées sur ce qui est imprimé dans la photo (mesuré sur bureau-dg-fond.webp), au lieu d'être
+   réparties à l'aveugle : chaque rangée est posée (bas de la boîte = ligne d'écriture) à --b de la hauteur
+   de la page. Les noms sont centrés dans leur colonne pour que les colonnes s'alignent d'une rangée à l'autre. */
+.bu-page.gauche, .bu-page.droite{ display:block; }
+.bu-page > *{ position:absolute; bottom:calc((1 - var(--b)) * 100%); height:1.15cqw; }
+.bu-page > .cart-titre{ height:auto; }
+.bu-page .cart-ligne{ align-items:end; }
+.bu-page .cart-nom{ text-align:center; line-height:1.15; }
+.bu-page .cart-nom:nth-child(n){ translate:none; }   /* l'inclinaison « à la main » reste, sans décalage vertical */
+/* Page de gauche : la patinoire va d'environ 16 % à 90 % de la hauteur ; titre au-dessus, 4 trios à intervalles égaux. */
+.bu-page.gauche > *{ left:0.8cqw; right:0.8cqw; }
+.bu-page.gauche > :nth-child(1){ --b:0.15; }
+.bu-page.gauche > :nth-child(2){ --b:0.36; }
+.bu-page.gauche > :nth-child(3){ --b:0.54; }
+.bu-page.gauche > :nth-child(4){ --b:0.72; }
+.bu-page.gauche > :nth-child(5){ --b:0.89; }
+/* Page de droite : lignes du formulaire à 21 %, 34 %, 55 %, 73 % et 91 % de la hauteur. Défense sur les 3 premières
+   lignes sous le titre ; « Gardiens » et les deux gardiens partagent la dernière ligne. */
+.bu-page.droite > *{ left:3.9cqw; right:1.3cqw; }
+.bu-page.droite > :nth-child(1){ --b:0.20; }
+.bu-page.droite > :nth-child(2){ --b:0.335; }
+.bu-page.droite > :nth-child(3){ --b:0.545; }
+.bu-page.droite > :nth-child(4){ --b:0.72; }
+/* Gardiens : pas de place pour un titre et deux noms sur la dernière ligne ; un « G » rouge dans la colonne des numéros. */
+.bu-page.droite > :nth-child(5){ display:none; }
+.bu-page.droite > :nth-child(6){ --b:0.895; }
+.bu-page.droite > :nth-child(6) > i::before{ content:'G'; color:#b02525; font-weight:700; }
 /* ---------- Cahier : règlements (étiquette de la couverture) ---------- */
 /* Écrit à la main directement sur l'étiquette de l'image (déformée en perspective, encre mêlée au papier). */
 .bu-cahier .bu-contenu{ inset:auto; left:0; top:0; width:6.4cqw; height:1.5cqw; transform-origin:0 0; display:flex; flex-direction:column; justify-content:center; align-items:center; overflow:visible; mix-blend-mode:multiply; line-height:1.05; }
