@@ -540,7 +540,40 @@
     ['stats', 'Stats'], ['equipes', 'Équipes'], ['transactions', 'Transactions'], ['agents', 'Agents libres'], ['encheres', 'Enchères'],
     ['repechage', 'Repêchage'], ['masse', 'Masse salariale'], ['dgs', 'DGs'], ['reglements', 'Règlements'], ['tv', 'TV']];
   const sommaire = $('zoomSommaire');
-  SOMMAIRE.forEach(([id, t]) => { const a = el('a', null, t); a.href = lien(id); a.dataset.section = id; sommaire.append(a); });
+  // Sections : chaque objet du babillard (ou du bureau) ouvre UNE section, regroupant des pages voisines.
+  // Le sommaire n'affiche que les onglets de la section ouverte ; pour changer de section, on revient
+  // au babillard. [id de page, onglet] ; sans onglet : page de la section ouverte par un lien (fiche de match…).
+  const GROUPES = HOTE === 'bureau' ? [
+    ['La Gazette', [['journal', 'La Gazette'], ['transactions', 'Transactions']]],
+    ['Le calendrier', [['calendrier', 'Calendrier'], ['resultats', 'Résultats'], ['match']]],
+    ['Statistiques', [['classement', 'Classement'], ['stats-equipes', 'Stats d’équipe'], ['stats', 'Stats des joueurs']]],
+    ['Les équipes', [['equipes', 'Les équipes'], ['equipe']]],
+    ['Le marché', [['encheres', 'Enchères'], ['agents', 'Agents libres'], ['repechage', 'Repêchage'], ['masse', 'Masse salariale']]],
+    ['La ligue', [['reglements', 'Règlements'], ['dgs', 'Répertoire des DG'], ['inscription', 'Inscription']]],
+    ['LNHQ TV', [['tv', 'LNHQ TV']]],
+  ] : [
+    ['La Gazette', [['journal', 'La Gazette'], ['transactions', 'Transactions']]],
+    ['Le calendrier', [['calendrier', 'Calendrier'], ['resultats', 'Résultats'], ['match']]],
+    ['Le classement', [['classement', 'Classement'], ['stats-equipes', 'Stats d’équipe']]],
+    ['Les stats des joueurs', [['stats', 'Stats des joueurs']]],
+    ['Les équipes', [['equipes', 'Les équipes'], ['equipe']]],
+    ['Le marché', [['agents', 'Agents libres'], ['encheres', 'Enchères'], ['repechage', 'Repêchage'], ['masse', 'Masse salariale']]],
+    ['La ligue', [['dgs', 'Répertoire des DG'], ['reglements', 'Règlements'], ['inscription', 'Inscription']]],
+    ['LNHQ TV', [['tv', 'LNHQ TV']]],
+  ];
+  const groupeDe = id => GROUPES.find(([, pages]) => pages.some(([p]) => p === id)) || null;
+  // Onglets de la section de la page id (aucun si la section n'a qu'une page).
+  function majSommaire(id, actif){
+    const g = groupeDe(id);
+    const onglets = g ? g[1].filter(([, t]) => t) : [];
+    sommaire.replaceChildren(...(onglets.length > 1 ? onglets.map(([p, t]) => {
+      const a = el('a', null, t); a.href = lien(p); a.dataset.section = p;
+      if(p === actif) a.setAttribute('aria-current', 'page');
+      return a;
+    }) : []));
+    sommaire.hidden = onglets.length < 2;
+    sommaire.setAttribute('aria-label', g ? 'Onglets : ' + g[0] : 'Onglets');
+  }
 
   // Adresse courante → { id, params }. Anciennes ancres Discord : #n-<id> (publication), #e-<id> (enchère).
   function lireAdresse(){
@@ -586,7 +619,8 @@
     const titre = def ? (typeof def.titre === 'function' ? def.titre(params) : def.titre) : 'Section';
     $('zoomTitre').textContent = titre;
     document.title = titre + (HOTE === 'bureau' ? ' — Bureau des DG' : ' — Babillard LNHQ');
-    sommaire.querySelectorAll('a').forEach(a => a.toggleAttribute('aria-current', a.dataset.section === (def && def.sommaire || id)));
+    const g = groupeDe(id);
+    majSommaire(id, g && g[1].some(([p, o]) => p === id && o) ? id : (def && def.sommaire || id));
     const dejaOuvert = !$('zoom').hidden;
     remplacer(el('p', 'bb-attente', 'On décroche la feuille…'));
     $('zoom').hidden = false; $('zoom').scrollTop = 0;
@@ -620,6 +654,13 @@
     if(!p.length) return;
     const dernier = p[p.length - 1];
     p.forEach(x => { if(x !== dernier) x.remove(); });
+    // Sections : les pages voisines sont dans les onglets, les autres sections se rejoignent par le babillard.
+    // On ne garde donc que les liens qui sortent du babillard (espace DG…).
+    dernier.querySelectorAll('a.bb-postit').forEach(a => {
+      const u = new URL(a.href, location.href);
+      if(u.origin === location.origin && u.pathname === ADRESSE) a.remove();
+    });
+    if(!dernier.querySelector('a')){ dernier.remove(); $('zoomLiens').replaceChildren(); return; }
     $('zoomLiens').replaceChildren(dernier);
   }).observe($('zoomCorps'), { childList: true, subtree: true });
   function cacher(){
@@ -934,6 +975,41 @@
       if(et) et.textContent = live.length ? 'En direct : ' + live.map(c => c.nom || c.chaine).join(', ') : 'LNHQ TV · personne en direct';
     });
   }
+  /* ---------- Ruban DEL de l'aréna, au bas des fenêtres (espace vide de la photo) ----------
+     Fait défiler les matchs du jour, puis les derniers résultats. Un clic ouvre le calendrier. */
+  const URL_FONDS = { x: 0, y: 0, w: 1536, h: 152 };   // couvre la bande des fenêtres de la photo (le bureau est derrière ce mur)
+  async function remplirRuban(){
+    const [liste, jours] = await Promise.all([pListe, pJours]);
+    const items = [];
+    const aujourd = jours.get(AUJ);
+    if(aujourd) aujourd.matchs.filter(m => !m.r).forEach(m => items.push(['auj', `${m.codeVisiteur} @ ${m.codeDomicile}`, heureTexte(m.heure || '')]));
+    liste.slice(0, 14).forEach(r => {
+      const fin = r.fin ? ' (' + (R.FINS[r.fin] || r.fin).replace(/prolongation/i, 'Prol.').replace(/tirs de barrage/i, 'T.B.') + ')' : '';
+      items.push(['final', `${r.visiteur} ${r.butsV} · ${r.domicile} ${r.butsD}`, fin]);
+    });
+    if(!items.length) return;
+    const piste = el('span', 'bb-ruban-piste');
+    const remplirPiste = () => items.forEach(([etiq, texte, extra]) => {
+      const s = el('span', 'bb-ruban-item');
+      s.append(el('b', null, etiq === 'final' ? 'FINAL' : 'AUJOURD’HUI'), document.createTextNode(' ' + texte + (extra ? ' ' + extra : '')));
+      piste.append(s);
+    });
+    remplirPiste(); remplirPiste();   // deux fois : la boucle du défilement est continue
+    piste.style.setProperty('--duree', Math.max(30, items.length * 5) + 's');
+    document.querySelectorAll('.bb-ruban-del').forEach(r => {
+      if(r.classList.contains('is-mur')){ const e = el('span', 'bb-ruban-ecran'); e.append(piste.cloneNode(true)); r.replaceChildren(e); }
+      else r.replaceChildren(piste.cloneNode(true));
+    });
+  }
+  (function(){
+    const b = el('a', 'bb-ruban-del is-mur bb-pos'); b.href = lien('calendrier'); b.setAttribute('aria-label', 'Ruban de l’aréna : matchs du jour et derniers résultats (ouvre le calendrier)');
+    Object.entries(URL_FONDS).forEach(([k, v]) => b.style.setProperty('--' + k, v));
+    $('scene').append(b);
+    const m = el('a', 'bb-ruban-del is-mobile'); m.href = lien('calendrier'); m.setAttribute('aria-label', b.getAttribute('aria-label'));
+    $('colonne').prepend(m);
+    remplirRuban().catch(() => {});
+  })();
+
   verifierDirect();
   setInterval(verifierDirect, 60000);
   document.addEventListener('visibilitychange', verifierDirect);

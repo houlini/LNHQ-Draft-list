@@ -94,30 +94,30 @@ a.bbl-dg-equipe:focus-visible, .bbl-dg-twitch:focus-visible{ outline:2px solid #
    ========================================================================= */
 .bbl-reg{ max-width:1180px; margin:6px auto 0; display:flex; flex-direction:column; align-items:center; gap:58px; }
 .bbl-reg-couv{
-  position:relative; display:block; width:min(300px, 66vw); aspect-ratio:408 / 527; padding:0; margin:0; border:0; cursor:pointer;
-  container-type:inline-size; background:url("reglements-livre.webp?v=1") center / contain no-repeat;
+  position:relative; display:block; width:min(300px, 66vw); aspect-ratio:714 / 952; padding:0; margin:0; border:0; cursor:pointer;
+  container-type:inline-size; background:url("reglements-livre.webp?v=3") center / contain no-repeat;
   filter:drop-shadow(-2px 4px 3px rgba(0,0,0,.45)) drop-shadow(6px 22px 18px rgba(20,8,0,.55));
   transition:translate .25s, rotate .25s;
 }
 .bbl-reg-couv:hover{ translate:0 -4px; rotate:-1deg; }
 .bbl-reg-couv:focus-visible{ outline:3px solid #ffd43b; outline-offset:6px; }
-/* Titre en dorure à chaud, au centre du cadre embossé. */
+/* Titre en dorure à chaud : « Livre des RÈGLEMENTS » dans l'encadré creux du cuir (27,5 % / 19,2 %, 41 % × 20 %
+   de l'image), puis LNHQ et la saison plus bas sur la couverture. */
 .bbl-reg-dorure{
-  position:absolute; left:17%; right:13%; top:14%; bottom:14%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.6cqi;
+  position:absolute; left:28.6%; width:43.1%; top:20.1%; height:20.5%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.2cqi;
   font-family:'Cinzel', Georgia, serif; font-weight:700; color:#e2bd62; text-align:center;
-  text-shadow:0 .3cqi 0 #4a0d08, 0 -.2cqi 0 rgba(255,240,190,.35), .3cqi .8cqi 1cqi rgba(0,0,0,.45);
+  text-shadow:0 .3cqi 0 #3a0a06, 0 -.2cqi 0 rgba(255,240,190,.35), .3cqi .8cqi 1cqi rgba(0,0,0,.45);
 }
-.bbl-reg-d1{ font-size:4.6cqi; letter-spacing:.3em; text-transform:uppercase; opacity:.9; }
-.bbl-reg-d2{ font-size:9.6cqi; letter-spacing:.06em; text-transform:uppercase; line-height:1; }
+.bbl-reg-d1{ font-size:3.2cqi; letter-spacing:.3em; text-transform:uppercase; opacity:.9; }
+.bbl-reg-d2{ font-size:4.9cqi; letter-spacing:.04em; text-transform:uppercase; line-height:1; white-space:nowrap; }
 .bbl-reg-filet{
-  width:46cqi; height:2.6cqi; margin:1cqi 0;
+  position:absolute; left:50%; top:150%; translate:-50% 0; width:46cqi; height:2.6cqi;
   background:radial-gradient(circle, #e2bd62 0 .9cqi, transparent 1cqi) center / 2.6cqi 2.6cqi no-repeat,
     linear-gradient(#e2bd62, #e2bd62) left center / 42% .45cqi no-repeat, linear-gradient(#e2bd62, #e2bd62) right center / 42% .45cqi no-repeat;
-  filter:drop-shadow(0 .3cqi 0 #4a0d08);
+  filter:drop-shadow(0 .3cqi 0 #3a0a06);
 }
-.bbl-reg-d3{ font-size:15cqi; letter-spacing:.12em; line-height:1; }
-.bbl-reg-d4{ margin-top:2cqi; font-size:4.6cqi; letter-spacing:.18em; text-transform:uppercase; }
-.bbl-reg-ouvrir{
+.bbl-reg-d3{ position:absolute; left:-60%; right:-60%; top:175%; font-size:15cqi; letter-spacing:.12em; line-height:1; }
+.bbl-reg-d4{ position:absolute; left:-60%; right:-60%; top:300%; font-size:4.2cqi; letter-spacing:.18em; text-transform:uppercase; }.bbl-reg-ouvrir{
   position:absolute; left:50%; top:calc(100% + 12px); translate:-50% 0; white-space:nowrap; padding:3px 14px; rotate:-2deg;
   background:rgba(246,236,196,.95); box-shadow:0 2px 6px rgba(0,0,0,.35); font:700 16px var(--main); color:#2a2622;
 }

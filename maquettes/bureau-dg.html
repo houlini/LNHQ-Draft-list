@@ -710,6 +710,24 @@ body{ overflow-x:hidden; }
 @media (min-width:900px) and (max-aspect-ratio:1672/941){
   .bu-scene{ width:100vw; }
 }
+/* Entrée dans le bureau : jamais l'ancien site. Ni son en-tête, ni le bandeau « maquette », ni la bande
+   orange : pendant le chargement et le choix d'équipe, on voit déjà le bureau, flou et sombre. */
+.app > site-header, .app > .ce-maquette{ display:none !important; }
+html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
+  background:linear-gradient(rgba(6,9,13,.72), rgba(6,9,13,.88)), url("maquettes/bureau-dg-fond.webp?v=5") center / cover fixed, #06090d;
+}
+.app:has(.bu-scene[hidden]):not(:has(.bu-pile:not([hidden]))) > .ce-bande{ background:transparent; border:0; box-shadow:none; }
+.app:has(.bu-scene[hidden]) > .ce-bande .ce-equipe-btn, .app:has(.bu-scene[hidden]) > .ce-bande .ce-seg{ background:rgba(255,255,255,.1); color:#fff; border-color:transparent; }
+.app:has(.bu-scene[hidden]) > .ce-bande .ce-seg button{ color:#fff; }
+.ce-chargement{ min-height:60vh; display:grid; place-items:center; font:600 18px 'Saira', system-ui, sans-serif; letter-spacing:.04em; color:#dbe4ef; }
+/* Choix d'équipe : même style que les écrans du bureau (carte claire, tuiles de logos). */
+.ce-modal{ background:#f4f7fb; color:#132032; border-radius:18px; box-shadow:0 0 0 10px #0b0f15, 0 0 0 11px #2b333e, 0 40px 90px rgba(0,0,0,.7); }
+.ce-modal::backdrop{ background:rgba(4,8,14,.6); backdrop-filter:blur(4px); }
+.ce-modal h2{ padding:22px 22px 4px; font:800 26px/1.1 'Saira Condensed', sans-serif; letter-spacing:.05em; color:#132032; }
+.ce-modal p{ padding:0 22px 12px; font:400 14px 'Saira', sans-serif; color:#5a6a7e; }
+.ce-modal-grille{ padding:8px 22px 24px; }
+.ce-modal-grille button{ border:0; border-radius:12px; background:#fff; box-shadow:0 0 0 1px #dde4ec; font:600 12.5px 'Saira', sans-serif; color:#132032; }
+.ce-modal-grille button:hover, .ce-modal-grille button:focus-visible{ background:#e6f0ff; box-shadow:0 0 0 2px #0b5fd6; transform:translateY(-2px); outline:none; }
 
 /* ---------- Zones : survol = l'objet s'illumine + étiquette ---------- */
 /* Pas de cadre : une copie de la photo, plus lumineuse et fondue sur les bords, se pose sur l'objet
@@ -4140,6 +4158,14 @@ body{ overflow-x:hidden; }
     ['transactions.html', '🔁', 'Transactions'], ['ratings.html', '📊', 'Ratings NHL 27'], ['profil.html', '🪪', 'Ma fiche DG'], ['publier.html', '✏️', 'Publier une nouvelle'],
   ];
 
+  // Administration (admins seulement) : ajoutée par /api/moi ; en maquette locale, ?admin pour la voir.
+  function ajouterAdmin(){
+    if(APPS_DG.some(a => a[0] === 'admin.html')) return;
+    APPS_DG.push(['admin.html', '🛡️', 'Administration']);
+    APPS_MOBILE_DG.push(['admin.html', '🛡️', 'Admin', '#c92a2a']);
+  }
+  if(new URLSearchParams(location.search).has('admin')) setTimeout(ajouterAdmin);
+
   // Paramètres de l'annexe A utiles au cartable : effectif min/max, limite d'espoirs, plancher salarial.
   async function limitesLigue(){
     const { parametres } = await chargerReglements().catch(() => ({ parametres: [] }));
@@ -5065,6 +5091,9 @@ body{ overflow-x:hidden; }
       const r = await fetch('/api/moi', { cache: 'no-store', credentials: 'same-origin' });
       if(!r.ok) return '';
       const m = await r.json();
+      // Admin (case « Annonces » de l'onglet ACCES, comme l'accueil de l'Espace DG) : la page Administration
+      // apparaît dans l'ordinateur et dans les apps du téléphone.
+      if(m && m.ok && m.annonces) ajouterAdmin();
       const code = String((m && m.ok && m.code) || '').toUpperCase();
       return EQUIPES.has(code) ? code : '';
     }catch(e){ return ''; }

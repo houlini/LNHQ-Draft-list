@@ -86,15 +86,37 @@
   const nettoyerLignes = rows => rows.map(r => (Array.isArray(r) ? r : []).map(x => String(x == null ? '' : x).trim()));
   function lireHoraire(rows){
     const games = [];
+    let periode = 0;
     rows.forEach(r => {
+      // Chaque ligne d'en-tête (« Time » en colonne C) ouvre une nouvelle période
+      // (même règle que LNHQ_GARDIENS.lireCalendrier) ; elle n'a pas de date : pas un match.
+      if((r[2] || '').toLowerCase() === 'time'){ periode++; return; }
       const date = (r[1] || '').slice(0, 10), away = r[3] || '';
-      // Les lignes d'en-tête (« Time » en colonne C) n'ont pas de date : ignorées.
       if(!estIso(date) || !away) return;
       games.push({ num: r[0] || '', date, heure: r[2] || '', away, home: r[8] || '', cv: G.code(away), cd: G.code(r[8]),
-        sv: r[5] || '', sd: r[6] || '', note: r[13] || '', semaine: lundi(date) });
+        sv: r[5] || '', sd: r[6] || '', note: r[13] || '', semaine: lundi(date), periode: Math.max(1, periode) });
     });
+    // Périodes : { num, debut, fin } ; numéro de période d'un match et d'une journée.
+    const periodeDe = new Map(), periodeJour = new Map();
+    games.forEach(g => { periodeDe.set(String(g.num), g.periode); if(!periodeJour.has(g.date)) periodeJour.set(g.date, g.periode); });
     // 2e gardien : périodes (lignes « Time » du calendrier).
-    return { games, matchsG: G.lireCalendrier(rows) };
+    return { games, matchsG: G.lireCalendrier(rows), periodes: G.periodes(games), periodeDe, periodeJour };
+  }
+  // Étiquette « P5 » (numéro de période ; texte complet pour les lecteurs d'écran).
+  function etiqPer(n, cls){
+    const t = el('span', 'bbsa-p' + (cls ? ' ' + cls : ''));
+    t.title = 'Période ' + n + ' (2e gardien)';
+    const v = el('span', null, 'P' + n); v.setAttribute('aria-hidden', 'true');
+    t.append(v, el('span', 'bbsa-cache', 'Période ' + n));
+    return t;
+  }
+  // « 10:32 » → secondes, « 62 % » → 62 ; sinon null.
+  function valeurStat(x){
+    const s = String(x == null ? '' : x).trim(), t = /^(\d+):(\d{2})$/.exec(s);
+    if(t) return +t[1] * 60 + +t[2];
+    if(s === '') return null;
+    const f = parseFloat(s.replace('%', '').replace(',', '.'));
+    return isNaN(f) ? null : f;
   }
   async function telechargerHoraire(){
     const r = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=out:json&gid=${GID}&headers=0&t=${Date.now()}`, { cache: 'no-store' });
@@ -300,9 +322,10 @@
   }
 
   /* =========================================================================
-     CALENDRIER : calendrier mural à spirale (vue Mois / vue Semaines),
+     CALENDRIER : calendrier mural à spirale (vue Périodes par défaut / Mois / Semaines),
      choix d'équipe, encadré du 2e gardien, soumission d'un résultat.
-     Adresse : #calendrier?equipe=MTL&vue=semaines&semaine=2026-12-07 | &mois=2026-12&jour=2026-12-05
+     Adresse : #calendrier?equipe=MTL&vue=periodes&periode=5 | &vue=semaines&semaine=2026-12-07
+               | &vue=mois&mois=2026-12&jour=2026-12-05 (sans vue : semaine → Semaines, mois/jour → Mois)
      ========================================================================= */
   let calNettoyer = null, calGen = 0;
   const MOIS = B.MOIS;
@@ -343,7 +366,10 @@
     const pv = params.get('vue');
     const etat = {
       equipe: codeValide(params.get('equipe')),
-      vue: pv === 'semaines' || (pv !== 'mois' && params.has('semaine')) ? 'semaines' : 'mois',
+      // Vue par défaut : les périodes. Les anciens liens (semaine=…, mois=…, jour=…) gardent leur vue.
+      vue: ['periodes', 'mois', 'semaines'].includes(pv) ? pv
+        : params.has('semaine') ? 'semaines' : (params.has('mois') || params.has('jour')) ? 'mois' : 'periodes',
+      periode: /^\d+$/.test(params.get('periode') || '') ? Number(params.get('periode')) : 0,
       semaine: params.get('semaine') || '',
       mois: /^\d{4}-\d{2}$/.test(params.get('mois') || '') ? params.get('mois') : '',
       jour: estIso(params.get('jour')) ? params.get('jour') : '',
@@ -367,7 +393,7 @@
     btnEq.setAttribute('aria-haspopup', 'dialog');
     const vues = el('div', 'bbsa-vues');
     vues.setAttribute('role', 'group'); vues.setAttribute('aria-label', 'Affichage du calendrier');
-    [['mois', 'Mois'], ['semaines', 'Semaines']].forEach(([k, l]) => vues.append(bouton('', l, 'vue-' + k, () => {
+    [['periodes', 'Périodes'], ['mois', 'Mois'], ['semaines', 'Semaines']].forEach(([k, l]) => vues.append(bouton('', l, 'vue-' + k, () => {
       if(etat.vue === k) return;
       etat.vue = k; maj();
     })));
@@ -430,7 +456,8 @@
     function ecrire(){
       const p = { equipe: etat.equipe };
       if(etat.vue === 'semaines'){ p.vue = 'semaines'; p.semaine = etat.semaine; }
-      else{ p.mois = etat.mois; p.jour = etat.jour; }
+      else if(etat.vue === 'mois'){ p.vue = 'mois'; p.mois = etat.mois; p.jour = etat.jour; }
+      else{ p.vue = 'periodes'; p.periode = etat.periode || ''; }
       B.majParams(p);
     }
     function maj(){ rendre(); ecrire(); }
@@ -466,16 +493,21 @@
       js.setAttribute('aria-hidden', 'true');
       ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].forEach(x => js.append(el('span', null, x)));
       const grille = el('div', 'kz-grille bbsa-grille');
+      const debuts = new Set(h.periodes.map(p => p.debut));
       casesDuMois(etat.mois).forEach(c => {
         if(!c){ grille.append(el('span', 'kz-case hors')); return; }
         const liste = (jours.get(c.date) || []).slice().sort(parHeure);
         const joues = liste.filter(x => estJoue(x, res)).length;
-        const b = bouton('kz-case' + (c.date < a ? ' passe' : '') + (c.date === a ? ' auj' : '') + (liste.length && joues === liste.length ? ' fini' : ''),
+        // Période de la journée (matchs de la ligue) ; 1er jour d'une période : trait en marge.
+        const per = h.periodeJour.get(c.date);
+        const b = bouton('kz-case' + (c.date < a ? ' passe' : '') + (c.date === a ? ' auj' : '') + (liste.length && joues === liste.length ? ' fini' : '')
+          + (per && debuts.has(c.date) ? ' bbsa-p-debut' : ''),
           null, 'jour-' + c.date, () => { etat.jour = c.date; maj(); });
         b.disabled = !liste.length;
         b.setAttribute('aria-pressed', String(c.date === etat.jour));
         b.append(el('span', 'd', c.jour));
-        let lab = cap(fLong.format(parse(c.date)));
+        if(per) b.append(etiqPer(per, 'bbsa-p-case'));
+        let lab = cap(fLong.format(parse(c.date))) + (per ? ', période ' + per + (debuts.has(c.date) ? ' (début)' : '') : '');
         if(!liste.length) lab += ' : aucun match';
         else if(etat.equipe){
           // Équipe choisie : l'adversaire du jour (@ = à l'étranger) et le score.
@@ -506,7 +538,10 @@
       const bas = [];
       const duJour = jours.get(etat.jour);
       if(duJour){
-        bas.push(el('h3', 'kz-jour', fLong.format(parse(etat.jour)) + (etat.jour === a ? ' · aujourd’hui' : '')));
+        const hj = el('h3', 'kz-jour', fLong.format(parse(etat.jour)) + (etat.jour === a ? ' · aujourd’hui' : ''));
+        const pj = h.periodeJour.get(etat.jour);
+        if(pj) hj.append(' ', etiqPer(pj));
+        bas.push(hj);
         const ul = el('ul', 'bbsa-ms');
         duJour.slice().sort(parHeure).forEach(x => ul.append(ligneMatch(x, ctx())));
         bas.push(ul);
@@ -556,22 +591,161 @@
         const suivi = restants === nb ? '' : restants === 0 ? ' · tous joués' : ` · ${restants} restant${s(restants)}`;
         const sec = el('section', 'bbsa-sem');
         const t = el('h3', 'bbsa-sem-titre', 'Semaine ' + (D.semaines.indexOf(sem) + 1));
-        t.append(el('span', null, `${etiquetteSemaine(sem)} · ${nb} match${s(nb)}${suivi}`));
-        const grille = el('div', 'bbsa-jours');
-        [...jours.entries()].sort((p, q) => p[0].localeCompare(q[0])).forEach(([date, l]) => {
-          const j = el('div', 'bbsa-jour' + (date === a ? ' auj' : ''));
-          const jt = el('h4', 'bbsa-jour-tete');
-          jt.append(el('span', 'n', fLong.format(parse(date)) + (date === a ? ' · aujourd’hui' : '')), el('span', 'c', l.length + ' match' + s(l.length)));
-          const ul = el('ul', 'bbsa-ms');
-          l.slice().sort(parHeure).forEach(x => ul.append(ligneMatch(x, ctx())));
-          j.append(jt, ul);
-          grille.append(j);
-        });
-        sec.append(t, grille);
+        // Période(s) de la semaine (une semaine peut chevaucher deux périodes).
+        const ps = [...new Set(liste.map(x => x.periode))].sort((x, y) => x - y);
+        const txtPer = ps.length > 1 ? ` · Périodes ${ps.slice(0, -1).join(', ')} et ${ps[ps.length - 1]}` : ps.length ? ` · Période ${ps[0]}` : '';
+        t.append(el('span', null, `${etiquetteSemaine(sem)} · ${nb} match${s(nb)}${suivi}${txtPer}`));
+        sec.append(t, grilleJours(jours, a));
         return sec;
       });
       if(!choisis.length) blocs.push(el('p', 'kz-vide', etat.equipe ? 'Aucun match de cette équipe cette semaine.' : 'Aucun match cette semaine.'));
       corps.replaceChildren(...blocs);
+    }
+
+    // Journées (Map date → matchs) : une carte par jour, matchs classés par heure (vues Semaines et Périodes).
+    function grilleJours(jours, a){
+      const grille = el('div', 'bbsa-jours');
+      [...jours.entries()].sort((p, q) => p[0].localeCompare(q[0])).forEach(([date, l]) => {
+        const j = el('div', 'bbsa-jour' + (date === a ? ' auj' : ''));
+        const jt = el('h4', 'bbsa-jour-tete');
+        const n = el('span', 'n', fLong.format(parse(date)) + (date === a ? ' · aujourd’hui' : ''));
+        const per = h.periodeJour.get(date);
+        if(per) n.append(' ', etiqPer(per));
+        jt.append(n, el('span', 'c', l.length + ' match' + s(l.length)));
+        const ul = el('ul', 'bbsa-ms');
+        l.slice().sort(parHeure).forEach(x => ul.append(ligneMatch(x, ctx())));
+        j.append(jt, ul);
+        grille.append(j);
+      });
+      return grille;
+    }
+
+    // Vue Périodes : un bloc par période (celle choisie est ouverte ; par défaut la période courante).
+    function rendrePeriodes(D){
+      const a = auj(), pers = h.periodes;
+      if(!pers.length){
+        nav.replaceChildren();
+        corps.replaceChildren(el('p', 'kz-vide', 'Aucune période au calendrier.'));
+        return;
+      }
+      // Période courante : celle d'aujourd'hui, sinon la prochaine (après la saison : la dernière).
+      const courante = pers.find(p => p.fin >= a) || pers[pers.length - 1];
+      if(!pers.some(p => p.num === etat.periode)) etat.periode = courante.num;
+      const dates = p => `${fCourt.format(parse(p.debut))} au ${fCourt.format(parse(p.fin))}`;
+      const idx = () => pers.findIndex(p => p.num === etat.periode);
+
+      // Navigation : ‹ période précédente · liste · période suivante › · Période courante
+      const sel = el('select', 'bbsa-sem-choix bbsa-per-choix');
+      sel.dataset.cle = 'periode'; sel.setAttribute('aria-label', 'Période');
+      pers.forEach(p => sel.append(new Option(`Période ${p.num} · ${dates(p)}` + (p === courante ? (p.debut <= a ? ' (en cours)' : ' (prochaine)') : ''), String(p.num))));
+      const prec = bouton('bbsa-fleche', '‹', 'per-prec', () => aller(pers[idx() - 1]));
+      prec.setAttribute('aria-label', 'Période précédente');
+      const suiv = bouton('bbsa-fleche', '›', 'per-suiv', () => aller(pers[idx() + 1]));
+      suiv.setAttribute('aria-label', 'Période suivante');
+      const cette = bouton('bbsa-ajd', 'Période courante', 'per-auj', () => aller(courante));
+      const majNav = () => {
+        const k = idx();
+        sel.value = String(etat.periode);
+        prec.disabled = k <= 0; suiv.disabled = k < 0 || k >= pers.length - 1;
+      };
+      sel.addEventListener('change', () => aller(pers.find(p => String(p.num) === sel.value)));
+      const ligneNav = el('div', 'bbsa-sem-nav bbsa-per-nav');
+      ligneNav.append(prec, sel, suiv, cette);
+      nav.replaceChildren(ligneNav);
+      majNav();
+      function aller(p){
+        if(!p) return;
+        etat.periode = p.num;
+        // Naviguer referme les autres blocs ouverts.
+        corps.querySelectorAll('.bbsa-per[open]').forEach(d => { d.open = false; });
+        maj();
+        // La période choisie est ouverte : on la fait voir si elle est hors de l'écran.
+        const blk = corps.querySelector('#bbsa-per-' + p.num);
+        if(blk && blk.closest('.bbsa-per-passees')) blk.closest('.bbsa-per-passees').open = true;
+        if(blk){
+          const r = blk.getBoundingClientRect();
+          if(r.top < 0 || r.top > innerHeight - 120) blk.scrollIntoView({ block: 'start', behavior: reduit.matches ? 'auto' : 'smooth' });
+        }
+      }
+
+      // Matchs de chaque période (équipe choisie, le cas échéant).
+      // Blocs déjà ouverts par le lecteur (redessin après des données fraîches) : restent ouverts.
+      const ouverts = new Set([...corps.querySelectorAll('.bbsa-per[open]')].map(d => d.id));
+      const parPer = new Map();
+      D.filtres.forEach(x => { if(!parPer.has(x.periode)) parPer.set(x.periode, []); parPer.get(x.periode).push(x); });
+      const blocs = pers.map(p => {
+        const liste = parPer.get(p.num) || [], nb = liste.length;
+        const joues = liste.filter(x => estJoue(x, res)).length;
+        const det = el('details', 'bbsa-per' + (p === courante ? ' courante' : '') + (p.fin < a ? ' passee' : ''));
+        det.id = 'bbsa-per-' + p.num;
+        det.open = p.num === etat.periode || ouverts.has(det.id);
+        const som = el('summary', 'bbsa-per-som');
+        som.dataset.cle = 'per-' + p.num;
+        const txt = el('div', 'bbsa-per-txt');
+        const t = el('h3', 'bbsa-per-titre');
+        t.append(el('span', 'bbsa-per-num', 'Période ' + p.num), el('span', 'bbsa-per-dates', 'du ' + dates(p)));
+        if(p === courante) t.append(el('span', 'bbsa-per-badge', p.debut <= a ? 'En cours' : 'Prochaine'));
+        else if(p.fin < a) t.append(el('span', 'bbsa-per-badge fini', 'Terminée'));
+        const info = el('p', 'bbsa-per-info');
+        if(!nb) info.textContent = etat.equipe ? 'Aucun match de cette équipe' : 'Aucun match';
+        else{
+          info.append(el('b', null, `${nb} match${s(nb)}`), ` · ${joues} joué${s(joues)} · ${nb - joues} à jouer`);
+          if(joues === nb) info.append(el('span', 'bbsa-per-ok', ' ✓'));
+        }
+        txt.append(t, info);
+        // 2e gardien de la période : l'équipe choisie (déclaré ou non), sinon le compte des déclarations.
+        if(p.debut <= a){
+          const g2 = el('p', 'bbsa-per-gar');
+          if(etat.equipe){
+            const d = decl[etat.equipe + '|' + p.num];
+            g2.append(badge2eG(), ' ', d ? `déclaré · ${B.dateCourte(d.date)} vs ${d.adversaire}` : p.fin < a ? 'non déclaré' : 'à déclarer');
+            if(!d) g2.classList.add(p.fin < a ? 'manque' : 'a-faire');
+          }else{
+            const n = B.CODES.filter(c => decl[c + '|' + p.num]).length;
+            g2.append(badge2eG(), ` ${n} / ${B.CODES.length} équipes déclarées`);
+          }
+          txt.append(g2);
+        }
+        const chev = el('span', 'bbsa-per-chev', '▾'); chev.setAttribute('aria-hidden', 'true');
+        som.append(txt, chev);
+        det.append(som);
+        // Contenu construit à la première ouverture (toute la saison serait trop lourde d'un coup).
+        const remplir = () => {
+          if(det.dataset.rempli) return;
+          det.dataset.rempli = '1';
+          const c = el('div', 'bbsa-per-corps');
+          if(nb){
+            const jours = new Map();
+            liste.forEach(x => { if(!jours.has(x.date)) jours.set(x.date, []); jours.get(x.date).push(x); });
+            c.append(grilleJours(jours, a));
+          }else c.append(el('p', 'kz-vide', etat.equipe ? 'Aucun match de cette équipe dans cette période.' : 'Aucun match dans cette période.'));
+          det.append(c);
+        };
+        if(det.open) remplir();
+        // Ouvert par le lecteur (clic ou clavier sur le résumé) : ce bloc devient la période choisie.
+        som.addEventListener('click', () => { if(!det.open) det.dataset.parLecteur = '1'; });
+        det.addEventListener('toggle', () => {
+          if(!det.open) return;
+          remplir();
+          if(!det.dataset.parLecteur) return;
+          delete det.dataset.parLecteur;
+          // Adresse et navigation à jour, sans tout redessiner.
+          if(etat.periode !== p.num){ etat.periode = p.num; majNav(); ecrire(); }
+        });
+        return det;
+      });
+      // La période courante et les suivantes d'abord ; les périodes terminées sont rangées dessous, dans un bloc replié.
+      const box = el('div', 'bbsa-pers');
+      const finies = blocs.filter((b, i) => pers[i].fin < a && pers[i] !== courante), aVenir = blocs.filter(b => !finies.includes(b));
+      box.append(...aVenir);
+      if(finies.length){
+        const arch = el('details', 'bbsa-per-passees');
+        arch.open = finies.some(b => b.open);
+        const s2 = el('summary', 'bbsa-per-passees-som', `Périodes terminées (${finies.length})`);
+        arch.append(s2, ...finies);
+        box.append(arch);
+      }
+      corps.replaceChildren(box);
     }
 
     function rendre(){
@@ -586,7 +760,9 @@
         // Matchs joués / à jouer de la saison (de l'équipe choisie, le cas échéant).
         const joues = D.filtres.filter(x => estJoue(x, res)).length, aJouer = D.filtres.length - joues;
         compte.textContent = `${joues} match${s(joues)} joué${s(joues)} · ${aJouer} à jouer`;
-        if(etat.vue === 'semaines') rendreSemaines(D); else rendreMois(D);
+        if(etat.vue === 'semaines') rendreSemaines(D);
+        else if(etat.vue === 'mois') rendreMois(D);
+        else rendrePeriodes(D);
         const p = B.postits([['Résultats →', lien('resultats', { equipe: etat.equipe })], ['Classement →', lien('classement')]]);
         pied.replaceWith(p); pied = p;
       });
@@ -680,7 +856,13 @@
       champ('Date au calendrier', date ? cap(fLong.format(parse(date))) : ''),
       champ('Heure prévue', g ? B.heureTexte(g.heure) : ''),
       champ('Joué le', joue ? cap(fJourCourt.format(joue)) + ', ' + fHeure.format(joue) : ''),
-      champ('Période (2e gardien)', mg ? 'Période ' + mg.periode : ''));
+      champ('Période (2e gardien)', mg ? [(() => {
+        // Mène à cette période dans le calendrier.
+        const a = el('a', 'bbsa-fm-per', 'Période ' + mg.periode);
+        a.href = lien('calendrier', { vue: 'periodes', periode: mg.periode });
+        a.title = 'Voir la période ' + mg.periode + ' au calendrier';
+        return a;
+      })()] : ''));
 
     // Les deux équipes et la fin du match.
     const nomDe = (code, plein) => plein || nomEq(code);
@@ -727,9 +909,8 @@
       const tr = el('tr');
       const nm = el('th', null, st.nom); nm.scope = 'row';
       tr.append(el('td', null, a), nm, el('td', null, b));
-      // Part du visiteur (0 à 1) pour les barres comparées de l'habillage écran. « 10:32 » → secondes, « 62 % » → 62.
-      const n = x => { const s = String(x).trim(), t = /^(\d+):(\d{2})$/.exec(s); if(t) return +t[1] * 60 + +t[2]; const f = parseFloat(s.replace('%', '').replace(',', '.')); return isNaN(f) ? null : f; };
-      const x = n(a), y = n(b);
+      // Part du visiteur (0 à 1) pour les barres comparées de l'habillage écran.
+      const x = valeurStat(a), y = valeurStat(b);
       if(x != null && y != null && x >= 0 && y >= 0 && x + y > 0) tr.style.setProperty('--part', (x / (x + y)).toFixed(3));
       tb.append(tr);
     });
@@ -784,26 +965,73 @@
     const texte = fLong.format(parse(cle));
     return cle === iso(a) ? ['Aujourd’hui', texte] : cle === iso(hier) ? ['Hier', texte] : [cap(texte), ''];
   }
-  function ficheRes(r, deux, avecJour){
+  // Stats clés montrées sur la fiche (si les deux valeurs sont inscrites), avec un libellé court.
+  const STATS_FICHE = [['tirs', 'Tirs'], ['mises', 'Mises en échec'], ['attaque', 'Temps d’attaque']];
+  const FINS_LONG = { PROL: 'prolongation', TB: 'tirs de barrage' };
+  // Fiche cartonnée d'un résultat : n° du match, période, photo, équipes (logo + nom court),
+  // score (gagnant en gras), fin (prol. / T.B.), 2 ou 3 stats comparées, dates. Mène à la feuille de match.
+  function ficheRes(r, deux, avecJour, periode){
     const a = el('a', 'bbsa-fiche');
     a.href = lien('match', { num: r.match });
     a.dataset.cle = 'fiche-' + r.match;
-    const f = B.domFiche(r);
-    f.querySelectorAll('.fi-ligne').forEach((l, k) => {
-      const c = k ? r.domicile : r.visiteur;
+    const f = el('div', 'bbsa-fi' + (r.fin ? ' a-fin' : ''));
+    // En-tête : MATCH 123 · P5 · 📷
+    const tete = el('div', 'bbsa-fi-tete');
+    tete.append(el('span', 'bbsa-fi-num', 'Match ' + r.match));
+    const marques = el('span', 'bbsa-fi-marques');
+    if(periode) marques.append(etiqPer(periode, 'bbsa-fi-per'));
+    if(r.photo){
+      const ph = el('span', 'bbsa-fi-photo', '📷');
+      ph.title = 'Photo de l’écran de fin de match soumise';
+      ph.setAttribute('aria-hidden', 'true');
+      marques.append(ph);
+    }
+    tete.append(marques);
+    f.append(tete);
+    // Les deux équipes : logo, nom court, badge 2e G, buts.
+    const gV = r.butsV > r.butsD, gD = r.butsD > r.butsV;
+    [[r.visiteur, r.butsV, gV, 'v'], [r.domicile, r.butsD, gD, 'd']].forEach(([c, b, g, cote]) => {
+      const l = el('div', 'bbsa-fi-ligne ' + cote + (g ? ' gagne' : ''));
+      l.title = nomEq(c) || c;
+      const i = logo(c); i.alt = '';
+      l.append(i, el('span', 'bbsa-fi-nom', SURNOMS[c] || nomEq(c) || c));
       if(deux.has(r.match + '|' + c)) l.append(badge2eG('bbsa-fi-2eg'));
+      l.append(el('span', 'bbsa-fi-score', String(b)));
+      f.append(l);
     });
+    // Fin du match : « Final », ou tampon « Final · prolongation / tirs de barrage ».
+    f.append(el('div', 'bbsa-fi-final', 'Final' + (r.fin ? ' · ' + FINS_LONG[r.fin] : '')));
+    // Stats clés comparées (la plus forte des deux en gras).
+    const stats = STATS_FICHE.map(([cle, nom]) => {
+      const p = (r.stats && r.stats[cle]) || ['', ''];
+      return { cle, nom, v: String(p[0]).trim(), d: String(p[1]).trim() };
+    }).filter(x => x.v !== '' && x.d !== '');
+    if(stats.length){
+      const box = el('div', 'bbsa-fi-stats');
+      stats.forEach(x => {
+        const nv = valeurStat(x.v), nd = valeurStat(x.d);
+        const ligne = el('div', 'bbsa-fi-st');
+        ligne.append(el('span', 'vv' + (nv != null && nd != null && nv > nd ? ' plus' : ''), x.v),
+          el('span', 'nm', x.nom),
+          el('span', 'vd' + (nv != null && nd != null && nd > nv ? ' plus' : ''), x.d));
+        // Part du visiteur (barre comparée de l'habillage écran).
+        if(nv != null && nd != null && nv >= 0 && nd >= 0 && nv + nd > 0) ligne.style.setProperty('--part', (nv / (nv + nd)).toFixed(3));
+        box.append(ligne);
+      });
+      f.append(box);
+    }
     // Pied : date du calendrier, et l'heure (et le jour, si une équipe est choisie) où il a été joué.
-    const vieux = f.querySelector('.fi-date');
-    if(vieux) vieux.remove();
     const pied = el('div', 'bbsa-fi-pied');
     const cal = el('span', 'bbsa-fi-cal'); cal.append(el('small', null, 'Calendrier'), B.dateCourte(r.date));
     pied.append(cal);
     if(r.joue){ const j = el('span', 'bbsa-fi-joue'); j.append(el('small', null, avecJour ? fJourCourt.format(r.joue) : 'Joué'), fHeure.format(r.joue)); pied.append(j); }
     f.append(pied);
-    const fin = r.fin ? ` (${R.FINS[r.fin]})` : '';
-    a.setAttribute('aria-label', `Match nº ${r.match} · calendrier : ${B.dateCourte(r.date)} — ${nomEq(r.visiteur)} ${r.butsV}, ${nomEq(r.domicile)} ${r.butsD}, final${fin}`
+    const fin = r.fin ? ` (${FINS_LONG[r.fin]})` : '';
+    a.setAttribute('aria-label', `Match nº ${r.match}${periode ? ', période ' + periode : ''} · calendrier : ${B.dateCourte(r.date)} — `
+      + `${nomEq(r.visiteur) || r.visiteur} ${r.butsV}, ${nomEq(r.domicile) || r.domicile} ${r.butsD}, final${fin}`
       + [r.visiteur, r.domicile].filter(c => deux.has(r.match + '|' + c)).map(c => ` · 2e gardien ${c}`).join('')
+      + (stats.length ? ' · ' + stats.map(x => `${x.nom.toLowerCase()} ${x.v} à ${x.d}`).join(', ') : '')
+      + (r.photo ? ' · photo de fin de match' : '')
       + (r.joue ? ` · joué ${fJourCourt.format(r.joue)} à ${fHeure.format(r.joue)}` : '') + ' — voir la feuille de match');
     a.title = 'Voir les stats du match';
     a.append(f);
@@ -837,9 +1065,12 @@
     let pied = el('div');
     racine.append(bande, corps, pied);
 
+    // Période de chaque match : lue dans le calendrier (s'il est déjà chargé ; sinon redessin à son arrivée).
+    const periodeDe = r => horaire ? horaire.periodeDe.get(String(r.match)) : undefined;
     const mur = (l, avecJour) => {
       const m = el('div', 'bb-mur fiches bbsa-mur');
-      l.forEach((r, i) => m.append(B.epinglee('fiche', 91, 131, ficheRes(r, deux, avecJour), i)));
+      // Fiche cartonnée à hauteur libre (le contenu varie : stats présentes ou non).
+      l.forEach((r, i) => m.append(B.epinglee('fiche', 150, 100, ficheRes(r, deux, avecJour, periodeDe(r)), i, true)));
       return m;
     };
     function rendre(focusDe){
@@ -886,6 +1117,8 @@
       rendre();
     });
     rendre();
+    // Calendrier pas encore chargé (première visite) : les numéros de période arrivent ensuite.
+    if(!horaire) chargerHoraire().then(() => { if(gen === resGen && racine.isConnected) rendre(); }).catch(() => {});
 
     // Nouveaux résultats : rafraîchis chaque minute (sauf onglet caché).
     const tic = async () => {

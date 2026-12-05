@@ -16,6 +16,8 @@
   /* Liège : grains clairs et foncés sur fond orangé, couleurs mesurées sur la photo du babillard. */
   --liege-couleur:#a8662f;
   --liege:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .14 0 0 0 0 .04 2.2 0 0 0 -1.05'/%3E%3C/filter%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .72 0 0 0 0 .45 0 2.4 0 0 -1.25'/%3E%3C/filter%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.06' numOctaves='2' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .24 0 0 0 0 .08 0 0 .7 0 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='%23a8662f'/%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E") 0 0 / 260px 260px;
+  /* 2e couche de liège (autre graine, autre taille, en partie transparente) : casse la répétition visible du motif de 260 px. */
+  --liege-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='413' height='413'%3E%3Cfilter id='v' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .17 0 0 0 0 .05 0 0 0 1.6 -.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E") 97px 41px / 413px 413px;
   /* Fibres du papier, plus marquées en gros plan. */
   --fibre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.04 .9' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .18 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
 }
@@ -258,7 +260,7 @@ body.zoom-ouvert{ overflow:hidden; }
     radial-gradient(ellipse 22% 520px at 50% 0, rgba(255,196,112,.5), transparent 75%) local,
     radial-gradient(ellipse 22% 520px at 82% 0, rgba(255,196,112,.5), transparent 75%) local,
     linear-gradient(180deg, transparent 40%, rgba(40,15,0,.35)) local,
-    var(--liege) local, var(--liege-couleur);
+    var(--liege-b) local, var(--liege) local, var(--liege-couleur);
 }
 /* Ombre du cadre sur le liège (reste en place pendant le défilement). */
 .bb-zoom-ombre{ position:fixed; inset:0; z-index:9; pointer-events:none; box-shadow:inset 0 0 70px rgba(25,10,0,.75), inset 0 0 220px rgba(25,10,0,.35); }
@@ -513,7 +515,7 @@ body.zoom-ouvert{ overflow:hidden; }
 /* Livre des règlements (cuir rouge, titre en dorure) posé sur une petite tablette du pilier */
 .bb-o-livret{
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.12cqw; padding-left:.35cqw;
-  background:url("reglements-livre.webp?v=1") center / 100% 100% no-repeat; filter:brightness(.78) saturate(.9);
+  background:url("reglements-livre.webp?v=3") center / 100% 100% no-repeat; filter:brightness(.78) saturate(.9);
   box-shadow:.12cqw .3cqw .45cqw rgba(0,0,0,.55);
 }
 .bb-o-livret b, .bb-o-livret span, .bb-o-livret small, .bb-m-livret b, .bb-m-livret span, .bb-m-livret small{
@@ -606,7 +608,7 @@ body.zoom-ouvert{ overflow:hidden; }
 .bb-m-lettres span{ min-height:10px; font:700 10px/1 'Courier New', monospace; letter-spacing:.1em; color:#e9e7df; }
 .bb-m-livret{
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; height:120px; aspect-ratio:408 / 527; justify-self:center; padding-left:6px; text-decoration:none;
-  background:url("reglements-livre.webp?v=1") center / 100% 100% no-repeat; box-shadow:2px 8px 12px rgba(0,0,0,.5);
+  background:url("reglements-livre.webp?v=3") center / 100% 100% no-repeat; box-shadow:2px 8px 12px rgba(0,0,0,.5);
 }
 .bb-m-livret b{ font-size:9px; } .bb-m-livret span{ font-size:16px; } .bb-m-livret small{ font-size:8px; }
 .bb-m-livret .bb-livret-clou{ display:none; }
@@ -643,14 +645,15 @@ body.zoom-ouvert{ overflow:hidden; }
 .bb-zoom-liens .bb-postit{ padding:7px 14px 8px; font-size:16px; box-shadow:0 5px 10px rgba(0,0,0,.35); }
 .bb-zoom-liens + .bb-fermer + .bb-zoom-corps{ padding-top:14px; }
 .bb-retour{
-  position:absolute; left:clamp(10px, 2vw, 24px); top:12px; pointer-events:auto; cursor:pointer; border:0; border-radius:3px; padding:7px 14px;
+  /* Fixé en haut à gauche, par-dessus les lampes (comme le ✕ à droite) : la ligne du titre ne perd plus de place. */
+  position:fixed; left:clamp(14px, 2.2vw, 30px); top:14px; z-index:110; pointer-events:auto; cursor:pointer; border:0; border-radius:3px; padding:7px 14px;
   font:700 14px/1 'Cinzel', Georgia, serif; letter-spacing:.06em; color:#4d3410; text-shadow:0 1px 0 rgba(255,236,170,.7);
   background:linear-gradient(135deg, #8a6a2a, #e6c470 32%, #a47f32 58%, #f0d58b 80%, #8a6a2a); box-shadow:0 4px 10px rgba(0,0,0,.5), inset 0 0 0 1px rgba(80,55,15,.5);
 }
 .bb-retour:hover{ filter:brightness(1.1); }
 .bb-retour:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
 @media (max-width:600px){
-  .bb-zoom-barre{ padding:58px 12px 4px; }
+  .bb-zoom-barre{ padding:8px 12px 4px; }
   .bb-retour{ top:10px; font-size:13px; padding:7px 11px; }
   .bb-sommaire{ padding-inline:16px 10px; margin-inline:0 104px; }   /* la loupe et le ✕ sont en haut à droite : les onglets s'arrêtent avant */
   .bb-sommaire a{ font-size:13px; }
@@ -711,3 +714,57 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
 .bb-ch-t small{ font:12.5px var(--machine); color:#6a5f55; }
 .bb-ch-aide{ margin:12px 4px; font:700 15px var(--main); color:#7a6f65; }
 @media (max-width:899px){ .bb-loupe{ top:8px; right:12px; width:42px; height:42px; } body.zoom-ouvert .bb-loupe{ right:68px; } }
+
+/* Enseigne « En direct » : clignote comme un néon tant qu'un match LNHQ est diffusé (sinon éteinte). */
+@keyframes bb-neon{ 0%, 46%, 54%, 100%{ filter:none; } 50%{ filter:brightness(.45) saturate(.6); } }
+.bb-o-enseigne.is-allume, .bb-m-enseigne.is-allume{ animation:bb-neon 1.1s steps(1, end) infinite; }
+@media (prefers-reduced-motion: reduce){ .bb-o-enseigne.is-allume, .bb-m-enseigne.is-allume{ animation:none; } }
+/* Sections : les liens vers une autre section disparaissent (on y va par le babillard). */
+.bbs-onglet.is-lien{ display:none; }
+
+/* =========================================================================
+   Ruban DEL de l'aréna : vu à travers les fenêtres du haut (défile les matchs du jour et les résultats)
+   ========================================================================= */
+.bb-ruban-del{
+  z-index:2; display:flex; align-items:center; overflow:hidden; text-decoration:none; border-radius:.15cqw;
+  background:
+    radial-gradient(circle, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 46%) 0 0 / .26cqw .26cqw,
+    linear-gradient(#0b0705, #160d07);
+  box-shadow:0 0 0 .12cqw #2a1a0e, 0 0 1.4cqw rgba(255,150,40,.25), inset 0 0 .8cqw rgba(0,0,0,.9);
+  font:800 1.2cqw/1 'Orbitron', 'Saira Condensed', monospace; letter-spacing:.08em; color:#ffb547;
+  text-shadow:0 0 .3cqw rgba(255,160,50,.9), 0 0 .9cqw rgba(255,120,20,.45);
+}
+.bb-ruban-del:hover, .bb-ruban-del:focus-visible{ filter:brightness(1.25); outline:none; box-shadow:0 0 0 .18cqw #ffb547, 0 0 1.6cqw rgba(255,150,40,.45); }
+.bb-ruban-piste{ display:inline-flex; flex:none; gap:3cqw; padding-left:2cqw; white-space:nowrap; animation:bb-defile var(--duree, 60s) linear infinite; }
+.bb-ruban-item b{ color:#ff5a3c; text-shadow:0 0 .3cqw rgba(255,70,40,.9); margin-right:.5cqw; }
+@keyframes bb-defile{ to{ transform:translateX(-50%); } }
+.bb-ruban-del:hover .bb-ruban-piste{ animation-play-state:paused; }
+/* Sur la scène : la bande des fenêtres de la photo est recouverte d'un mur de bois (le bureau des DG est
+   derrière ce mur, pas l'aréna), avec un grand panneau DEL encastré. */
+.bb-ruban-del.is-mur{
+  border-radius:0; padding:1.1cqw 2.2cqw 1.6cqw; box-sizing:border-box; align-items:stretch;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.55), transparent 18%, transparent 82%, rgba(0,0,0,.6)),
+    repeating-linear-gradient(90deg, transparent 0 24.6cqw, rgba(0,0,0,.35) 24.6cqw 24.8cqw, rgba(255,220,180,.06) 24.8cqw 25cqw),
+    linear-gradient(90deg, #2b1309, #4a2414 30%, #3b1b0e 70%, #2a1208);
+  box-shadow:inset 0 -.5cqw .6cqw -.3cqw rgba(0,0,0,.6);
+  text-shadow:none; font-size:0;
+}
+.bb-ruban-del.is-mur::before{ content:none; }
+.bb-ruban-del.is-mur > .bb-ruban-ecran{
+  flex:1; display:flex; align-items:center; overflow:hidden; border-radius:.25cqw;
+  background:radial-gradient(circle, rgba(0,0,0,0) 45%, rgba(0,0,0,.6) 46%) 0 0 / .3cqw .3cqw, linear-gradient(#0b0705, #150c07);
+  box-shadow:0 0 0 .25cqw #1a0d06, 0 0 0 .4cqw #6b4a1c, 0 .6cqw 1.2cqw rgba(0,0,0,.7), inset 0 0 1.2cqw rgba(0,0,0,.9), 0 0 2.4cqw rgba(255,150,40,.18);
+  font:800 2.6cqw/1 'Orbitron', 'Saira Condensed', monospace; letter-spacing:.08em; color:#ffb547;
+  text-shadow:0 0 .4cqw rgba(255,160,50,.9), 0 0 1.2cqw rgba(255,120,20,.45);
+}
+.bb-ruban-del.is-mur .bb-ruban-piste{ gap:6cqw; padding-left:4cqw; }
+.bb-ruban-del.is-mur:hover, .bb-ruban-del.is-mur:focus-visible{ filter:none; box-shadow:inset 0 -.5cqw .6cqw -.3cqw rgba(0,0,0,.6); }
+.bb-ruban-del.is-mur:hover > .bb-ruban-ecran, .bb-ruban-del.is-mur:focus-visible > .bb-ruban-ecran{ filter:brightness(1.2); box-shadow:0 0 0 .25cqw #1a0d06, 0 0 0 .4cqw #ffb547, 0 0 2.4cqw rgba(255,150,40,.4); }
+/* Téléphone : bande en haut de la colonne. */
+.bb-ruban-del.is-mobile{ display:none; }
+.bb-mobile .bb-ruban-del.is-mobile{ display:flex; position:relative; height:30px; margin:0 0 14px; border-radius:4px; font-size:12.5px; }
+.bb-mobile .bb-ruban-del.is-mobile{ background:radial-gradient(circle, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 46%) 0 0 / 3px 3px, linear-gradient(#0b0705, #160d07); box-shadow:0 0 0 2px #2a1a0e, 0 4px 10px rgba(0,0,0,.5); }
+.bb-mobile .bb-ruban-piste{ gap:28px; padding-left:16px; }
+.bb-mobile .bb-ruban-item b{ margin-right:6px; }
+@media (prefers-reduced-motion: reduce){ .bb-ruban-piste{ animation:none; } }

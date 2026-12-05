@@ -60,6 +60,8 @@
 .theme-ecran .bb-fermer:hover, .theme-ecran .bb-loupe:hover{ filter:none; background:#223044; }
 /* Dans le panneau du bureau : le ✕ du bureau suffit. */
 .theme-ecran.dans-cadre .bb-fermer{ display:none; }
+/* Dans le bureau, la photo du bureau est déjà derrière le panneau : pas de 2e copie de la photo, un fond d'écran uni. */
+.theme-ecran.dans-cadre .bb-zoom{ background:radial-gradient(ellipse 80% 50% at 50% 0, rgba(60,120,220,.16), transparent 70%), linear-gradient(#0d131b, #080b10); }
 .theme-ecran.dans-cadre.zoom-ouvert .bb-loupe{ right:16px; }
 .theme-ecran.dans-cadre .bb-sommaire{ margin-inline:62px; }
 @media (max-width:600px){ .theme-ecran.dans-cadre .bb-sommaire{ margin-inline:0 58px; } }
@@ -248,3 +250,8 @@
 .theme-ecran .bbsa-cl .bbsa-cl-table .bbsa-cl-diff.pos{ color:var(--e-vert); }
 .theme-ecran .bbsa-cl .bbsa-cl-table .bbsa-cl-diff.neg{ color:var(--e-rouge); }
 .theme-ecran .bbsa-cl-note{ border-top:1px solid var(--e-ligne); font:400 13px/1.6 var(--ui); color:var(--e-doux); }
+
+/* « ← Bureau » est fixé en haut à gauche (comme sur le babillard) : dans le panneau du bureau, le ✕ du bureau
+   suffit ; seul (page ouverte directement) sur téléphone, les onglets passent sous la rangée de boutons. */
+.theme-ecran.dans-cadre .bb-retour{ display:none; }
+@media (max-width:600px){ .theme-ecran:not(.dans-cadre) .bb-sommaire{ margin-top:52px; } }

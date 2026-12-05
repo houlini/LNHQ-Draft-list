@@ -220,6 +220,57 @@
 .theme-ecran .bbsa-jour.auj .bbsa-jour-tete{ color:var(--e-accent); border-color:var(--e-ligne); }
 @media (max-width:600px){ .theme-ecran .bbsa-sem-titre{ font-size:20px; } .theme-ecran .bbsa-sem-titre span{ font-size:13px; } }
 
+/* Étiquette de période « P5 » : puce d'interface */
+.theme-ecran .bbsa-p{
+  padding:0 6px; border:0; border-radius:999px; background:#eef2f7; color:var(--e-doux);
+  font:700 10.5px/1.6 var(--ui); letter-spacing:.04em;
+}
+.theme-ecran .kz-case .bbsa-p-case{ top:6px; right:6px; }
+.theme-ecran .kz-case:disabled .bbsa-p-case{ opacity:1; color:#6b7a8c; background:#f1f4f8; }
+.theme-ecran .kz-case.bbsa-p-debut{ box-shadow:inset 3px 0 0 var(--e-accent); }
+.theme-ecran .kz-case.bbsa-p-debut[aria-pressed="true"]{ box-shadow:inset 3px 0 0 var(--e-accent), inset 0 0 0 2px var(--e-accent); }
+.theme-ecran .kz-case.bbsa-p-debut .bbsa-p-case{ color:#fff; background:var(--e-accent); }
+.theme-ecran .kz-jour .bbsa-p{ padding:1px 8px; font-size:12px; letter-spacing:.06em; color:var(--e-accent-fonce); background:var(--e-accent-doux); }
+.theme-ecran .bbsa-jour-tete .bbsa-p{ font-size:10px; }
+@media (max-width:600px){
+  .theme-ecran .kz-case .bbsa-p-case{ top:3px; right:3px; padding:0 3px; font-size:8.5px; }
+}
+
+/* Vue Périodes : cartes repliables */
+.theme-ecran .bbsa-pers{ gap:10px; }
+.theme-ecran .bbsa-per{
+  border:0; border-radius:14px; background:var(--e-carte); box-shadow:0 0 0 1px var(--e-ligne), 0 2px 6px rgba(20,40,70,.06);
+}
+.theme-ecran .bbsa-per.passee:not([open]){ background:#f9fbfd; }
+.theme-ecran .bbsa-per.courante{ border:0; background:var(--e-carte); box-shadow:0 0 0 2px var(--e-accent), 0 6px 18px rgba(11,95,214,.16); }
+.theme-ecran .bbsa-per-som{ padding:12px 14px; border-radius:14px; }
+.theme-ecran .bbsa-per-som:hover{ background:#f3f7fd; }
+.theme-ecran .bbsa-per-num{ font:800 20px/1.15 var(--ui-titre); letter-spacing:.06em; text-transform:uppercase; color:var(--e-texte); }
+.theme-ecran .bbsa-per.courante .bbsa-per-num{ color:var(--e-accent); background:none; }
+.theme-ecran .bbsa-per-dates{ font:500 14px var(--ui); color:var(--e-doux); }
+.theme-ecran .bbsa-per-badge{
+  padding:1px 9px; border:0; border-radius:999px; font:700 11px/1.5 var(--ui); letter-spacing:.08em; color:#fff; background:var(--e-accent);
+}
+.theme-ecran .bbsa-per-badge.fini{ color:var(--e-doux); background:#eef2f7; }
+.theme-ecran .bbsa-per-info{ font:500 13px/1.4 var(--ui); color:var(--e-doux); }
+.theme-ecran .bbsa-per-info b{ font-weight:700; color:var(--e-texte); }
+.theme-ecran .bbsa-per-ok{ color:var(--e-vert); }
+.theme-ecran .bbsa-per-gar{ font:500 13px/1.4 var(--ui); color:var(--e-doux); }
+.theme-ecran .bbsa-per-gar.a-faire{ font-weight:600; color:var(--e-accent-fonce); }
+.theme-ecran .bbsa-per-gar.manque{ font-weight:600; color:var(--e-rouge); }
+/* Chevron : rotate est neutralisé par ecran.css, on passe par transform. */
+.theme-ecran .bbsa-per-chev{
+  display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:#eef2f7;
+  font:600 15px var(--ui); color:var(--e-doux); transition:transform .2s;
+}
+.theme-ecran .bbsa-per[open] .bbsa-per-chev{ transform:rotate(180deg); }
+.theme-ecran .bbsa-per-corps{ padding:12px 12px 14px; border-top:1px solid var(--e-ligne); background:var(--e-fond); border-radius:0 0 14px 14px; }
+@media (max-width:600px){
+  .theme-ecran .bbsa-per-som{ padding:10px; }
+  .theme-ecran .bbsa-per-num{ font-size:18px; }
+  .theme-ecran .bbsa-per-corps{ padding:10px 8px 12px; }
+}
+
 /* Fenêtre de choix d'équipe : feuille de logos → grille d'appli */
 .theme-ecran .bbsa-choix{
   border-radius:16px; color:var(--e-texte); background:var(--e-fond);
@@ -275,6 +326,8 @@
 .theme-ecran .bbsa-fm-champ{ gap:3px; padding:8px 12px 9px; border-radius:10px; background:#fff; box-shadow:0 0 0 1px var(--e-ligne); }
 .theme-ecran .bbsa-fm-champ .lab{ color:var(--e-doux); }
 .theme-ecran .bbsa-fm-champ .val{ min-height:24px; padding:0; border:0; font:600 15.5px/1.35 var(--ui); color:var(--e-texte); }
+.theme-ecran .bbsa-fm-per{ color:var(--e-accent); text-decoration:none; }
+.theme-ecran .bbsa-fm-per:hover{ color:var(--e-accent-fonce); text-decoration:underline; }
 
 /* Le pointage : bandeau sombre de diffusion, chiffres DEL */
 .theme-ecran .bbsa-fm-match{
@@ -387,8 +440,7 @@
 .theme-ecran .bbsa-res-jour-titre span{ font:500 13px var(--ui); letter-spacing:.02em; text-transform:none; color:#b8c6d8; }
 
 /* Mur de fiches → grille de tuiles de score */
-.theme-ecran .bb-mur.fiches.bbsa-mur{ grid-template-columns:repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap:12px; padding-top:0; }
-@media (max-width:420px){ .theme-ecran .bb-mur.fiches.bbsa-mur{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; } }
+.theme-ecran .bb-mur.fiches.bbsa-mur{ grid-template-columns:repeat(auto-fill, minmax(min(100%, 236px), 1fr)); gap:12px; padding-top:0; align-items:stretch; }
 .theme-ecran .bbsa-mur > .bb-epingle{ display:flex; }
 .theme-ecran .bbsa-mur .bb-epingle > .bb-feuille.is-fiche{
   flex:1; min-width:0; aspect-ratio:auto; border-radius:12px; background:var(--e-carte);
@@ -397,28 +449,46 @@
 .theme-ecran .bbsa-mur .bb-feuille.is-fiche > .bb-contenu{ display:block; position:static; height:100%; overflow:visible; background:none; }
 .theme-ecran .bb-epingle:has(.bbsa-fiche:hover) > .bb-feuille.is-fiche{ box-shadow:0 0 0 2px var(--e-accent), 0 12px 26px rgba(0,0,0,.45); }
 .theme-ecran .bbsa-fiche{ border-radius:12px; }
-.theme-ecran .bbsa-fiche .fi{ padding:10px 12px 10px; font-family:var(--ui); color:var(--e-texte); }
-.theme-ecran .bbsa-fiche .fi-num{
-  height:auto; padding:0 64px 7px 0; border-bottom:1px solid var(--e-ligne); text-align:left;
-  font:700 11px/1.4 var(--ui); letter-spacing:.1em; color:var(--e-doux);
+.theme-ecran .bbsa-fi{ height:100%; box-sizing:border-box; padding:10px 12px 10px; font-family:var(--ui); color:var(--e-texte); }
+/* En-tête : MATCH 123 à gauche, puces période et photo à droite */
+.theme-ecran .bbsa-fi-tete{ min-height:22px; padding-bottom:7px; border-bottom:1px solid var(--e-ligne); }
+.theme-ecran .bbsa-fi-num{ font:700 11px/1.4 var(--ui); letter-spacing:.1em; color:var(--e-doux); text-shadow:none; }
+.theme-ecran .bbsa-fi-per{ padding:0 7px; color:var(--e-accent-fonce); background:var(--e-accent-doux); }
+.theme-ecran .bbsa-fi-photo{
+  display:grid; place-items:center; width:22px; height:18px; border-radius:999px; background:#eef2f7; font-size:11px; filter:none;
 }
-/* Tampon PROL. / T.B. → badge de mention */
-.theme-ecran .bbsa-fiche .fi-tampon{
-  top:9px; right:10px; padding:1px 7px; border:0; border-radius:999px; mix-blend-mode:normal;
-  font:700 10.5px/1.45 var(--ui); letter-spacing:.06em; color:var(--e-accent-fonce); background:var(--e-accent-doux);
-}
-.theme-ecran .bbsa-fiche .fi-ligne{ gap:6px; margin-top:8px; opacity:1; }
-.theme-ecran .bbsa-fiche .fi-ligne + .fi-ligne{ margin-top:4px; }
-.theme-ecran .bbsa-fiche .fi-ligne img{ order:0; width:34px; height:34px; }
-.theme-ecran .bbsa-fiche .fi-ligne:not(.gagne) img{ opacity:.55; }
-.theme-ecran .bbsa-fiche .fi-score{ order:2; margin-left:auto; font:800 28px/1.1 var(--del); font-variant-numeric:tabular-nums; color:var(--e-doux); }
-.theme-ecran .bbsa-fiche .fi-ligne.gagne .fi-score{ color:var(--e-texte); }
+/* Équipes : logo, nom court (gagnant en gras), pointage DEL */
+.theme-ecran .bbsa-fi-ligne{ grid-template-columns:32px minmax(0, 1fr) auto auto; gap:8px; min-height:40px; border-bottom:0; color:var(--e-doux); }
+.theme-ecran .bbsa-fi-tete + .bbsa-fi-ligne{ margin-top:4px; }
+.theme-ecran .bbsa-fi-ligne img{ width:32px; height:32px; opacity:.55; }
+.theme-ecran .bbsa-fi-nom{ font:500 15px/1.2 var(--ui); color:var(--e-doux); }
+.theme-ecran .bbsa-fi-score{ font:800 26px/1.1 var(--del); font-variant-numeric:tabular-nums; color:#8695a8; text-decoration:none; }
+.theme-ecran .bbsa-fi-ligne.gagne img{ opacity:1; }
+.theme-ecran .bbsa-fi-ligne.gagne .bbsa-fi-nom{ font-weight:700; color:var(--e-texte); }
+.theme-ecran .bbsa-fi-ligne.gagne .bbsa-fi-score{ color:var(--e-texte); text-decoration:none; }
 .theme-ecran .bbsa-fi-2eg{
-  position:static; order:1; padding:1px 6px; border-radius:999px; background:var(--e-vert); color:#fff; box-shadow:none;
+  padding:1px 6px; border-radius:999px; background:var(--e-vert); color:#fff; box-shadow:none;
   font:700 10px/1.4 var(--ui); white-space:nowrap;
 }
+/* Fin : puce « Final », accent pour prolongation / tirs de barrage */
+.theme-ecran .bbsa-fi-final,
+.theme-ecran .bbsa-fi.a-fin .bbsa-fi-final{
+  align-self:flex-start; margin:6px 0 8px; padding:1px 9px; border:0; border-radius:999px; mix-blend-mode:normal;
+  font:700 10.5px/1.6 var(--ui); letter-spacing:.1em; text-transform:uppercase; color:var(--e-doux); background:#eef2f7;
+}
+.theme-ecran .bbsa-fi.a-fin .bbsa-fi-final{ color:var(--e-accent-fonce); background:var(--e-accent-doux); }
+/* Stats clés : valeurs de part et d'autre, barre comparée sous le libellé (--part posé par le JS) */
+.theme-ecran .bbsa-fi-stats{ margin-top:8px; padding:4px 8px; border-radius:10px; background:#f7f9fc; box-shadow:inset 0 0 0 1px #edf1f5; }
+.theme-ecran .bbsa-fi-st{ grid-template-columns:3.6em minmax(0, 1fr) 3.6em; align-items:center; padding:4px 0; border-bottom:1px solid #edf1f5; font:600 13.5px/1.3 var(--ui); font-variant-numeric:tabular-nums; color:var(--e-doux); }
+.theme-ecran .bbsa-fi-st:last-child{ border-bottom:0; }
+.theme-ecran .bbsa-fi-st .nm{ font:600 10px var(--ui); letter-spacing:.06em; color:var(--e-doux); }
+.theme-ecran .bbsa-fi-st .plus{ font-weight:700; color:var(--e-texte); }
+.theme-ecran .bbsa-fi-st[style*="--part"] .nm{
+  padding-bottom:6px;
+  background:linear-gradient(90deg, var(--e-accent) 0 calc(var(--part) * 100% - 1px), transparent 0 calc(var(--part) * 100% + 1px), #3b4a5e 0) 50% 100% / 100% 3px no-repeat;
+}
 .theme-ecran .bbsa-fi-pied{ gap:6px; margin-top:auto; padding-top:8px; border-top:1px solid #edf1f5; }
-.theme-ecran .bbsa-fiche .fi-ligne + .fi-ligne{ margin-bottom:10px; }
+.theme-ecran .bbsa-fi-stats{ margin-bottom:8px; }
 .theme-ecran .bbsa-fi-cal, .theme-ecran .bbsa-fi-joue{ font:600 12.5px/1.25 var(--ui); color:var(--e-texte); }
 .theme-ecran .bbsa-fi-pied small{ font:700 9.5px var(--ui); letter-spacing:.08em; color:var(--e-doux); }
 
@@ -432,6 +502,9 @@
 .theme-ecran .bbsa-res-vide p{ font:500 16px var(--ui); color:var(--e-doux); }
 
 @media (prefers-reduced-motion: reduce){
-  .theme-ecran :is(.bbsa-gar-chevron, .bbsa-ajd, .bbsa-soumettre, .bbsa-eq-btn, .kz-nav, .bbsa-fleche, .kz-case, .bbsa-choix-grille button, .bbsa-plus, .bb-postit),
+  .theme-ecran :is(.bbsa-gar-chevron, .bbsa-per-chev, .bbsa-ajd, .bbsa-soumettre, .bbsa-eq-btn, .kz-nav, .bbsa-fleche, .kz-case, .bbsa-choix-grille button, .bbsa-plus, .bb-postit),
   .theme-ecran .bbsa-mur .bb-epingle > .bb-feuille.is-fiche{ transition:none; }
 }
+
+.theme-ecran .bbsa-per-passees-som{ font:600 14px var(--ui); letter-spacing:.04em; text-transform:uppercase; color:var(--e-doux); }
+.theme-ecran .bbsa-per-passees-som::before{ color:var(--e-accent); }
