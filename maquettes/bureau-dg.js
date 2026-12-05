@@ -1913,6 +1913,11 @@
     });
   }
   new ResizeObserver(() => { ajusterPerspectives(); ajusterNoms(); }).observe($('scene'));
+  // Filet de sécurité : certains navigateurs retardent l'observateur (onglet en arrière-plan) ; on recalcule aussi
+  // au redimensionnement de la fenêtre et une fois les polices chargées.
+  let attentePersp = 0;
+  addEventListener('resize', () => { cancelAnimationFrame(attentePersp); attentePersp = requestAnimationFrame(() => { ajusterPerspectives(); ajusterNoms(); }); });
+  document.fonts.ready.then(() => { ajusterPerspectives(); ajusterNoms(); });
 
   // Données de l'équipe : stats de la saison, joueurs sous contrat, espace sous le plafond.
   const chargerStats = () => unefois('stats', () => window.LNHQ_STATS_JOUEUR.charger());

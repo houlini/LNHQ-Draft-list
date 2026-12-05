@@ -1109,7 +1109,7 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .bu-page .cart-nom:nth-child(n){ translate:none; }   /* l'inclinaison « à la main » reste, sans décalage vertical */
 /* Page de gauche : la patinoire va d'environ 16 % à 90 % de la hauteur ; titre au-dessus, 4 trios à intervalles égaux. */
 .bu-page.gauche > *{ left:0.8cqw; right:0.8cqw; }
-.bu-page.gauche > :nth-child(1){ --b:0.18; font-size:0.8cqw; }   /* titre : entre le haut de la page et la bande de la patinoire */
+.bu-page.gauche > :nth-child(1){ --b:0.18; font-size:0.8cqw; left:2.4cqw; right:1.2cqw; rotate:0deg; }   /* titre : le bord du papier est en biais, marge franche à gauche et pas d'inclinaison */
 .bu-page.gauche > :nth-child(2){ --b:0.36; }
 .bu-page.gauche > :nth-child(3){ --b:0.54; }
 .bu-page.gauche > :nth-child(4){ --b:0.72; }
