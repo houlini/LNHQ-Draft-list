@@ -53,9 +53,9 @@ body.zoom-ouvert{ overflow:hidden; }
 .bb-fond{ position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; pointer-events:none; }
 .bb-pos{ position:absolute; left:calc(var(--x) / 1536 * 100%); top:calc(var(--y) / 864 * 100%); width:calc(var(--w) / 1536 * 100%); height:calc(var(--h) / 864 * 100%); }
 
-/* Écran très large (21:9…) ou presque carré : remplir couperait le panneau DEL, les médaillons ou la porte.
+/* Écran ultra-large (21:9, plus large que 2,3:1) ou presque carré : remplir couperait le panneau DEL, les médaillons ou la porte.
    On montre alors la photo entière, le reste en bureau flou (comme le bureau des DG). */
-@media (min-aspect-ratio: 2/1), (max-aspect-ratio: 3/2){
+@media (min-aspect-ratio: 23/10), (max-aspect-ratio: 3/2){
   .bb-scene{ width:min(100vw, 100dvh * 1.7778); }
 }/* Une zone = un bouton qui porte une ou plusieurs feuilles. */
 .bb-zone{ --pin:.8cqw; z-index:2; padding:0; margin:0; border:0; background:none; font:inherit; color:inherit; text-align:left; cursor:pointer; }
@@ -759,7 +759,8 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
    derrière ce mur, pas l'aréna), avec un grand panneau DEL encastré. */
 .bb-ruban-del.is-mur{
   /* Les côtés de la photo peuvent dépasser de l'écran (16:10…) : le contenu du panneau reste dans la partie visible. */
-  border-radius:0; padding:3.4cqw max(2.4cqw, calc((100cqw - 100vw) / 2 + 1.6cqw)) 3.6cqw; box-sizing:border-box; align-items:stretch; gap:.8cqw;
+  border-radius:0; box-sizing:border-box; align-items:stretch; gap:.8cqw;
+  padding:max(3.4cqw, calc((56.25cqw - 100dvh) / 2 + 1.2cqw)) max(2.4cqw, calc((100cqw - 100vw) / 2 + 1.6cqw)) 2.6cqw;   /* le haut de la photo peut aussi dépasser (fenêtre plus large que 16:9) */
   background:
     linear-gradient(180deg, rgba(0,0,0,.55), transparent 18%, transparent 82%, rgba(0,0,0,.6)),
     repeating-linear-gradient(90deg, transparent 0 24.6cqw, rgba(0,0,0,.35) 24.6cqw 24.8cqw, rgba(255,220,180,.06) 24.8cqw 25cqw),
