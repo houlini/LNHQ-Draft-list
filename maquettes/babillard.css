@@ -866,3 +866,41 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
 .bb-ruban-eq{ display:inline-flex; align-items:center; gap:.35em; }
 .bb-ruban-eq img{ height:1.35em; width:auto; filter:saturate(.85) brightness(.92) drop-shadow(0 0 .12em rgba(255,170,80,.35)); }
 .bb-ruban-del.is-mobile .bb-ruban-eq img{ height:18px; }
+
+/* =========================================================================
+   Téléphone : un babillard pensé pour l'écran étroit (2 colonnes) et l'Espace DG comme une app
+   ========================================================================= */
+.bb-dock{ display:none; }
+@media (max-width:899px){
+  .bb-colonne{ display:grid; grid-template-columns:1fr 1fr; gap:26px 14px; padding:58px 14px 120px; }
+  .bb-colonne > *{ grid-column:1 / -1; }
+  .bb-titre-mobile{ justify-self:center; }
+  /* Les feuilles deux par deux ; la Gazette en pleine largeur. */
+  .bb-colonne > .bb-carte:not([data-zone="journal"]){ grid-column:auto; }
+  .bb-colonne > .bb-carte:not([data-zone="journal"]) .bb-ruban{ font-size:13.5px; padding:2px 10px; }
+  .bb-carte[data-zone="transactions"] .bb-feuille{ flex:0 0 80%; }
+  /* Fiches du marché : moins hautes qu'une fiche cartonnée, pour tenir deux par rangée. */
+  .bb-carte:is([data-zone="agents"], [data-zone="encheres"], [data-zone="repechage"], [data-zone="masse"]) .bb-feuille{ aspect-ratio:1.05; }
+  .bb-carte:is([data-zone="agents"], [data-zone="encheres"], [data-zone="repechage"], [data-zone="masse"]) .mc{ padding-top:7cqi; gap:2cqi; }
+  /* La ligue : TV, répertoire, règlements et l'affiche d'inscription sur la brique (2 × 2). */
+  .bb-m-brique{ grid-template-columns:repeat(2, 1fr); gap:16px; }
+  .bb-m-brique .bb-m-note{ rotate:2deg; min-height:110px; }
+  /* La barre de l'Espace DG : collée en bas, comme le raccourci d'une app. */
+  .bb-dock{
+    position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; gap:10px; align-items:stretch;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(rgba(22,14,9,.86), rgba(12,8,5,.96)); backdrop-filter:blur(8px);
+    box-shadow:0 -6px 20px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,220,160,.12);
+  }
+  body.zoom-ouvert .bb-dock{ display:none; }
+  .bb-dock a{ display:flex; align-items:center; gap:10px; border-radius:14px; text-decoration:none; }
+  .bb-dock a:focus-visible{ outline:3px solid #ffd43b; outline-offset:2px; }
+  .bb-dock-res{ flex:0 0 auto; padding:8px 12px; font:700 12.5px/1.15 system-ui, sans-serif; color:#fff; background:linear-gradient(#e8590c, #c2410c); box-shadow:0 4px 10px rgba(0,0,0,.4); }
+  .bb-dock-ico{ font-size:20px; }
+  .bb-dock-app{ flex:1; min-width:0; padding:7px 12px 7px 8px; color:#132032; background:linear-gradient(#ffffff, #e9eef5); box-shadow:0 4px 12px rgba(0,0,0,.45); }
+  .bb-dock-app img{ width:40px; height:40px; border-radius:10px; padding:3px; box-sizing:border-box; background:#0b1a2e; box-shadow:0 2px 6px rgba(0,0,0,.35); }
+  .bb-dock-app > span:not(.bb-dock-fl){ display:flex; flex-direction:column; min-width:0; }
+  .bb-dock-app b{ font:800 17px/1.1 'Saira Condensed', system-ui, sans-serif; letter-spacing:.04em; text-transform:uppercase; }
+  .bb-dock-app small{ font:500 12px system-ui, sans-serif; color:#5a6a7e; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bb-dock-fl{ margin-left:auto; font:700 26px/1 system-ui, sans-serif; color:#0b5fd6; }
+}

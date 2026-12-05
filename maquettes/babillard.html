@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="site.css?v=9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Kalam:wght@400;700&family=Special+Elite&family=UnifrakturMaguntia&family=Cinzel:wght@700&family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Orbitron:wght@800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Kalam:wght@400;700&family=Special+Elite&family=UnifrakturMaguntia&family=Cinzel:wght@700&family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Orbitron:wght@700;800&family=Saira+Condensed:wght@800&display=swap">
 <script src="site-nav.js?v=9"></script>
 <script src="resultats-donnees.js?v=6"></script>
 <script src="gardiens-donnees.js"></script>
@@ -21,7 +21,7 @@
 <script src="alignement.js?v=7"></script>
 <script src="encheres-donnees.js?v=6"></script>
 <link rel="stylesheet" href="alignement.css?v=5">
-<link rel="stylesheet" href="maquettes/babillard.css?v=27">
+<link rel="stylesheet" href="maquettes/babillard.css?v=29">
 <link rel="stylesheet" href="maquettes/babillard-nouvelles.css?v=3">
 <link rel="stylesheet" href="maquettes/babillard-saison.css?v=6">
 <link rel="stylesheet" href="maquettes/babillard-stats.css?v=2">
@@ -64,11 +64,12 @@
 <div class="bb-mobile">
   <div class="bb-colonne" id="colonne">
     <p class="bb-titre-mobile">Babillard LNHQ</p>
-    <a class="bb-entree" href="maquettes/bureau-dg.html">
-      <span class="bb-porte-mini" aria-hidden="true"></span>
-      <span class="bb-plaque-mobile">Bureau des DG<small>Entrer →</small></span>
-    </a>
   </div>
+  <!-- Téléphone : l'Espace DG est une app (le site DG sur téléphone a l'allure d'un cellulaire) ; raccourci toujours visible. -->
+  <nav class="bb-dock" aria-label="Espace des DG">
+    <a class="bb-dock-res" href="https://dg.lnhq.ca/resultat.html"><span class="bb-dock-ico" aria-hidden="true">📷</span><span>Soumettre<br>un résultat</span></a>
+    <a class="bb-dock-app" href="maquettes/bureau-dg.html"><img src="logo-lnhq.png" alt="" width="40" height="40"><span><b>Espace DG</b><small>Ouvrir l’app des DG</small></span><span class="bb-dock-fl" aria-hidden="true">›</span></a>
+  </nav>
 </div>
 
 <!-- Une feuille décrochée, en plein écran. -->
@@ -89,7 +90,7 @@
   <symbol id="trombone" viewBox="0 0 24 60"><path d="M8 22V9a4 4 0 0 1 8 0v37a6 6 0 0 1-12 0V15" fill="none" stroke="#c4cad2" stroke-width="2.6" stroke-linecap="round"/><path d="M8 22V9a4 4 0 0 1 8 0v37a6 6 0 0 1-12 0V15" fill="none" stroke="#7d848c" stroke-width=".8" stroke-linecap="round" transform="translate(.6 .6)"/></symbol>
 </svg>
 
-<script src="maquettes/babillard.js?v=20"></script>
+<script src="maquettes/babillard.js?v=21"></script>
 <script src="maquettes/babillard-nouvelles.js?v=2"></script>
 <script src="maquettes/babillard-saison.js?v=5"></script>
 <script src="maquettes/babillard-stats.js?v=2"></script>

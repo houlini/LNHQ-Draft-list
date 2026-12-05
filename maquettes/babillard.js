@@ -1017,15 +1017,7 @@
   // Téléphone : les mêmes objets, regroupés.
   (function objetsMobile(){
     const col = $('colonne');
-    const entree = col.querySelector('.bb-entree');
-    // Sur la porte : la fente à lettres (soumettre un résultat) et la note (inscription).
-    const porte = el('div', 'bb-m-porte');
-    OBJETS.filter(o => o.type === 'fente' || o.type === 'note').forEach(o => {
-      const a = el('a', `bb-m-${o.type}`); a.href = o.href; a.append(contenuObjet(o));
-      if(o.type === 'fente') a.append(el('span', 'bb-m-fente-texte', 'Soumettre un résultat'));
-      porte.append(a);
-    });
-    entree.after(porte);
+    // Plus de porte sur téléphone : l'Espace DG et « Soumettre un résultat » sont dans la barre du bas (.bb-dock).
     // Le marché : 4 post-its.
     const marche = el('section', 'bb-m-groupe');
     const pis = el('div', 'bb-m-postits');
@@ -1036,7 +1028,8 @@
     // Le mur de brique : TV, répertoire des DG, règlements.
     const mur = el('section', 'bb-m-groupe');
     const brique = el('div', 'bb-m-brique');
-    OBJETS.filter(o => ['enseigne', 'lettres', 'livret'].includes(o.type)).forEach(o => {
+    // + la note « On recrute » (inscription), qui était sur la porte.
+    OBJETS.filter(o => ['enseigne', 'lettres', 'livret', 'note'].includes(o.type)).forEach(o => {
       const a = el('a', `bb-m-${o.type}`); a.href = o.href; a.dataset.objet = o.id; a.append(contenuObjet(o)); brique.append(a);
     });
     mur.append(el('span', 'bb-ruban', 'La ligue'), brique);
