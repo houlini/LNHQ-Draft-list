@@ -11,7 +11,8 @@
   --main:'Kalam', 'Comic Sans MS', cursive;
   --marqueur:'Permanent Marker', 'Comic Sans MS', cursive;
   --journal:'Playfair Display', Georgia, serif;
-  --gothique:'UnifrakturMaguntia', 'Playfair Display', serif;
+  /* En-têtes de journal : Playfair Display très gras (l'ancienne police gothique était illisible). */
+  --gothique:'Playfair Display', Georgia, serif;
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.15 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   /* Liège : grains clairs et foncés sur fond orangé, couleurs mesurées sur la photo du babillard. */
   --liege-couleur:#a8662f;
@@ -121,7 +122,7 @@ body.zoom-ouvert{ overflow:hidden; }
    ========================================================================= */
 /* Journal */
 .jr{ height:100%; box-sizing:border-box; padding:3.2cqi 4.2cqi; display:flex; flex-direction:column; color:#221d18; }
-.jr-tete{ font:400 7.6cqi/1 var(--gothique); text-align:center; }
+.jr-tete{ font:900 7cqi/1 var(--gothique); letter-spacing:-.01em; text-align:center; }
 .jr-edition{ display:flex; justify-content:space-between; gap:2cqi; margin:1.4cqi 0 2cqi; padding:.7cqi 0; border-top:.9cqi double #3a2f25; border-bottom:.25cqi solid #3a2f25; font:italic 400 2.2cqi var(--journal); }
 .jr-corps{ flex:1; min-height:0; display:grid; grid-template-columns:56% 1fr; gap:3cqi; }
 .jr-photo{ display:block; width:100%; aspect-ratio:16 / 8.4; background:#cdb9a3; overflow:hidden; }
@@ -218,7 +219,7 @@ body.zoom-ouvert{ overflow:hidden; }
   .bb-outils{ opacity:1; }
 }
 .bb-colonne{ max-width:560px; margin:0 auto; padding:58px 16px 50px; display:flex; flex-direction:column; gap:34px; --pin:13px; }
-.bb-titre-mobile{ align-self:center; margin:0; padding:8px 20px 6px; background:linear-gradient(#f7ecd9, #ecdcc2); box-shadow:0 6px 14px rgba(0,0,0,.35); rotate:-1.5deg; font:400 34px/1 var(--gothique); color:#221d18; }
+.bb-titre-mobile{ align-self:center; margin:0; padding:8px 20px 6px; background:linear-gradient(#f7ecd9, #ecdcc2); box-shadow:0 6px 14px rgba(0,0,0,.35); rotate:-1.5deg; font:900 30px/1.05 var(--gothique); letter-spacing:-.01em; color:#221d18; }
 .bb-entree{
   display:flex; align-items:center; gap:14px; text-decoration:none; color:inherit;
 }
@@ -369,7 +370,7 @@ body.zoom-ouvert{ overflow:hidden; }
 .bb-postit:hover, .bb-postit:focus-visible{ rotate:0deg; }
 
 /* Journal (plein écran) */
-.jz-tete{ font:400 clamp(38px, 8vw, 78px)/1 var(--gothique); text-align:center; color:#1d1813; }
+.jz-tete{ font:900 clamp(32px, 7vw, 70px)/1 var(--gothique); letter-spacing:-.01em; text-align:center; color:#1d1813; }
 .jz-edition{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 14px; margin:12px 0 24px; padding:6px 0; border-top:4px double #2b241d; border-bottom:1px solid #2b241d; font:italic 14px var(--journal); }
 .jz-une{ display:grid; grid-template-columns:1.1fr 1fr; gap:26px; padding-bottom:24px; border-bottom:2px solid #2b241d; }
 .jz-photo{ display:block; width:100%; aspect-ratio:4 / 3; background:#cdb9a3; overflow:hidden; }
@@ -965,3 +966,9 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
 }
 .bb-m-reg-ico{ flex:none; font-size:38px; line-height:1; }
 .bb-zoom-barre .bb-ruban[hidden]{ display:none; }
+/* Téléphone : pas de bords de cadre sur les côtés en plein écran ; chaque feuille est centrée de la même façon d'une section à l'autre. */
+@media (max-width:900px){
+  .bb-zoom.a-plan, .bb-zoom.z-gauche, .bb-zoom.z-droite, .bb-zoom.z-porte{ border-inline-width:0; }
+  /* Une feuille très longue, même à peine inclinée, déborde sur le côté et « se déplace » selon sa longueur : droite sur téléphone. */
+  .bb-zoom .bb-grand{ rotate:none; }
+}
