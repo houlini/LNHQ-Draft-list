@@ -4812,7 +4812,9 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
         d.addEventListener('keydown', ev => { if(ev.key === 'Escape') fermerZoom(); });
       }catch(e){ /* autre domaine (dg.lnhq.ca) : la page garde son en-tête */ }
     });
-    $('zoomCorps').replaceChildren(barre, cadre);
+    // Écrans et feuilles du bureau (ecran.html) : ils ont déjà leur titre, et « Ouvrir la page » rouvrirait la même chose.
+    if(/maquettes\/ecran\.html/.test(url)){ cadre.classList.add('is-ecran'); $('zoomCorps').replaceChildren(cadre); }
+    else $('zoomCorps').replaceChildren(barre, cadre);
   }
   function ouvrirZoom(type, depuis, page){
     // Pages DG (dg.lnhq.ca) sans être connecté : ouvertes dans l'onglet, pas dans le panneau — la

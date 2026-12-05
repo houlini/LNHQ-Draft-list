@@ -62,9 +62,9 @@
 .theme-ecran.dans-cadre .bb-fermer{ display:none; }
 /* Dans le bureau, la photo du bureau est déjà derrière le panneau : pas de 2e copie de la photo, un fond d'écran uni. */
 .theme-ecran.dans-cadre .bb-zoom{ background:radial-gradient(ellipse 80% 50% at 50% 0, rgba(60,120,220,.16), transparent 70%), linear-gradient(#0d131b, #080b10); }
-.theme-ecran.dans-cadre.zoom-ouvert .bb-loupe{ right:16px; }
-.theme-ecran.dans-cadre .bb-sommaire{ margin-inline:62px; }
-@media (max-width:600px){ .theme-ecran.dans-cadre .bb-sommaire{ margin-inline:0 58px; } }
+.theme-ecran.dans-cadre.zoom-ouvert .bb-loupe{ right:64px; }   /* le ✕ du bureau est dans le coin */
+.theme-ecran.dans-cadre .bb-sommaire{ margin-inline:112px; }
+@media (max-width:600px){ .theme-ecran.dans-cadre .bb-sommaire{ margin-inline:0 106px; } }
 
 /* Liens vers les sections voisines : puces */
 .theme-ecran .bb-zoom-liens .bb-postit{
@@ -270,9 +270,9 @@
 .theme-papier .bb-zoom-lampes{ display:none; }
 .theme-papier .bb-zoom-ombre{ box-shadow:inset 0 0 90px rgba(0,0,0,.6); }
 .theme-papier.dans-cadre .bb-fermer, .theme-papier.dans-cadre .bb-retour{ display:none; }
-.theme-papier.dans-cadre.zoom-ouvert .bb-loupe{ right:16px; }
-.theme-papier.dans-cadre .bb-sommaire{ margin-inline:62px; }
+.theme-papier.dans-cadre.zoom-ouvert .bb-loupe{ right:64px; }
+.theme-papier.dans-cadre .bb-sommaire{ margin-inline:112px; }
 @media (max-width:600px){
-  .theme-papier.dans-cadre .bb-sommaire{ margin-inline:0 58px; }
+  .theme-papier.dans-cadre .bb-sommaire{ margin-inline:0 106px; }
   .theme-papier:not(.dans-cadre) .bb-sommaire{ margin-top:52px; }
 }

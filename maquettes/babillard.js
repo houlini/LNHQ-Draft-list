@@ -722,6 +722,7 @@
     remplacer(n);
     const src = source; source = null;
     if(def && def.apres) try{ def.apres(params, n); }catch(e){ console.error(e); }
+    sansDoublon();
     // Déplacement vers un objet voisin : la nouvelle feuille arrive du côté où l'on s'est tassé.
     if(dir && !reduit.matches && n.animate){
       const dx = dir === 'droite' ? 1 : dir === 'gauche' ? -1 : 0, dy = dir === 'bas' ? 1 : dir === 'haut' ? -1 : 0;
@@ -736,6 +737,16 @@
       { transformOrigin: 'top center', transform: `translate(${a.left + a.width / 2 - (b.left + b.width / 2)}px, ${a.top - b.top}px) scale(${Math.min(1, a.width / b.width)})`, opacity: .35 },
       { transformOrigin: 'top center', transform: 'none', opacity: 1 },
     ], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
+  // Pas de titre en double : le ruban du haut disparaît si un onglet ou la feuille elle-même porte déjà ce titre
+  // (« Classement » écrit trois fois, « Répertoire des DG » deux fois…). Il reste quand il apporte quelque chose.
+  function sansDoublon(){
+    const ruban = $('zoomTitre'), cle = s => sansAccents(s).replace(/[^a-z0-9]+/g, ' ').trim();
+    const r = cle(ruban.textContent);
+    const onglet = $('zoomSommaire').querySelector('[aria-current]');
+    const titres = [...$('zoomCorps').querySelectorAll('h1, h2, h3, [class*="titre"], [class*="tete"]')].slice(0, 8).map(x => cle(x.textContent)).filter(x => x && x.length < 80);
+    const double = !!r && ((onglet && cle(onglet.textContent) === r) || titres.some(x => x.includes(r) || (x.length > 4 && r.includes(x))));
+    ruban.hidden = double;
   }
   function remplacer(n){ $('zoomLiens').replaceChildren(); $('zoomCorps').replaceChildren(n); }
   // Les post-its de liens montent toujours en haut de la feuille, sous le titre (jamais au bas d'une longue liste).

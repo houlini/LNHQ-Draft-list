@@ -963,3 +963,4 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
   box-shadow:0 0 0 2px #2a1a0e, 0 4px 10px rgba(0,0,0,.5); font:700 12px/1 'Orbitron', 'Saira Condensed', monospace; letter-spacing:.05em; color:#a98656;
 }
 .bb-m-reg-ico{ flex:none; font-size:38px; line-height:1; }
+.bb-zoom-barre .bb-ruban[hidden]{ display:none; }
