@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <base href="/">
+<script>
+  // Le bureau des DG exige la connexion : sur le site public (lnhq.ca), on l'ouvre sur dg.lnhq.ca (connexion Discord).
+  if(/^(www\.)?lnhq\.ca$/.test(location.hostname)) location.replace('https://dg.lnhq.ca/' + location.search + location.hash);
+</script>
 <title>Bureau des DG — LNHQ</title>
 <link rel="icon" type="image/png" href="logo-lnhq.png">
 <link rel="stylesheet" href="site.css?v=8">
@@ -28,10 +32,6 @@
   <div class="filter-band ce-bande">
     <a class="ce-retour" href="https://lnhq.ca/" title="Retour au babillard de la ligue">← LNHQ</a>
     <button type="button" class="ce-equipe-btn" id="equipeBtn"><img id="equipeLogo" alt=""><span id="equipeNom">Choisir mon équipe</span> ▾</button>
-    <div class="ce-seg ce-mode" role="group" aria-label="Accès">
-      <button type="button" data-mode="public" aria-pressed="false">👁 Public</button>
-      <button type="button" data-mode="dg" aria-pressed="true">🔑 Mode DG</button>
-    </div>
   </div>
 
   <main class="ce" id="ce" data-theme="planchette">
@@ -101,7 +101,7 @@
   </symbol>
 </svg>
 
-<script src="maquettes/bureau-dg.js?v=12"></script>
+<script src="maquettes/bureau-dg.js?v=13"></script>
 <script src="maquettes/decouverte.js?v=2"></script>
 <script>LNHQ_decouverte('bureau', '.bu-objet[data-objet]', e => e.dataset.objet);</script>
 </body>

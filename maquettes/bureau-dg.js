@@ -50,7 +50,7 @@
   let theme = 'planchette';
   try{ theme = localStorage.getItem('ce_theme') || 'planchette'; }catch(e){}
   const simulees = {};   // déclarations simulées : 'MTL|2' → numéro du match
-  let mode = 'dg';       // 'public' (visiteur, n'importe quelle équipe) ou 'dg' (DG connecté de cette équipe)
+  let mode = 'dg';       // toujours 'dg' : le bureau exige la connexion (plus de mode public)
   let onglet = 'apercu';
   const estDG = () => mode === 'dg' && !!equipe;
   // Écrans du bureau : les sections de la ligue (mêmes que le babillard), habillées en écrans. Jamais l'ancien site.
