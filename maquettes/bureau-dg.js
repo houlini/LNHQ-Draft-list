@@ -2592,6 +2592,15 @@
       b.append(i, el('b', null, titreN), el('time', null, quand), el('small', null, texte)); b.addEventListener('click', () => action(b));
       return b;
     };
+    // Alerte compacte : petite tuile carrée (icône, libellé court, une ligne de détail) ; le détail complet en info-bulle.
+    const notifCarre = (icone, couleur, court, titreN, texte, action, urgent) => {
+      const b = el('button', 'mb-notif-carre' + (urgent ? ' urgent' : '')); b.type = 'button';
+      b.title = titreN + ' · ' + texte; b.setAttribute('aria-label', titreN + ' : ' + texte);
+      const i = el('i', null, icone); i.style.setProperty('--c', couleur);
+      b.append(i, el('b', null, court), el('small', null, texte.split(' · ').sort((x, y) => x.length - y.length)[0]));   // la partie la plus courte (équipe, adversaire, date)
+      b.addEventListener('click', () => action(b));
+      return b;
+    };
     if(estDG()){ blocs.push(titre('Notifications'), notifs); notifs.append(el('p', 'mb-ok', 'On vérifie…')); }
     else{ notifs.append(notif('🔒', '#495057', 'Connexion des DG', 'Alignement, transactions, enchères, 2e gardien…', '', () => { location.href = DG; })); blocs.push(notifs); }
 
@@ -2658,12 +2667,12 @@
 
     // Les alertes : notifications et pastilles des apps.
     if(estDG()) alertesDG().then(l => {
-      notifs.replaceChildren();
+      notifs.replaceChildren(); notifs.classList.add('is-carres');
       if(!l.length) notifs.append(el('p', 'mb-ok', '✔ Tout est à jour'));
       const compte = {};
       l.forEach(a => {
         const [p, couleur] = ALERTE_VERS[a.objet] || ['', '#495057'];
-        notifs.append(notif(a.icone, couleur, a.titre, a.texte, a.urgent ? 'urgent' : 'maintenant', b => p ? page(b, a.titre, DG + p) : null, a.urgent));
+        notifs.append(notifCarre(a.icone, couleur, a.court || a.titre, a.titre, a.texte, b => p ? page(b, a.titre, DG + p) : null, a.urgent));
         compte[p] = (compte[p] || 0) + 1;
       });
       Object.entries(compte).forEach(([p, n]) => pastilles[p] && pastilles[p].pastille(n));

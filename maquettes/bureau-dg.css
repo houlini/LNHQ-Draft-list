@@ -1599,3 +1599,17 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
   /* Page ouverte (plein écran) : la barre du bas (dock) se retire ; on revient avec ✕ en haut ou le « retour » du téléphone. */
   body:has(#zoom:not([hidden])) .mb-dock{ display:none; }
 }
+
+/* Notifications (téléphone) : petites tuiles carrées, jusqu'à 4 par rangée, au lieu de rectangles pleine largeur. */
+.mb-notifs.is-carres{ grid-template-columns:repeat(auto-fill, minmax(78px, 1fr)); gap:8px; }
+.mb-notifs.is-carres > .mb-ok{ grid-column:1 / -1; }
+.mb-notif-carre{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:4px; min-width:0; aspect-ratio:1;
+  padding:10px 6px 8px; border:1px solid rgba(255,255,255,0.08); border-radius:16px; cursor:pointer; color:#f1f3f5; text-align:center;
+  background:rgba(255,255,255,0.06); font:inherit; }
+.mb-notif-carre > i{ display:grid; place-items:center; width:34px; height:34px; border-radius:10px; background:var(--c, #495057); font-style:normal; font-size:18px; }
+.mb-notif-carre b{ max-width:100%; font-size:12.5px; line-height:1.15; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mb-notif-carre small{ max-width:100%; font-size:10.5px; color:rgba(241,243,245,0.62); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mb-notif-carre.urgent{ border-color:rgba(255,107,107,0.55); background:rgba(250,82,82,0.12); }
+.mb-notif-carre.urgent b{ color:#ff8787; }
+.mb-notif-carre.urgent::after{ content:''; position:absolute; top:7px; right:7px; width:8px; height:8px; border-radius:50%; background:#fa5252; box-shadow:0 0 6px #fa5252; }
+.mb-notif-carre:active{ scale:0.95; }
