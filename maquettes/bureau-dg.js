@@ -2572,7 +2572,8 @@
   // apps (outils du DG, pages de la ligue) et un dock fixe avec les 4 raccourcis les plus utiles.
   // [page, icône, nom court, couleur de l'icône]
   const APPS_MOBILE_DG = [
-    ['alignement.html', 'i:alignement', 'Alignement', '#1c7ed6'], ['gardien.html', 'i:gardien', '2e gardien', '#0ca678'], ['encheres.html', 'i:encheres', 'Enchères', '#2f9e44'],
+    // Alignement et Dépistage sont dans le dock : pas répétés ici (comme sur un iPhone).
+    ['gardien.html', 'i:gardien', '2e gardien', '#0ca678'], ['encheres.html', 'i:encheres', 'Enchères', '#2f9e44'],
     ['transactions.html', 'i:transactions', 'Transactions', '#7048e8'], ['marche.html', 'i:marche', 'Mon marché', '#d6336c'], ['ratings.html', 'i:ratings', 'Ratings', '#4263eb'], ['profil.html', 'i:profil', 'Ma fiche', '#4263eb'], ['publier.html', 'i:publier', 'Publier', '#f08c00'],
   ];
   const ALERTE_VERS = { console: ['resultat.html?feuille=1', '#e8590c'], postit: ['gardien.html', '#0ca678'], ordinateur: ['transactions.html', '#7048e8'], agents: ['encheres.html', '#2f9e44'] };
@@ -2662,13 +2663,12 @@
     if(estDG()){
       const g = el('div', 'mb-apps');
       APPS_MOBILE_DG.forEach(([p, icone, nomApp, couleur]) => { const b = app(icone, nomApp, couleur, bt => page(bt, nomApp, DG + p)); pastilles[p] = b; g.append(b); });
-      g.append(app('i:depistage', 'Dépistage', '#f59f00', b => depister(b)));
       blocs.push(titre('Mes outils'), g);
     }
     const ligue = el('div', 'mb-apps');
-    [[iconeCalendrier(), 'Calendrier', '', APP('calendrier')], ['i:classement', 'Classement', '#f59f00', APP('classement')], ['i:stats', 'Stats', '#4263eb', APP('stats')],
-      ['i:resultats', 'Résultats', '#e03131', APP('resultats', { equipe })], ['i:annonces', 'Annonces', '#fa5252', APP('annonces')], ['i:nouvelles', 'Nouvelles', '#339af0', APP('journal', { fil: 'nouvelles' })],
-      ['i:echanges', 'Échanges', '#845ef7', APP('transactions')], ['i:gazette', 'Gazette', '#8a5a2b', 'journal'], ['i:mon-equipe', 'Mon équipe', '#2f9e44', APP('equipe', { team: slug, vue: 'alignement' })],
+    // Calendrier (avec ses résultats) et Classement sont dans le dock : pas répétés ici.
+    [['i:stats', 'Stats', '#4263eb', APP('stats')], ['i:annonces', 'Annonces', '#fa5252', APP('annonces')], ['i:nouvelles', 'Nouvelles', '#339af0', APP('journal', { fil: 'nouvelles' })],
+      ['i:echanges', 'Mur des échanges', '#845ef7', APP('transactions')], ['i:gazette', 'Rumeurs', '#8a5a2b', 'journal'], ['i:mon-equipe', 'Mon équipe', '#2f9e44', APP('equipe', { team: slug })],
       ...(estDG() ? [] : [['i:encheres', 'Enchères', '#2f9e44', APP('encheres')]]), ['i:masse', 'Masse', '#37b24d', APP('masse')], ['i:reglements', 'Règlements', '#a0522d', APP('reglements')], ['i:tv', 'LNHQ TV', '#4263eb', APP('tv')],
     ].forEach(([icone, nomApp, couleur, url]) => ligue.append(app(icone, nomApp, couleur, b => url === 'journal' ? ouvrirZoom('journal', b) : page(b, nomApp, url))));
     blocs.push(titre('La ligue'), ligue);
