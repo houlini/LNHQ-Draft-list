@@ -100,6 +100,9 @@
   }
 
   function render(){
+    // Téléphone : le nombre de filtres actifs s'affiche sur « Filtres » (repliés).
+    const actifs = [etat.equipe, etat.position, etat.typeJ, etat.hab, etat.niv].filter(Boolean).length;
+    $('resumeFiltres').textContent = actifs ? 'Filtres (' + actifs + ')' : 'Filtres';
     document.querySelectorAll('.rt-onglets [data-type]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.type === etat.type)));
     $('position').hidden = etat.type === 'G';
     // Types de joueur du lot affiché.
@@ -232,6 +235,10 @@
   }
 
   function brancher(){
+    // Filtres secondaires : ouverts sur grand écran, repliés sur téléphone.
+    const large = matchMedia('(min-width: 601px)');
+    $('plusFiltres').open = large.matches;
+    large.addEventListener('change', e => { if(e.matches) $('plusFiltres').open = true; });
     document.querySelectorAll('.rt-onglets [data-type]').forEach(b => b.addEventListener('click', () => {
       if(etat.type === b.dataset.type) return;
       etat.type = b.dataset.type;

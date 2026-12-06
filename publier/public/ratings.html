@@ -9,10 +9,10 @@
 <title>Ratings NHL 27 — LNHQ</title>
 <link rel="icon" type="image/png" href="https://lnhq.ca/logo-lnhq.png">
 <link rel="stylesheet" href="https://lnhq.ca/site.css?v=8">
-<link rel="stylesheet" href="ratings.css?v=3">
-<script src="ratings.js?v=5" defer></script>
+<link rel="stylesheet" href="ratings.css?v=4">
+<script src="ratings.js?v=6" defer></script>
 <link rel="stylesheet" href="https://lnhq.ca/app-theme.css?v=2">
-<link rel="stylesheet" href="app-dg.css?v=3">
+<link rel="stylesheet" href="app-dg.css?v=7">
 </head>
 <body>
 
@@ -24,7 +24,7 @@
         <h1 class="app-title">LNHQ</h1>
       </a>
       <nav class="site-nav">
-        <a class="nav-btn" href="https://lnhq.ca/maquettes/ecran.html#stats">Stats</a>
+        <a class="nav-btn" href="https://lnhq.ca/maquettes/ecran.html?style=app#stats">Stats</a>
       </nav>
     </div>
     <div class="meta-row"><span id="qui">Chargement de la base…</span></div>
@@ -49,6 +49,8 @@
 
       <div class="rt-filtres">
         <input type="search" id="recherche" placeholder="Rechercher un joueur" aria-label="Rechercher un joueur">
+        <!-- Téléphone : équipe, position, type et habiletés repliés sous « Filtres » (ouverts sur grand écran). -->
+        <details class="rt-plus" id="plusFiltres"><summary id="resumeFiltres">Filtres</summary><div class="rt-plus-corps">
         <select id="equipe" aria-label="Équipe"><option value="">Toutes les équipes</option></select>
         <select id="position" aria-label="Position">
           <option value="">Toutes les positions</option>
@@ -65,6 +67,7 @@
           <option value="2">Étoile et plus</option>
           <option value="3">Élite seulement</option>
         </select>
+        </div></details>
       </div>
 
       <div class="rt-groupes" id="groupes" role="tablist" aria-label="Attributs affichés"></div>

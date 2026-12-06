@@ -50,7 +50,7 @@
 .bbs .bbs-table tbody tr:nth-child(odd) td:first-child{ background:#f8f7ef; }
 .bbs .bbs-table tbody tr:nth-child(even) td:first-child{ background:#e2ecd7; }
 .bbs .bbs-table tbody tr:hover td:first-child{ background:#f6eab0; }
-.bbs .bbs-se-table thead th{ background:transparent; }
+.bbs .bbs-se-table thead th{ background:#eceed9; }   /* en-tête figé : couleur du papier (opaque), sinon le tableau défile au travers */
 .bbs .bbs-se-table .bbs-rang{ box-shadow:none; }
 .bbs .bbs-se-table td.bbs-fiche{ position:static; box-shadow:none; background:transparent; }
 /* Cellules figées (rang, équipe) : opaques, couleur du papier. */

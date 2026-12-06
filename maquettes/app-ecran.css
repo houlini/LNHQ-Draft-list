@@ -799,3 +799,55 @@ body:where(.theme-app){ color:var(--app-texte); }
 .theme-app .bbl-dg{ padding:0; border:0; border-radius:0; background:none; box-shadow:none; }
 .theme-app .bbl-dg-titre{ font-weight:500; font-size:var(--app-t-h1); }
 .theme-app .bbl-laiton.bbl-dg-actu{ color:var(--app-texte); background:var(--app-carte-2); box-shadow:inset 0 0 0 1px var(--app-ligne); }
+/* =========================================================================
+   Cellules figées (position:sticky) : TOUJOURS un fond opaque. Les teintes translucides (voile blanc des
+   en-têtes, orange des rangées de total, surlignage au survol) sont posées PAR-DESSUS la couleur de la carte :
+   même rendu qu'avant, mais le texte qui défile dessous ne transparaît plus.
+   ========================================================================= */
+.theme-app :is(.bbs-se-table, .bbs-table, .bbe-table, .bbm-tab) thead th{
+  background:linear-gradient(rgba(255,255,255,.08), rgba(255,255,255,.08)), var(--app-carte) !important; }
+.theme-app .bbm-tab-livre thead th[aria-sort], .theme-app .bbm-tab-livre thead th.bbm-col-nom[aria-sort]{ background:var(--app-accent) !important; }
+.theme-app .bbe-table tr.bbe-total td.bbe-col-nom{
+  background:linear-gradient(var(--app-accent-doux), var(--app-accent-doux)), var(--app-carte) !important; }
+.theme-app :is(.bbs-table td.fixe, .bbs-se-table td.bbs-rang, .bbs-se-table td.bbs-eq, .bbe-table td.bbe-col-nom, .bbm-tab td.bbm-col-nom){ background-color:var(--app-carte); }
+.theme-app :is(.bbs-table, .bbs-se-table, .bbm-tab, .bbe-table) tbody tr:hover :is(td.fixe, td.bbs-rang, td.bbs-eq, td.bbm-col-nom, td.bbe-col-nom){
+  background:linear-gradient(rgba(248,80,0,.12), rgba(248,80,0,.12)), var(--app-carte) !important; }
+
+/* =========================================================================
+   Téléphone : en-tête compact. Une seule rangée en haut (‹ · onglets de section · loupe · ✕) au lieu d'une bande
+   vide pour les boutons + une rangée d'onglets ; dossier d'équipe resserré (logo, nom, DG/Gamertag/Discord sur une
+   ligne, « Changer d'équipe » et la recherche côte à côte).
+   ========================================================================= */
+@media (max-width:600px){
+  .theme-app .bb-zoom-barre{ padding:0 !important; height:0; min-height:0; }
+  .theme-app .bb-retour{ top:8px; left:8px; width:40px; height:40px; padding:0; justify-content:center; font-size:0 !important; }
+  .theme-app .bb-retour::before{ content:'‹'; font:500 26px/1 var(--app-ui); margin-top:-3px; }
+  .theme-app .bb-loupe, .theme-app #zoomFermer{ top:8px; }
+  .theme-app #zoomSommaire{ position:sticky; top:0; z-index:25; min-height:56px; box-sizing:border-box; padding:8px 0 6px; margin:0 100px 0 56px !important; align-items:center; }
+  .theme-app .bb-retour, .theme-app #zoomFermer{ z-index:40; }
+  .theme-app.dans-cadre #zoomSommaire{ margin:0 112px 0 10px !important; }
+  /* Pas d'onglets de section : la rangée des boutons reste réservée. */
+  /* Pas d'onglets de section (sommaire masqué) : on réserve la rangée des boutons au-dessus du contenu. */
+  .theme-app #zoom:has(#zoomSommaire:empty) #zoomCorps{ padding-top:56px !important; }
+  .theme-app #zoomCorps{ padding-top:2px !important; }
+  /* Titres de section un peu plus petits et serrés. */
+  .theme-app #zoomCorps .bb-grand > h1:first-child, .theme-app #zoomCorps .bb-grand > h2:first-child{ margin-top:2px; }
+
+  /* Dossier d'équipe */
+  .theme-app .bbe-etiquette{ display:block !important; padding:12px 14px !important; }
+  .theme-app .bbe-etiquette-logo{ float:left; width:44px !important; height:44px !important; margin:0 12px 0 0 !important; }
+  .theme-app .bbe-etiquette > :not(.bbe-etiquette-logo):not(.bbe-nom):not(.bbe-dg){ font-size:11px !important; }
+  .theme-app .bbe-nom{ font-size:22px !important; line-height:1.05 !important; margin:0 !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .theme-app .bbe-dg{ clear:both; display:flex !important; flex-direction:row !important; flex-wrap:wrap; gap:4px 6px; padding-top:8px; margin:0 !important; height:auto !important; }
+  .theme-app .bbe-dg-item{ padding:2px 8px !important; min-height:0 !important; }
+  .theme-app .bbe-dg-label{ font-size:10px !important; }
+  .theme-app .bbe-dg-valeur{ font-size:12.5px !important; }
+  .theme-app .bbe-outils{ padding:4px 14px 12px !important; gap:8px !important; }
+  .theme-app .bbe-entete{ row-gap:0 !important; padding-bottom:0 !important; }
+}
+@media (max-width:600px){
+  /* Stats des joueurs : recherche et équipe sur une même ligne, la position en dessous. */
+  .theme-app .bbs-filtres{ display:grid !important; grid-template-columns:minmax(0, 1.3fr) minmax(0, 1fr); gap:8px !important; }
+  .theme-app .bbs-filtres > .bbs-seg{ grid-column:1 / -1; }
+  .theme-app .bbs-filtres > *{ margin:0 !important; min-width:0; width:auto !important; }
+}

@@ -822,7 +822,7 @@
     $('qui').textContent = 'Transactions' + (sienne ? ' · ' + r.equipe : '') + (moi.admin ? ' · dirigeant' : '');
     if(sienne){
       couleursPage(sienne);
-      $('lienEquipe').href = 'https://lnhq.ca/maquettes/ecran.html?style=papier#equipe?team=' + EQUIPES[sienne][1];
+      $('lienEquipe').href = 'https://lnhq.ca/maquettes/ecran.html?style=app#equipe?team=' + EQUIPES[sienne][1];
     }else{
       // Dirigeant sans équipe : seulement le mode admin pour composer.
       $('lienEquipe').href = 'https://lnhq.ca/';

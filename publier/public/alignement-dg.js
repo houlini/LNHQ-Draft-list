@@ -265,7 +265,7 @@
     appliquerCouleurs(c);
     choisie = '';
     afficher('', false);
-    $('lienEquipe').href = 'https://lnhq.ca/maquettes/ecran.html?style=papier#equipe?team=' + EQUIPES[c][1] + '&vue=alignement';
+    $('lienEquipe').href = 'https://lnhq.ca/maquettes/ecran.html?style=app#equipe?team=' + EQUIPES[c][1] + '&vue=alignement';
     $('contenu').replaceChildren();
     $('zone').hidden = false;
     try{

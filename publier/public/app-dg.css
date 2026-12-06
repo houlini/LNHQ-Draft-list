@@ -292,3 +292,27 @@ html.app-dg{
   body:not(.tx-au-menu) .tx-retour-menu{ display:inline-flex; align-items:center; min-height:40px; padding:0 14px 0 10px; border-radius:var(--app-pilule);
     border:1px solid var(--app-ligne); background:var(--app-carte); color:var(--app-texte); font:600 15px var(--app-ui); cursor:pointer; }
 }
+
+/* Cellules figées (en-tête et colonne du nom) : fond toujours opaque ; la teinte du survol est posée par-dessus. */
+.app-dg .rt-table thead th, .app-dg .rt-fige{ background-color:var(--app-carte); }
+.app-dg .rt-table tbody tr:hover td.rt-fige, .app-dg .rt-table tbody tr:focus-visible td.rt-fige{
+  background:linear-gradient(var(--accent-soft), var(--accent-soft)), var(--app-carte); }
+
+/* Ratings : filtres secondaires repliables (« Filtres (n) ») sur téléphone ; sur grand écran, toujours ouverts et sans titre. */
+.app-dg .rt-plus{ display:contents; }
+.app-dg .rt-plus > summary{ display:none; }
+.app-dg .rt-plus-corps{ display:contents; }
+@media (max-width:600px){
+  .app-dg .rt-filtres{ position:relative; display:grid !important; grid-template-columns:minmax(0, 1fr) auto; gap:8px !important; align-items:center; }
+  .app-dg .rt-plus{ display:block; grid-column:2; }
+  .app-dg #recherche{ grid-column:1; }
+  .app-dg .rt-plus > summary{ display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 14px; border-radius:var(--app-pilule);
+    border:1px solid var(--app-ligne); background:var(--app-carte); color:var(--app-texte); font:600 14px var(--app-ui); cursor:pointer; list-style:none; }
+  .app-dg .rt-plus > summary::-webkit-details-marker{ display:none; }
+  .app-dg .rt-plus > summary::after{ content:'▾'; font-size:12px; color:var(--app-doux); }
+  .app-dg .rt-plus[open] > summary::after{ content:'▴'; }
+  /* Ouvert : panneau déroulant sous la ligne de recherche, par-dessus le tableau. */
+  .app-dg .rt-plus[open] > .rt-plus-corps{ position:absolute; z-index:6; left:0; right:0; top:calc(100% + 6px); display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;
+    padding:10px; border-radius:var(--app-rayon); background:var(--app-carte-2); border:1px solid var(--app-ligne); box-shadow:var(--app-ombre); }
+  .app-dg .rt-plus-corps > select{ width:100%; min-width:0; }
+}
