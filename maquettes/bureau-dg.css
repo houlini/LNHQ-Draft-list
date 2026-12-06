@@ -1613,3 +1613,18 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .mb-notif-carre.urgent b{ color:#ff8787; }
 .mb-notif-carre.urgent::after{ content:''; position:absolute; top:7px; right:7px; width:8px; height:8px; border-radius:50%; background:#fa5252; box-shadow:0 0 6px #fa5252; }
 .mb-notif-carre:active{ scale:0.95; }
+
+/* Bouton de retour au babillard : texte « ← LNHQ » sur ordinateur, logo LNHQ sur téléphone. */
+.ce-retour-logo{ display:none; }
+@media (max-width:899px), (max-height:500px){
+  .ce-retour{ padding:4px 8px !important; }
+  .ce-retour-logo{ display:block; width:30px; height:30px; object-fit:contain; }
+  .ce-retour-texte{ display:none; }
+}
+/* Notifications : tuiles plus petites (jusqu'à 5 par rangée sur un téléphone). */
+.mb-notifs.is-carres{ grid-template-columns:repeat(auto-fill, minmax(62px, 1fr)); gap:6px; }
+.mb-notif-carre{ padding:7px 4px 6px; gap:3px; border-radius:13px; }
+.mb-notif-carre > i{ width:28px; height:28px; border-radius:8px; font-size:15px; }
+.mb-notif-carre b{ font-size:11px; }
+.mb-notif-carre small{ font-size:9.5px; }
+.mb-notif-carre.urgent::after{ top:5px; right:5px; width:7px; height:7px; }
