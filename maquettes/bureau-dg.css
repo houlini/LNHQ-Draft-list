@@ -788,7 +788,7 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 /* ---------- Journal : La Gazette LNHQ (titre, photo et manchette imprimés sur la une) ---------- */
 .bu-journal .jr{ position:absolute; left:0; top:0; transform-origin:0 0; overflow:hidden; }
 .jr-titre{ width:10cqw; height:0.85cqw; display:flex; align-items:center; justify-content:center; gap:0.3cqw; background:linear-gradient(180deg, #ddc0b2, #d3b6a7); border-bottom:0.04cqw solid #2a2320;
-  font:400 0.78cqw/1 'UnifrakturMaguntia', 'Old English Text MT', serif; color:#1d1714; white-space:nowrap; }
+  font:900 0.7cqw/1 'Playfair Display', Georgia, serif; letter-spacing:-0.01em; color:#1d1714; white-space:nowrap; }   /* plus de gothique : même titre que la Gazette du babillard */
 .jr-titre small{ font:600 0.22cqw/1 'IBM Plex Sans', sans-serif; letter-spacing:0.08em; text-transform:uppercase; color:#5a4a40; }
 .jr-photo{ width:4.2cqw; height:2.3cqw; background:#b59c8f; display:flex; align-items:flex-end; justify-content:center; mix-blend-mode:multiply; }
 .jr-photo img{ height:100%; width:auto; max-width:100%; object-fit:cover; filter:grayscale(1) contrast(1.15) brightness(1.05); }
@@ -1360,7 +1360,7 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .bu-zoom-objet.is-journal .bu-zoom-corps{ padding:26px 34px 34px; }
 .gz{ font:16px/1.5 Georgia, 'Times New Roman', serif; }
 .gz-tete{ text-align:center; padding-bottom:6px; border-bottom:4px double #1c1a17; margin-bottom:18px; }
-.gz-titre{ margin:2px 0 0; font:400 clamp(38px, 7vw, 72px)/1 'UnifrakturMaguntia', 'Old English Text MT', serif; letter-spacing:0.01em; }
+.gz-titre{ margin:2px 0 0; font:900 clamp(34px, 6.4vw, 66px)/1 'Playfair Display', Georgia, serif; letter-spacing:-0.01em; }
 .gz-filet{ display:flex; justify-content:center; gap:18px; padding:5px 0; border-top:1px solid #1c1a17; border-bottom:1px solid #1c1a17; font:600 11px 'IBM Plex Sans', sans-serif; letter-spacing:0.14em; text-transform:uppercase; color:#4a4339; }
 .gz-filet:first-child{ border-top:none; text-transform:none; letter-spacing:0.04em; font:italic 400 14px Georgia, serif; }
 .gz-fictif{ margin:0 0 16px; padding:8px 12px; border:1px dashed #9c3d12; color:#9c3d12; font:600 13px 'IBM Plex Sans', sans-serif; text-align:center; }
