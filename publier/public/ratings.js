@@ -273,6 +273,15 @@
     $('equipe').append(...equipes.filter(c => c !== 'UFA').map(c => new Option(c, c)), ...(equipes.includes('UFA') ? [new Option('Agents libres', 'UFA')] : []));
     const maj = d.misAJour ? new Date(d.misAJour) : null;
     $('qui').textContent = joueurs.length + ' joueurs' + (maj && !isNaN(maj) ? ' · mis à jour le ' + maj.toLocaleString('fr-CA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '');
+    // Mon équipe : en tête de la liste des équipes ; ?equipe=moi (ou un code) ouvre la page filtrée sur elle.
+    const moi = await fetch('/api/moi', { cache: 'no-store' }).then(r => r.json()).catch(() => ({}));
+    const sienne = moi && moi.ok ? (String(moi.code || '').toUpperCase() || codeEquipe(moi.equipe)) : '';
+    if(sienne && equipes.includes(sienne)) $('equipe').options[0].after(new Option('★ Mon équipe (' + sienne + ')', sienne));
+    const p = new URLSearchParams(location.search), voulue = (p.get('equipe') || '').toUpperCase();
+    if(!p.get('joueur') && voulue){
+      const code = voulue === 'MOI' ? sienne : voulue;
+      if(code && equipes.includes(code)){ etat.equipe = code; $('equipe').value = code; }
+    }
     $('contenu').hidden = false;
     brancher();
     render();

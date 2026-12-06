@@ -2574,7 +2574,7 @@
   const APPS_MOBILE_DG = [
     // Alignement et Dépistage sont dans le dock : pas répétés ici (comme sur un iPhone).
     ['gardien.html', 'i:gardien', '2e gardien', '#0ca678'], ['encheres.html', 'i:encheres', 'Enchères', '#2f9e44'],
-    ['transactions.html', 'i:transactions', 'Transactions', '#7048e8'], ['marche.html', 'i:marche', 'Mon marché', '#d6336c'], ['ratings.html', 'i:ratings', 'Ratings', '#4263eb'], ['profil.html', 'i:profil', 'Ma fiche', '#4263eb'], ['publier.html', 'i:publier', 'Publier', '#f08c00'],
+    ['transactions.html', 'i:transactions', 'Transactions', '#7048e8'], ['marche.html', 'i:marche', 'Mon marché', '#d6336c'], ['ratings.html?equipe=moi', 'i:ratings', 'Ratings', '#4263eb'], ['profil.html', 'i:profil', 'Ma fiche', '#4263eb'], ['publier.html', 'i:publier', 'Publier', '#f08c00'],
   ];
   const ALERTE_VERS = { console: ['resultat.html?feuille=1', '#e8590c'], postit: ['gardien.html', '#0ca678'], ordinateur: ['transactions.html', '#7048e8'], agents: ['encheres.html', '#2f9e44'] };
   function rendrePile(){
