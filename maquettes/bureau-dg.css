@@ -1628,3 +1628,23 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .mb-notif-carre b{ font-size:11px; }
 .mb-notif-carre small{ font-size:9.5px; }
 .mb-notif-carre.urgent::after{ top:5px; right:5px; width:7px; height:7px; }
+
+/* « En bref » plus mince sur téléphone : prochain match, Mon équipe, Dernier match et l'annonce à la une. */
+.mb-widgets{ gap:8px; }
+.mb-widget{ min-height:0; padding:10px 12px; border-radius:16px; }
+.mb-widget > small:first-child{ font-size:10px; }
+.mb-match-duel{ margin:2px 0; gap:4px; }
+.mb-match-duel img{ width:40px; height:40px; }
+.mb-match-duel b{ font-size:12.5px; }
+.mb-match-duel span{ font-size:17px; }
+.mb-match-quand{ font-size:12px; }
+.mb-match-quand b{ font-size:14.5px; }
+.mb-match-quand em{ padding:3px 9px; font-size:11.5px; }
+.mb-grand{ margin-top:6px; font-size:26px; }
+.mb-widget .forme{ margin-top:5px; }
+.mb-widget .forme i{ width:16px; height:16px; border-radius:5px; font-size:8.5px; }
+.mb-widget-sous{ font-size:11.5px; margin-top:2px; }
+.mb-widget-logo{ right:-10px; top:-8px; width:64px; height:64px; }
+.mb-une{ min-height:110px; }
+.mb-une > small:first-child{ top:10px; left:10px; padding:2px 8px; }
+.mb-une b{ font-size:16px; }
