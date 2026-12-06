@@ -3173,7 +3173,7 @@
         const st = d.createElement('style');
         st.textContent = 'site-header, .app-header, .ce-maquette{ display:none !important; }';
         d.head.append(st);
-        d.addEventListener('keydown', ev => { if(ev.key === 'Escape') fermerZoom(); });
+        d.addEventListener('keydown', ev => { if(ev.key === 'Escape') fermerParBouton(); });
       }catch(e){ /* autre domaine (dg.lnhq.ca) : la page garde son en-tête */ }
     });
     // Écrans et feuilles du bureau (ecran.html) : ils ont déjà leur titre, et « Ouvrir la page » rouvrirait la même chose.
@@ -3186,6 +3186,8 @@
     // En mode DG (déjà connecté), elles s'ouvrent dans le panneau comme les autres.
     if(page && page[1].startsWith(DG) && !estDG()){ location.href = page[1]; return; }
     generationZoom++;
+    // Bouton « retour » du téléphone (ou du navigateur) : il ferme le panneau au lieu de quitter le site.
+    if(!zoomActuel && !(history.state && history.state.bureauZoom)) history.pushState({ bureauZoom: true }, '');
     zoomActuel = type;
     pageOuverte = !!page;
     origineZoom = depuis || null;
@@ -3425,9 +3427,25 @@
       ouvrirZoom(o.dataset.objet, o, pageObjet(o.dataset.objet, ev.target));
     }
   });
-  $('zoomFermer').addEventListener('click', fermerZoom);
+  // Fermer par un bouton (✕ du haut, ✕ du bas, l'écran ouvert) : on retire aussi l'entrée d'historique ajoutée à
+  // l'ouverture, pour que le prochain « retour » ne tombe pas dans le vide.
+  let ignorerRetour = false;
+  function fermerParBouton(){
+    fermerZoom();
+    if(history.state && history.state.bureauZoom){ ignorerRetour = true; history.back(); }
+  }
+  window.addEventListener('popstate', () => {
+    if(ignorerRetour){ ignorerRetour = false; return; }
+    if(zoomActuel) fermerZoom();
+  });
+  $('zoomFermer').addEventListener('click', fermerParBouton);
+  // Téléphone : ✕ translucide en bas au centre, à portée du pouce, pour revenir à l'accueil de l'app.
+  const fermerBas = el('button', 'bu-fermer-bas', '✕'); fermerBas.type = 'button';
+  fermerBas.setAttribute('aria-label', 'Revenir à l’accueil');
+  fermerBas.addEventListener('click', fermerParBouton);
+  $('zoom').append(fermerBas);
   // L'écran ouvert (maquettes/ecran.html, dans le panneau) demande à revenir au bureau : ✕, ← Bureau ou Échap.
-  window.addEventListener('message', ev => { if(ev.origin === location.origin && ev.data && ev.data.lnhq === 'fermer') fermerZoom(); });
+  window.addEventListener('message', ev => { if(ev.origin === location.origin && ev.data && ev.data.lnhq === 'fermer') fermerParBouton(); });
   // Un lien vers un écran (stats, règlements, page d'équipe…) s'ouvre dans le panneau, le bureau reste derrière.
   document.addEventListener('click', ev => {
     const a = ev.target.closest && ev.target.closest('a[href*="maquettes/ecran.html"]');
@@ -3437,7 +3455,7 @@
   });
   $('zoomFond').addEventListener('click', fermerZoom);
   document.addEventListener('keydown', ev => {
-    if(ev.key === 'Escape' && zoomActuel) fermerZoom();
+    if(ev.key === 'Escape' && zoomActuel) fermerParBouton();
     // Le calendrier mural est un div (il contient ses boutons de mois) : Entrée l'ouvre comme les autres objets.
     if(ev.key === 'Enter' && ev.target.matches('div[data-objet]')) ouvrirZoom(ev.target.dataset.objet, ev.target, pageObjet(ev.target.dataset.objet, ev.target));
   });

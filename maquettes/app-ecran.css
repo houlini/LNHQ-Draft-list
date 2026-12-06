@@ -851,3 +851,10 @@ body:where(.theme-app){ color:var(--app-texte); }
   .theme-app .bbs-filtres > .bbs-seg{ grid-column:1 / -1; }
   .theme-app .bbs-filtres > *{ margin:0 !important; min-width:0; width:auto !important; }
 }
+@media (max-width:600px){
+  /* Onglets de section : libellés courts (data-court) pour que tous tiennent dans la rangée du haut. */
+  .theme-app #zoomSommaire a[data-court]{ font-size:0 !important; }
+  .theme-app #zoomSommaire a[data-court]::after{ content:attr(data-court); font-size:13.5px; }
+  .theme-app #zoomSommaire{ gap:5px !important; }
+  .theme-app #zoomSommaire a{ padding:0 10px !important; font-size:13.5px !important; }
+}

@@ -662,11 +662,14 @@
     if(a && !a.hidden){ e.preventDefault(); glisse = d[0]; a.click(); }
   });
   // Onglets de la section de la page id (aucun si la section n'a qu'une page).
+  // Libellés courts des onglets sur téléphone (les trois doivent tenir sur une rangée).
+  const COURTS = { 'Stats d’équipe': 'Équipes', 'Stats des joueurs': 'Joueurs', 'Masse salariale': 'Masse', 'Répertoire des DG': 'DG', 'Agents libres': 'Agents' };
   function majSommaire(id, actif){
     const g = groupeDe(id);
     const onglets = g ? g[1].filter(([, t]) => t) : [];
     sommaire.replaceChildren(...(onglets.length > 1 ? onglets.map(([p, t]) => {
       const a = el('a', null, t); a.href = lien(p); a.dataset.section = p;
+      if(COURTS[t]){ a.dataset.court = COURTS[t]; a.title = t; }   // libellé court sur téléphone (voir CSS)
       if(p === actif) a.setAttribute('aria-current', 'page');
       return a;
     }) : []));
