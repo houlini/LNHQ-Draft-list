@@ -566,13 +566,27 @@ function adresseRetour(retour) {
   return retour && retour.startsWith('/') && !retour.startsWith('//') && !retour.startsWith('/auth/') ? retour : '/';
 }
 
-// Fichier du site public (GitHub Pages, lnhq.ca) relayé sous dg.lnhq.ca : même chemin, mis en cache 5 minutes.
-// Seulement des fichiers publics (le site lnhq.ca est public) ; aucun cookie n'est transmis ni renvoyé.
-async function depuisSitePublic(chemin, recherche) {
-  const r = await fetch('https://lnhq.ca' + chemin + (recherche || ''), { cf: { cacheTtl: 300, cacheEverything: true } });
-  const entetes = new Headers(r.headers);
-  entetes.delete('set-cookie');
-  return new Response(r.body, { status: r.status, headers: entetes });
+// Fichier du site public relayé sous dg.lnhq.ca, même chemin. Lu directement dans le dépôt GitHub (public) :
+// passer par https://lnhq.ca depuis le Worker boucle en redirections (Cloudflare ↔ GitHub Pages).
+// Le dépôt sert tout en text/plain : on remet le bon type d'après l'extension. Cache de 5 minutes.
+const DEPOT_PUBLIC = 'https://raw.githubusercontent.com/houlini/LNHQ-Draft-list/main';
+const TYPES_FICHIERS = {
+  html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json; charset=utf-8',
+  png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', ico: 'image/x-icon',
+  woff2: 'font/woff2', woff: 'font/woff', txt: 'text/plain; charset=utf-8',
+};
+async function depuisSitePublic(chemin) {
+  let p = decodeURIComponent(chemin);
+  if (p.endsWith('/')) p += 'index.html';
+  if (p.split('/').includes('..')) return new Response('Introuvable', { status: 404 });
+  const r = await fetch(DEPOT_PUBLIC + encodeURI(p), { cf: { cacheTtl: 300, cacheEverything: true } });
+  if (!r.ok) return new Response('Introuvable', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  const ext = (p.match(/\.([a-z0-9]+)$/i) || [, ''])[1].toLowerCase();
+  return new Response(r.body, { status: 200, headers: {
+    'Content-Type': TYPES_FICHIERS[ext] || 'application/octet-stream',
+    'Cache-Control': 'public, max-age=300',
+    'X-Content-Type-Options': 'nosniff',
+  } });
 }
 
 function estPage(chemin) {
