@@ -2,7 +2,7 @@
   const $ = id => document.getElementById(id);
   const R = window.LNHQ_RESULTATS, G = window.LNHQ_GARDIENS;
   const SHEET = '1YBEGww4PDPE2Tqn_vWrIgCbf7XMLhh6iJ9XSMoJDp38';
-  const PORTE = 'maquettes/bureau-dg.html';
+  const PORTE = 'https://dg.lnhq.ca/';   // le bureau des DG est l'accueil de dg.lnhq.ca
   // Hôte : '' = le babillard ; 'bureau' = les écrans du bureau des DG (maquettes/ecran.html, mêmes sections).
   const HOTE = document.body.dataset.hote || '';
   // Écran ouvert dans le panneau du bureau : le bureau a déjà son ✕ (ecran.css masque le nôtre).
@@ -798,7 +798,7 @@
     $('zoom').hidden = true;
     $('zoomCorps').replaceChildren();
     document.body.classList.remove('zoom-ouvert');
-    document.title = 'Babillard de la LNHQ — maquette';
+    document.title = 'LNHQ — Babillard de la ligue';
     if(retour && retour.isConnected && retour.focus) retour.focus({ preventScroll: true });
   }
   // Retour au babillard : on remonte l'historique jusqu'au babillard (le bouton Précédent reste cohérent).

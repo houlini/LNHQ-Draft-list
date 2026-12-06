@@ -2,13 +2,22 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<title>LNHQ — Accueil</title>
-<!-- L'accueil est maintenant lnhq.ca (index.html). Cette page garde valides les liens
-     déjà envoyés sur Discord (accueil.html?fil=...#n-...) en y renvoyant. -->
-<script>location.replace('./' + location.search + location.hash);</script>
-<meta http-equiv="refresh" content="0; url=./">
+<meta name="robots" content="noindex">
+<title>LNHQ</title>
+<!-- Ancienne adresse de l'ancien site (archivé dans /ancien/accueil.html) : redirige vers la section du babillard,
+     en gardant les paramètres (?team=…, ?chaine=…) et les ancres (#e-<enchère>, #art-<article>, #n-<publication>). -->
+<script>
+(function(){
+  var S = '', p = new URLSearchParams(location.search), h = location.hash.slice(1);
+  if(!S){ location.replace('/' + location.search + location.hash); return; }
+  if(S === 'encheres' && /^e-/.test(h)) p.set('e', h.slice(2));
+  var m = /^(art|sec|annexe)-(.+)$/.exec(h);
+  if(S === 'reglements' && m) p.set(m[1] === 'annexe' ? 'sec' : m[1], m[2]);
+  var q = p.toString();
+  location.replace('/#' + S + (q ? '?' + q : ''));
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=/"></noscript>
 </head>
-<body>
-<p><a href="./">Aller à l'accueil de la LNHQ</a></p>
-</body>
+<body><p><a href="/">LNHQ — Babillard de la ligue</a></p></body>
 </html>

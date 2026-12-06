@@ -372,7 +372,7 @@
     $('apercu').replaceChildren(thead, tbody);
     $('compteApercu').textContent = `${joueurs.length} joueurs · ${cols.length - 2} colonnes de stats`;
     $('importer').textContent = libelleBouton();
-    $('aideImporter').textContent = (pb.incoherentes.some(k => inclure[k]) ? '⚠ Une colonne incohérente est cochée. ' : '') + 'L’import remplace la liste publiée sur lnhq.ca/stats.html.';
+    $('aideImporter').textContent = (pb.incoherentes.some(k => inclure[k]) ? '⚠ Une colonne incohérente est cochée. ' : '') + 'L’import remplace la liste publiée sur le babillard (Stats des joueurs).';
     $('rapport').hidden = false;
   }
 
@@ -460,7 +460,7 @@
     try{ r = await (await fetch('/api/stats/importer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: type === TYPES.gardiens ? 'gardiens' : 'patineurs', lignes }) })).json(); }
     catch(e){ r = { ok: false, erreur: 'session' }; }
     envoi = false; b.disabled = false; b.textContent = libelleBouton();
-    if(r.ok) afficher(`✓ ${r.joueurs} ${type.nom} importés. Ils sont sur lnhq.ca/stats.html (une minute peut être nécessaire).`, 'is-ok');
+    if(r.ok) afficher(`✓ ${r.joueurs} ${type.nom} importés. Ils sont sur le babillard, Stats des joueurs (une minute peut être nécessaire).`, 'is-ok');
     else afficher({ admin: 'Seul un dirigeant peut importer les stats.', nombre: `Valeur non numérique pour ${r.joueur} (${r.colonne}).`, session: 'Ta session a peut-être expiré : recharge la page.' }[r.erreur] || 'L’import a échoué. Réessaie dans un instant.', 'is-erreur');
   }
 

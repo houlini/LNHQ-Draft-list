@@ -796,9 +796,11 @@ function apercuDiscord(texte) {
   return apercu;
 }
 
-// Lien d'une publication sur le site (page d'accueil, onglet de son fil).
+// Lien d'une publication sur le babillard (lnhq.ca) : les annonces ont leur section (Avis de la ligue),
+// les nouvelles et transactions sont des cahiers de la Gazette.
 function lienPage(flux, id) {
-  return 'https://lnhq.ca/?fil=' + flux.toLowerCase() + '#n-' + id;
+  if (flux === 'ANNONCES') return 'https://lnhq.ca/#annonces?n=' + id;
+  return 'https://lnhq.ca/#journal?fil=' + flux.toLowerCase() + '&n=' + id;
 }
 
 // Photo visible par lien (site public). Une erreur de partage ne bloque pas l'envoi : la photo
@@ -1062,7 +1064,7 @@ function messageGardiens(titre, texte, couleur) {
     message: {
       username: '2e gardien · LNHQ',
       avatar_url: 'https://lnhq.ca/logo-lnhq.png',
-      embeds: [{ title: titre, url: 'https://lnhq.ca/calendrier.html', description: texte, color: couleur }],
+      embeds: [{ title: titre, url: 'https://lnhq.ca/#calendrier', description: texte, color: couleur }],
       allowed_mentions: { parse: [] },
     },
   };
@@ -2562,7 +2564,7 @@ function messageEnchere(type, e, precedente, joueurIntrouvable, candidats) {
     avatar_url: 'https://lnhq.ca/logo-lnhq.png',
     embeds: [{
       title: titre + ' : ' + e.joueur,
-      url: 'https://lnhq.ca/encheres.html#e-' + e.id,
+      url: 'https://lnhq.ca/#encheres?e=' + e.id,
       description: lignes.join('\n'),
       color: type === 'fin' || type === 'tirage' ? 0x2F9E44 : /^(attente_tirage|egalite|tirage_programme)$/.test(type) ? 0x7048E8 : 0xE8590C,
       thumbnail: { url: 'https://lnhq.ca/Logos/' + e.equipe + '.png' },

@@ -14,7 +14,9 @@
      (ex: une fois l'URL ?team=... lue) : le composant se met à jour.
    ========================================================================= */
 (function(){
-  const TEAM_BASE_URL = 'equipe.html?team=';
+  // Archives (lnhq.ca/ancien/) : les liens du menu restent dans les archives ; ailleurs, adresses habituelles.
+  const PREFIXE = location.pathname.startsWith('/ancien/') ? 'ancien/' : '';
+  const TEAM_BASE_URL = PREFIXE + 'equipe.html?team=';
   // Bouton rouge de l'en-tête : « Soumettre un résultat » (dg.lnhq.ca), la fonction
   // la plus utilisée. « Espace DG » (fin du menu) mène à l'accueil des fonctions des DG.
   const URL_RESULTAT = 'https://dg.lnhq.ca/resultat.html';
@@ -45,7 +47,7 @@
   function menuItem(label, href, isCurrent){
     return isCurrent
       ? `<span class="nav-dropdown-current" aria-current="page">${escapeHtml(label)}</span>`
-      : `<a href="${href}">${escapeHtml(label)}</a>`;
+      : `<a href="${/^https?:/.test(href) || !PREFIXE ? href : PREFIXE + href.replace(/^\.\//, '')}">${escapeHtml(label)}</a>`;
   }
 
   /* Menus déroulants : [titre, [[libellé, adresse, current-page], ...]].
@@ -125,7 +127,7 @@
 
       this.innerHTML = `
         <div class="header-row">
-          <a class="brand" href="./">
+          <a class="brand" href="${PREFIXE || './'}">
             <img class="brand-logo" src="logo-lnhq.png" alt="LNHQ">
             <h1 class="app-title" id="sheetTitle">Tableau de bord</h1>
           </a>
@@ -140,7 +142,7 @@
               <div class="nav-dropdown teams-grid" id="teamsDropdown" hidden>${teamsHtml}</div>
             </div>
             ${SECTIONS.slice(2).map(([titre, items]) => sousMenu(titre, items, currentPage)).join('')}
-            <a class="nav-btn" href="tv.html"${currentPage === 'tv' ? ' aria-current="page"' : ''}><span>TV</span></a>
+            <a class="nav-btn" href="${PREFIXE}tv.html"${currentPage === 'tv' ? ' aria-current="page"' : ''}><span>TV</span></a>
             <a class="nav-btn nav-dg" href="${URL_ESPACE_DG}"><span>Espace DG</span></a>
           </nav>
         </div>

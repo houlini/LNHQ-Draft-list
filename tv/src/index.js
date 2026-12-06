@@ -341,7 +341,7 @@ async function annoncerDirects(env) {
 }
 
 async function annoncer(env, c) {
-  const page = 'https://lnhq.ca/tv.html?chaine=' + encodeURIComponent(c.chaine);
+  const page = 'https://lnhq.ca/#tv?chaine=' + encodeURIComponent(c.chaine);   // LNHQ TV sur le babillard
   const logo = c.code ? 'https://lnhq.ca/Logos/' + c.code + '.png' : 'https://lnhq.ca/logo-lnhq.png';
   const nom = c.nom || c.chaine;
   const message = {

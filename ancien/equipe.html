@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<base href="/"><!-- Archives : les fichiers partagés (site.css, scripts, Logos/) restent à la racine. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Équipe</title>
+<link rel="icon" type="image/png" href="logo-lnhq.png">
+<link rel="stylesheet" href="site.css?v=9">
+<script src="site-nav.js?v=10"></script>
+<script src="sans-contrat.js"></script>
+<link rel="stylesheet" href="alignement.css?v=5">
+<script src="alignement.js?v=7"></script>
+<script src="stats-joueur.js?v=5" defer></script>
+<style>
+  /* ---------- Vues : Salaires (par défaut) / Alignement ---------- */
+  .eq-vues{ display:inline-flex; padding:4px; gap:4px; border-radius:12px; background:rgba(0,0,0,0.14); margin-left:auto; }
+  .eq-vues button{
+    min-height:38px; padding:0 16px; border:none; border-radius:9px; cursor:pointer;
+    background:transparent; color:var(--accent-ink); font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:0.03em;
+  }
+  .eq-vues button:hover{ background:rgba(255,255,255,0.15); }
+  .eq-vues button[aria-pressed="true"]{ background:var(--nav-dark); color:var(--nav-ink); }
+  .app.vue-alignement #dataWrap, .app.vue-alignement #loader, .app.vue-alignement #errorBox{ display:none !important; }
+  .app:not(.vue-alignement) #alignementWrap{ display:none; }
+  .al-etat{ color:var(--ink-muted); font-size:14px; margin:0; }
+  .al-modifier{ color:var(--accent); font-weight:700; font-size:14px; text-decoration:none; }
+  .al-modifier:hover{ text-decoration:underline; }
+  .al-entete{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:6px 16px; }
+  /* Téléphone : bande plus mince (bouton d'équipe, infos du DG et onglets plus serrés). */
+  @media (max-width:600px){
+    .eq-vues{ margin-left:0; width:100%; padding:3px; gap:3px; }
+    .eq-vues button{ flex:1; min-height:32px; font-size:12px; }
+    .filter-band .team-switch-btn{ font-size:14px; padding:6px 12px; gap:8px; }
+    .filter-band .team-switch-logo{ width:22px; height:22px; }
+    .dg-bar{ gap:0 10px; font-size:11.5px; line-height:1.35; }
+    .dg-item .dg-label{ font-size:9.5px; }
+  }
+
+  /* ---------- Recherche d'un joueur (toutes les équipes) ---------- */
+  .eq-recherche{ position:relative; flex:0 1 260px; min-width:0; }
+  .eq-recherche input{
+    width:100%; box-sizing:border-box; height:38px; padding:0 12px 0 34px; border-radius:9px; border:none;
+    background:var(--surface); color:var(--ink); font:inherit; font-size:14px;
+  }
+  .eq-recherche-icone{ position:absolute; left:11px; top:50%; width:16px; height:16px; transform:translateY(-50%); color:var(--ink-muted); pointer-events:none; }
+  .eq-suggestions{
+    position:absolute; z-index:150; top:calc(100% + 6px); left:0; width:max(100%, 320px); max-width:calc(100vw - 24px);
+    margin:0; padding:6px; list-style:none; box-sizing:border-box; border-radius:12px;
+    background:var(--surface); border:1px solid var(--line); box-shadow:0 14px 40px rgba(0,0,0,0.35);
+  }
+  .eq-suggestions li{ display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:8px; cursor:pointer; color:var(--ink); }
+  .eq-suggestions li[aria-selected="true"], .eq-suggestions li:hover{ background:var(--accent-soft); }
+  .eq-suggestions .sg-ov{
+    flex-shrink:0; width:34px; text-align:center; padding:3px 0; border-radius:7px; background:var(--stripe);
+    font-family:'Oswald', 'IBM Plex Sans', sans-serif; font-size:15px;
+  }
+  .eq-suggestions .sg-nom{ flex:1; min-width:0; display:flex; flex-direction:column; }
+  .eq-suggestions .sg-nom b{ font-size:14.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .eq-suggestions .sg-nom b mark{ background:none; color:var(--accent); }
+  .eq-suggestions .sg-nom small{ font-size:12px; color:var(--ink-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .eq-suggestions .sg-logo{ width:28px; height:28px; object-fit:contain; flex-shrink:0; }
+  .eq-suggestions .sg-vide{ cursor:default; color:var(--ink-muted); font-size:14px; }
+  .eq-suggestions .sg-vide:hover{ background:none; }
+  /* Joueur trouvé par la recherche : ligne surlignée dans le tableau. */
+  tr.is-cherche td{ background:var(--accent-soft) !important; box-shadow:inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent); }
+  @media (max-width:600px){
+    .eq-recherche{ flex:1 1 100%; order:5; }
+    .eq-recherche input{ height:36px; }
+    .eq-suggestions{ width:100%; }
+  }
+
+  /* ---------- Infos du DG (nom, gamertag, Discord) — dans la bannière colorée ---------- */
+  .dg-bar{
+    display:flex; flex-wrap:wrap; align-items:center; gap:6px 18px;
+    font-size:13.5px; min-width:0;
+  }
+  .dg-item{ display:flex; align-items:baseline; gap:6px; min-width:0; }
+  .dg-item .dg-label{
+    font-size:10.5px; color:var(--accent-ink); opacity:0.75;
+    text-transform:uppercase; letter-spacing:0.02em; white-space:nowrap;
+  }
+  .dg-item .dg-value{
+    font-weight:700; color:var(--accent-ink);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  @media (max-width:600px){
+    .dg-bar{ gap:4px 12px; font-size:12.5px; }
+  }
+
+  /* ---------- Résumé (Masse salariale / Espace / stats) ---------- */
+  .summary-stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(84px, 1fr));
+    gap:8px;
+    padding:14px clamp(16px,3vw,40px) 6px;
+  }
+  .stat-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:8px;
+    padding:7px 10px; min-width:0;
+  }
+  .stat-card .stat-label{ font-size:10.5px; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stat-card .stat-value{ font-family:'IBM Plex Mono', monospace; font-size:14.5px; font-weight:700; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stat-card.is-money .stat-value{ color:var(--accent); }
+  .stat-card.is-money{ grid-column:span 2; }
+
+  @media (max-width:600px){
+    .summary-stats{ grid-template-columns:repeat(auto-fill, minmax(70px, 1fr)); gap:6px; }
+    .stat-card{ padding:6px 8px; border-radius:7px; }
+    .stat-card .stat-label{ font-size:9.5px; }
+    .stat-card .stat-value{ font-size:13px; }
+  }
+
+  /* ---------- Sections par position (Attaquants / Défenseurs / Gardiens / Espoirs) ---------- */
+  .section-block{ padding:14px clamp(16px,3vw,40px) 0; }
+  .section-title{
+    display:flex; align-items:baseline; gap:8px;
+    background:var(--accent); color:var(--accent-ink);
+    padding:9px 16px; border-radius:var(--radius) var(--radius) 0 0;
+    font-weight:700; text-transform:uppercase; letter-spacing:0.02em; font-size:13.5px;
+  }
+  .section-title .section-count{ font-weight:500; opacity:0.85; text-transform:none; letter-spacing:0; font-size:12.5px; }
+  .section-block .table-wrap{ border-radius:0 0 var(--radius) var(--radius); border-top:none; margin:0; }
+  /* Largeurs de colonnes fixes et identiques sur les 4 tables (Attaquants/Défenseurs/
+     Gardiens/Espoirs), pour que les colonnes de saison s'alignent d'une table à l'autre
+     au lieu que chacune ajuste ses colonnes selon son propre contenu. */
+  .section-block table{ table-layout:fixed; }
+  .section-block th, .section-block td{ overflow:hidden; text-overflow:ellipsis; }
+  .section-block th:nth-child(1), .section-block td:nth-child(1){ width:170px; }
+  .section-block th:nth-child(n+2):nth-child(-n+9), .section-block td:nth-child(n+2):nth-child(-n+9){ width:56px; }
+  .section-block th:nth-child(n+10), .section-block td:nth-child(n+10){ width:92px; }
+  /* PO : plusieurs positions possibles (« LW/RW », « C/LW/RW ») */
+  .section-block th:nth-child(5), .section-block td:nth-child(5){ width:88px; }
+  tr.total-row td{ background:var(--stripe) !important; font-weight:700; border-top:2px solid var(--accent); }
+  .section-empty{
+    border:1px solid var(--line); border-top:none; border-radius:0 0 var(--radius) var(--radius);
+    padding:16px; color:var(--ink-muted); font-size:14px; text-align:center; background:var(--surface);
+  }
+
+  /* ---------- Choix de repêchage ---------- */
+  .picks-block{ padding:14px clamp(16px,3vw,40px) 30px; }
+  .picks-list{
+    list-style:none; margin:0; padding:0;
+    border:1px solid var(--line); border-top:none; border-radius:0 0 var(--radius) var(--radius);
+    background:var(--surface);
+  }
+  .picks-list li{ padding:10px 16px; border-bottom:1px solid var(--line); font-size:14.5px; }
+  .picks-list li:last-child{ border-bottom:none; }
+  .picks-list .pick-item{ display:flex; align-items:center; gap:10px; }
+  .pick-item img{ width:24px; height:24px; object-fit:contain; flex-shrink:0; }
+  .pick-via{ margin-left:auto; font-size:12.5px; color:var(--ink-muted); }
+
+  /* ---------- Sélecteur d'équipe (bannière orange) ---------- */
+  .team-switch-btn{
+    background:var(--surface); color:var(--ink);
+    font-size:16px; padding:10px 18px; border-radius:9px; gap:12px;
+    text-transform:none; letter-spacing:0; font-weight:700;
+  }
+  .team-switch-btn:hover{ background:var(--surface); opacity:0.9; }
+  .team-switch-logo{ width:28px; height:28px; object-fit:contain; }
+
+  .team-modal-backdrop{
+    position:fixed; inset:0; background:rgba(0,0,0,0.55);
+    display:flex; align-items:center; justify-content:center;
+    z-index:200; padding:20px;
+  }
+  .team-modal{
+    background:var(--surface); border-radius:14px; width:100%; max-width:680px;
+    max-height:80vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.45);
+  }
+  .team-modal-header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 20px; border-bottom:1px solid var(--line);
+    font-weight:700; font-size:17px; position:sticky; top:0; background:var(--surface);
+    color:var(--ink);
+  }
+  .team-modal-close{
+    background:none; border:none; font-size:20px; cursor:pointer; color:var(--ink-muted);
+    line-height:1; padding:4px;
+  }
+  .team-modal-close:hover{ color:var(--ink); }
+  .team-modal-grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(140px,1fr));
+    gap:10px; padding:18px 20px;
+  }
+  .team-modal-grid a, .team-modal-grid span{
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    padding:16px 10px; border-radius:10px; border:1px solid var(--line);
+    text-decoration:none; color:var(--ink); font-size:13px; font-weight:600; text-align:center;
+  }
+  .team-modal-grid a:hover{ border-color:var(--accent); background:var(--accent-soft); }
+  .team-modal-grid span.nav-dropdown-current{
+    background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:700;
+  }
+  .team-modal-grid .team-option-logo{ width:40px; height:40px; object-fit:contain; }
+
+  /* ---------- Couleurs des statistiques résumé ---------- */
+  .stat-card.is-positive .stat-value{ color:var(--positive); }
+  .stat-card.is-negative .stat-value{ color:var(--negative); }
+  a.stat-card.is-lien{ color:inherit; text-decoration:none; }
+  a.stat-card.is-lien .stat-label::after{ content:' ›'; color:var(--accent); }
+  a.stat-card.is-lien:hover, a.stat-card.is-lien:focus-visible{ border-color:var(--accent); }
+  /* Nom du joueur → ses stats */
+  .lien-stats{ color:inherit; text-decoration:none; }
+  .lien-stats:hover, .lien-stats:focus-visible{ color:var(--accent); text-decoration:underline; text-underline-offset:2px; }
+</style>
+</head>
+<body>
+<div class="ancien-bandeau" style="position:sticky;top:0;z-index:9999;padding:6px 12px;background:#1d2b4f;color:#fff;font:600 13px system-ui,sans-serif;text-align:center">Ancien site LNHQ (archives) · <a href="/" style="color:#ffd43b">Aller au nouveau site</a></div>
+
+<div class="app">
+  <site-header class="app-header" id="siteHeader"></site-header>
+
+  <div class="filter-band">
+    <button class="nav-btn team-switch-btn" id="teamSwitchBtn" aria-haspopup="dialog">
+      <img class="team-switch-logo" id="teamSwitchLogo" alt="" hidden>
+      <span id="teamSwitchLabel">Choisir une équipe</span>
+      <svg class="nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="eq-recherche" role="search">
+      <svg class="eq-recherche-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+      <input type="search" id="rechercheJoueur" placeholder="Trouver un joueur…" autocomplete="off" spellcheck="false"
+        aria-label="Rechercher un joueur" aria-autocomplete="list" aria-controls="suggestionsJoueur" aria-expanded="false" role="combobox">
+      <ul class="eq-suggestions" id="suggestionsJoueur" role="listbox" hidden></ul>
+    </div>
+    <div class="dg-bar" id="dgBar" hidden></div>
+    <div class="eq-vues" id="eqVues" role="group" aria-label="Vue de l'équipe" hidden>
+      <button type="button" data-vue="salaires">Salaires</button>
+      <button type="button" data-vue="alignement">Alignement</button>
+    </div>
+  </div>
+
+  <div class="team-modal-backdrop" id="teamModalBackdrop" hidden>
+    <div class="team-modal" role="dialog" aria-modal="true" aria-label="Choisir une équipe">
+      <div class="team-modal-header">
+        <span>Choisir une équipe</span>
+        <button class="team-modal-close" id="teamModalClose" aria-label="Fermer">✕</button>
+      </div>
+      <div class="team-modal-grid" id="teamModalGrid"></div>
+    </div>
+  </div>
+
+  <main id="content">
+    <div id="loader">
+      <div class="skeleton-row"></div>
+      <div class="skeleton-row"></div>
+      <div class="skeleton-row"></div>
+      <div class="skeleton-row"></div>
+    </div>
+
+    <div id="errorBox" class="status-box error" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <div>
+        <div id="errorText">Impossible de charger les données.</div>
+        <button class="retry" id="retryBtn">Réessayer</button>
+      </div>
+    </div>
+
+    <div id="dataWrap" hidden>
+      <div class="summary-stats" id="summaryStats"></div>
+      <div id="sectionsWrap"></div>
+      <div class="picks-block" id="picksBlock" hidden>
+        <div class="section-title"><span>Choix de repêchage</span></div>
+        <ul class="picks-list" id="picksList"></ul>
+      </div>
+    </div>
+
+    <div class="al-zone" id="alignementWrap">
+      <div class="al-entete">
+        <p class="al-etat" id="alEtat">Chargement de l’alignement…</p>
+        <a class="al-modifier" id="alModifier" href="https://dg.lnhq.ca/alignement.html">Modifier l’alignement (DG) →</a>
+      </div>
+      <div id="alContenu"></div>
+    </div>
+
+    <p class="empty-state" id="emptyState" hidden></p>
+  </main>
+</div>
+
+<script>
+/* =========================================================================
+   CONFIGURATION
+   ========================================================================= */
+const CONFIG = {
+  SHEET_ID: '1YBEGww4PDPE2Tqn_vWrIgCbf7XMLhh6iJ9XSMoJDp38',
+  DGS_GID: '82046881', // onglet "DGS" : DG, gamertag, Discord par équipe
+};
+
+// Correspondance équipe (slug utilisé dans l'URL ?team=...) → gid de son onglet.
+// Même slugs que le menu Équipes de la navigation (déjà confirmés fonctionnels).
+const TEAM_GIDS = {
+  'montreal': { name: 'Montréal Canadiens', gid: '1659712154', code: 'MTL' },
+  'toronto': { name: 'Toronto Maple Leafs', gid: '1170343586', code: 'TOR' },
+  'ottawa': { name: 'Ottawa Senators', gid: '1278633271', code: 'OTT' },
+  'boston': { name: 'Boston Bruins', gid: '1044373152', code: 'BOS' },
+  'buffalo': { name: 'Buffalo Sabres', gid: '807424961', code: 'BUF' },
+  'detroit': { name: 'Detroit Red Wings', gid: '2108797472', code: 'DET' },
+  'florida': { name: 'Florida Panthers', gid: '2131146317', code: 'FLA' },
+  'tampa-bay': { name: 'Tampa Bay Lightning', gid: '1612306797', code: 'TBL' },
+  'carolina': { name: 'Carolina Hurricanes', gid: '1919598722', code: 'CAR' },
+  'columbus': { name: 'Columbus Blue Jackets', gid: '1874895112', code: 'CBJ' },
+  'new-jersey': { name: 'New Jersey Devils', gid: '1923421187', code: 'NJD' },
+  'ny-islanders': { name: 'New York Islanders', gid: '597333970', code: 'NYI' },
+  'ny-rangers': { name: 'New York Rangers', gid: '978631121', code: 'NYR' },
+  'philadelphia': { name: 'Philadelphia Flyers', gid: '805190508', code: 'PHI' },
+  'pittsburgh': { name: 'Pittsburgh Penguins', gid: '954059850', code: 'PIT' },
+  'washington': { name: 'Washington Capitals', gid: '1616951952', code: 'WSH' },
+  'utah': { name: 'Utah Mammoth', gid: '1828953075', code: 'UTA' },
+  'chicago': { name: 'Chicago Blackhawks', gid: '218518637', code: 'CHI' },
+  'colorado': { name: 'Colorado Avalanche', gid: '183375770', code: 'COL' },
+  'dallas': { name: 'Dallas Stars', gid: '1464526439', code: 'DAL' },
+  'minnesota': { name: 'Minnesota Wild', gid: '1161473907', code: 'MIN' },
+  'nashville': { name: 'Nashville Predators', gid: '1918447380', code: 'NSH' },
+  'st-louis': { name: 'St. Louis Blues', gid: '849304283', code: 'STL' },
+  'winnipeg': { name: 'Winnipeg Jets', gid: '79614139', code: 'WPG' },
+  'anaheim': { name: 'Anaheim Ducks', gid: '219196397', code: 'ANA' },
+  'calgary': { name: 'Calgary Flames', gid: '840133937', code: 'CGY' },
+  'edmonton': { name: 'Edmonton Oilers', gid: '2014767334', code: 'EDM' },
+  'los-angeles': { name: 'Los Angeles Kings', gid: '1516021951', code: 'LAK' },
+  'san-jose': { name: 'San Jose Sharks', gid: '1186100424', code: 'SJS' },
+  'seattle': { name: 'Seattle Kraken', gid: '868766828', code: 'SEA' },
+  'vancouver': { name: 'Vancouver Canucks', gid: '1843924531', code: 'VAN' },
+  'vegas': { name: 'Vegas Golden Knights', gid: '721738512', code: 'VGK' },
+};
+
+const urlParams = new URLSearchParams(location.search);
+const requestedTeam = (urlParams.get('team') || '').trim().toLowerCase();
+// Joueur choisi dans la recherche (« Nom, Prénom ») : sa ligne est surlignée.
+const joueurCherche = (urlParams.get('joueur') || '').trim();
+let joueurMontre = false;
+const currentTeam = TEAM_GIDS[requestedTeam] || null;
+
+// Couleurs approximatives par équipe (primaire = accent, dark = bandeau du haut).
+// Teintes de bonne foi tirées des identités visuelles connues des équipes — ajuste les
+// codes hexadécimaux ci-dessous si tu veux une correspondance plus précise.
+const TEAM_COLORS = {
+  anaheim: { primary:'#F47A38', dark:'#0D0D0D' },
+  boston: { primary:'#FFB81C', dark:'#000000' },
+  buffalo: { primary:'#FCB514', dark:'#002654' },
+  calgary: { primary:'#C8102E', dark:'#4B0009' },
+  carolina: { primary:'#CC0000', dark:'#000000' },
+  chicago: { primary:'#CF0A2C', dark:'#000000' },
+  colorado: { primary:'#6F263D', dark:'#041E42' },
+  columbus: { primary:'#CE1126', dark:'#002654' },
+  dallas: { primary:'#006847', dark:'#111111' },
+  detroit: { primary:'#CE1126', dark:'#000000' },
+  edmonton: { primary:'#FF4C00', dark:'#041E42' },
+  florida: { primary:'#C8102E', dark:'#041E42' },
+  'los-angeles': { primary:'#8C9396', dark:'#000000' },
+  minnesota: { primary:'#A6192E', dark:'#154734' },
+  montreal: { primary:'#AF1E2D', dark:'#192168' },
+  nashville: { primary:'#FFB81C', dark:'#041E42' },
+  'new-jersey': { primary:'#CE1126', dark:'#000000' },
+  'ny-islanders': { primary:'#F47D30', dark:'#00539B' },
+  'ny-rangers': { primary:'#CE1126', dark:'#001E60' },
+  ottawa: { primary:'#C52032', dark:'#000000' },
+  philadelphia: { primary:'#F74902', dark:'#000000' },
+  pittsburgh: { primary:'#FCB514', dark:'#000000' },
+  'san-jose': { primary:'#006D75', dark:'#000000' },
+  seattle: { primary:'#99D9D9', dark:'#001628' },
+  'st-louis': { primary:'#FCB514', dark:'#002F87' },
+  'tampa-bay': { primary:'#0057B8', dark:'#000000' },
+  toronto: { primary:'#003E7E', dark:'#000000' },
+  utah: { primary:'#69B3E7', dark:'#000000' },
+  vancouver: { primary:'#00843D', dark:'#041C2C' },
+  vegas: { primary:'#B4975A', dark:'#101820' },
+  washington: { primary:'#C8102E', dark:'#041E42' },
+  winnipeg: { primary:'#004C97', dark:'#041E42' },
+};
+
+function idealTextColor(hex){
+  const c = hex.replace('#', '');
+  const r = parseInt(c.substr(0, 2), 16), g = parseInt(c.substr(2, 2), 16), b = parseInt(c.substr(4, 2), 16);
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return lum > 0.6 ? '#12181F' : '#FFFFFF';
+}
+function lightenHex(hex, amt){
+  const c = hex.replace('#', '');
+  const r = parseInt(c.substr(0, 2), 16), g = parseInt(c.substr(2, 2), 16), b = parseInt(c.substr(4, 2), 16);
+  const mix = ch => Math.round(ch + (255 - ch) * amt).toString(16).padStart(2, '0');
+  return '#' + mix(r) + mix(g) + mix(b);
+}
+function darkenHex(hex, amt){
+  const c = hex.replace('#', '');
+  const r = parseInt(c.substr(0, 2), 16), g = parseInt(c.substr(2, 2), 16), b = parseInt(c.substr(4, 2), 16);
+  const mix = ch => Math.round(ch * (1 - amt)).toString(16).padStart(2, '0');
+  return '#' + mix(r) + mix(g) + mix(b);
+}
+
+if(currentTeam){
+  const colors = TEAM_COLORS[requestedTeam];
+  if(colors){
+    // En mode sombre, le texte reste clair : la teinte de survol doit s'assombrir
+    // (pas s'éclaircir vers le blanc) pour rester lisible.
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const root = document.documentElement.style;
+    root.setProperty('--accent', colors.primary);
+    root.setProperty('--accent-ink', idealTextColor(colors.primary));
+    root.setProperty('--accent-soft', prefersDark ? darkenHex(colors.primary, 0.75) : lightenHex(colors.primary, 0.85));
+    root.setProperty('--nav-dark', colors.dark);
+    root.setProperty('--nav-ink', idealTextColor(colors.dark));
+  }
+}
+
+/* ========================================================================= */
+
+const els = {
+  app: document.querySelector('.app'),
+  title: document.getElementById('sheetTitle'),
+  rowCount: document.getElementById('rowCount'),
+  lastUpdated: document.getElementById('lastUpdated'),
+  loader: document.getElementById('loader'),
+  errorBox: document.getElementById('errorBox'),
+  errorText: document.getElementById('errorText'),
+  retryBtn: document.getElementById('retryBtn'),
+  dataWrap: document.getElementById('dataWrap'),
+  dgBar: document.getElementById('dgBar'),
+  summaryStats: document.getElementById('summaryStats'),
+  sectionsWrap: document.getElementById('sectionsWrap'),
+  picksBlock: document.getElementById('picksBlock'),
+  picksList: document.getElementById('picksList'),
+  emptyState: document.getElementById('emptyState'),
+};
+
+els.title.textContent = 'LNHQ';
+document.title = currentTeam ? currentTeam.name : 'Équipe';
+
+// Chemin des logos : dépose un fichier par équipe dans un dossier "logos/" à la racine du
+// repo, nommé exactement comme le code à 3 lettres de l'équipe (ex: logos/BOS.png). Rien
+// ne casse si absent — le logo se cache simplement (onerror) tant qu'il n'est pas ajouté.
+function teamLogoPath(code){ return 'Logos/' + code + '.png'; }
+
+/* ---------- Menu Équipes : marque l'équipe active, pointe vers equipe.html ---------- */
+const TEAMS = [
+  ['Anaheim', 'anaheim'], ['Boston', 'boston'], ['Buffalo', 'buffalo'],
+  ['Calgary', 'calgary'], ['Caroline', 'carolina'], ['Chicago', 'chicago'],
+  ['Colorado', 'colorado'], ['Columbus', 'columbus'], ['Dallas', 'dallas'],
+  ['Detroit', 'detroit'], ['Edmonton', 'edmonton'], ['Floride', 'florida'],
+  ['Los Angeles', 'los-angeles'], ['Minnesota', 'minnesota'], ['Montréal', 'montreal'],
+  ['Nashville', 'nashville'], ['New Jersey', 'new-jersey'], ['NY Islanders', 'ny-islanders'],
+  ['NY Rangers', 'ny-rangers'], ['Ottawa', 'ottawa'], ['Philadelphie', 'philadelphia'],
+  ['Pittsburgh', 'pittsburgh'], ['San Jose', 'san-jose'], ['Seattle', 'seattle'],
+  ['St. Louis', 'st-louis'], ['Tampa Bay', 'tampa-bay'], ['Toronto', 'toronto'],
+  ['Utah', 'utah'], ['Vancouver', 'vancouver'], ['Vegas', 'vegas'],
+  ['Washington', 'washington'], ['Winnipeg', 'winnipeg'],
+];
+
+function buildTeamOption(name, slug, withLogo){
+  const isCurrent = slug === requestedTeam;
+  const el = document.createElement(isCurrent ? 'span' : 'a');
+  if(isCurrent){
+    el.className = 'nav-dropdown-current';
+    el.setAttribute('aria-current', 'page');
+  }else{
+    el.href = 'equipe.html?team=' + slug;
+  }
+  if(withLogo){
+    const img = document.createElement('img');
+    img.className = 'team-option-logo';
+    img.src = teamLogoPath(TEAM_GIDS[slug].code);
+    img.alt = '';
+    img.loading = 'lazy';
+    img.onerror = () => { img.style.display = 'none'; };
+    el.appendChild(img);
+  }
+  const label = document.createElement('span');
+  label.textContent = name;
+  el.appendChild(label);
+  return el;
+}
+
+// Marque l'équipe courante dans le menu Équipes de l'en-tête partagé.
+if(requestedTeam) document.getElementById('siteHeader').setAttribute('current-team', requestedTeam);
+
+// Sélecteur agrandi (bannière orange) : fenêtre centrée avec logo par équipe
+const teamModalGrid = document.getElementById('teamModalGrid');
+const teamModalBackdrop = document.getElementById('teamModalBackdrop');
+const teamModalClose = document.getElementById('teamModalClose');
+const teamSwitchBtn = document.getElementById('teamSwitchBtn');
+TEAMS.forEach(([name, slug]) => teamModalGrid.appendChild(buildTeamOption(name, slug, true)));
+
+function openTeamModal(){ teamModalBackdrop.hidden = false; }
+function closeTeamModal(){ teamModalBackdrop.hidden = true; }
+teamSwitchBtn.addEventListener('click', e => { e.stopPropagation(); openTeamModal(); });
+teamModalClose.addEventListener('click', closeTeamModal);
+teamModalBackdrop.addEventListener('click', e => { if(e.target === teamModalBackdrop) closeTeamModal(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeTeamModal(); });
+
+const switchLogo = document.getElementById('teamSwitchLogo');
+const switchLabel = document.getElementById('teamSwitchLabel');
+if(currentTeam){
+  switchLogo.src = teamLogoPath(currentTeam.code);
+  switchLogo.hidden = false;
+  switchLogo.onerror = () => { switchLogo.hidden = true; };
+  switchLabel.textContent = currentTeam.name;
+}
+
+/* ---------- Drapeaux (colonne CNT) ---------- */
+const NAT_TO_ISO2 = {
+  can:'ca', usa:'us', swe:'se', fin:'fi', rus:'ru', cze:'cz', svk:'sk', ger:'de', sui:'ch',
+  fra:'fr', den:'dk', nor:'no', lat:'lv', blr:'by', kaz:'kz', aut:'at', ita:'it', svn:'si',
+  hun:'hu', pol:'pl', jpn:'jp', kor:'kr', chn:'cn', gbr:'gb', ned:'nl', ukr:'ua', est:'ee',
+  ltu:'lt', rou:'ro', cro:'hr', srb:'rs', bul:'bg', esp:'es', aus:'au', nzl:'nz', rsa:'za',
+  mex:'mx', bra:'br', arg:'ar', chi:'cl', isl:'is', irl:'ie', bel:'be', por:'pt', gre:'gr',
+  tur:'tr', isr:'il', ind:'in', tha:'th', hkg:'hk', tpe:'tw', sgp:'sg', mas:'my', phi:'ph',
+  ina:'id', mgl:'mn', geo:'ge', arm:'am', aze:'az', uzb:'uz', kgz:'kg', tkm:'tm', tjk:'tj',
+  mda:'md', lux:'lu', mlt:'mt', cyp:'cy', and:'ad', mon:'mc', lie:'li', smr:'sm', bih:'ba',
+  mkd:'mk', mne:'me', alb:'al',
+};
+function flagSpan(raw){
+  const span = document.createElement('span');
+  const code = (raw || '').trim().toLowerCase();
+  const iso2 = code.length === 2 ? code : NAT_TO_ISO2[code];
+  if(iso2 && /^[a-z]{2}$/.test(iso2)){
+    const img = document.createElement('img');
+    img.src = `https://flagcdn.com/24x18/${iso2}.png`;
+    img.alt = raw.toUpperCase();
+    img.title = raw.toUpperCase();
+    img.width = 20; img.height = 15;
+    img.loading = 'lazy';
+    img.className = 'flag-icon';
+    img.onerror = () => { span.textContent = raw; };
+    span.appendChild(img);
+  }else{
+    span.textContent = raw;
+  }
+  return span;
+}
+
+/* =========================================================================
+   Lecture et interprétation du rapport d'équipe (structure en sections)
+   ========================================================================= */
+const SEASON_LABELS = ['2026-27','2027-28','2028-29','2029-30','2030-31','2031-32','2032-33','2033-34','2034-35','2035-36'];
+const SECTION_NAMES = ['ATTAQUANTS', 'DÉFENSEURS', 'GARDIENS', 'ESPOIRS'];
+const PLAYER_HEADERS = ['Joueur', 'OVR', 'Âge', 'NAT', 'PO', 'TIR', 'GR', 'Poids', 'Ans', ...SEASON_LABELS];
+// Index, dans une ligne brute de la feuille, de chaque colonne ci-dessus.
+const PLAYER_COLS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
+
+function cellsToRows(table){
+  return table.rows.map(r => (r.c || []).map(c => c ? (c.f != null ? c.f : (c.v != null ? String(c.v) : '')) : ''));
+}
+
+function parseSheet(rows){
+  const g = (r, i) => (rows[r] && rows[r][i] != null) ? rows[r][i] : '';
+  const summary = {
+    masse: g(1, 2), espace: g(2, 2),
+    tot: g(2, 14), att: g(2, 15), def: g(2, 16), gar: g(2, 17), esp: g(2, 18), moyAge: g(2, 19),
+    totalEquipe: null,
+  };
+  const sections = [];
+  const picks = [];
+  let i = 3;
+  while(i < rows.length){
+    const label = (rows[i][1] || '').trim();
+    if(SECTION_NAMES.includes(label)){
+      const players = [];
+      let j = i + 1;
+      while(j < rows.length){
+        const l2 = (rows[j][1] || '').trim();
+        if(l2 === ''){ j++; continue; }
+        if(l2.startsWith('TOTAL') || SECTION_NAMES.includes(l2) || l2 === 'CHOIX') break;
+        players.push(rows[j]);
+        j++;
+      }
+      let totalRow = null;
+      if(j < rows.length && (rows[j][1] || '').trim().startsWith('TOTAL')){
+        totalRow = rows[j];
+        j++;
+      }
+      sections.push({ name: label, players, totalRow });
+      i = j;
+    }else if(label === 'CHOIX'){
+      let j = i + 1;
+      while(j < rows.length && (rows[j][1] || '').trim() !== ''){
+        picks.push(rows[j][1]);
+        j++;
+      }
+      i = j;
+    }else if(label.startsWith('TOTAL')){
+      summary.totalEquipe = rows[i];
+      i++;
+    }else{
+      i++;
+    }
+  }
+  return { summary, sections, picks };
+}
+
+/* ---------- État + chargement ---------- */
+const state = { summary: {}, sections: [], picks: [] };
+
+function buildUrl(){
+  return `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:json&gid=${currentTeam.gid}&headers=0&t=${Date.now()}`;
+}
+const CACHE_KEY = 'teamCache_' + CONFIG.SHEET_ID + '_' + (currentTeam ? currentTeam.gid : '');
+function loadFromCache(){
+  try{ const raw = localStorage.getItem(CACHE_KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
+}
+function saveToCache(rows){
+  try{ localStorage.setItem(CACHE_KEY, JSON.stringify({ rows, ts: Date.now() })); }catch(e){}
+}
+
+function computeAvgAge(sections){
+  const ages = [];
+  sections
+    .filter(s => s.name !== 'ESPOIRS') // âge moyen du groupe NHL (comme TOT/ATT/DEF/GAR)
+    .forEach(s => s.players.forEach(p => {
+      const n = parseFloat(p[3]);
+      if(!Number.isNaN(n)) ages.push(n);
+    }));
+  if(!ages.length) return '';
+  return (ages.reduce((a, b) => a + b, 0) / ages.length).toFixed(2);
+}
+
+function computeCounts(sections){
+  const byName = name => (sections.find(s => s.name === name) || { players: [] }).players.length;
+  const att = byName('ATTAQUANTS');
+  const def = byName('DÉFENSEURS');
+  const gar = byName('GARDIENS');
+  const esp = byName('ESPOIRS');
+  return { att, def, gar, esp, tot: att + def + gar };
+}
+
+function average(nums){
+  if(!nums.length) return null;
+  return nums.reduce((a, b) => a + b, 0) / nums.length;
+}
+function heightToInches(str){
+  const m = String(str || '').match(/(\d+)'\s*(\d+)/);
+  return m ? parseInt(m[1], 10) * 12 + parseInt(m[2], 10) : null;
+}
+function inchesToHeight(inches){
+  const feet = Math.floor(inches / 12);
+  const rem = Math.round(inches - feet * 12);
+  return `${feet}'${rem}"`;
+}
+
+// Calcule les moyennes (âge, grandeur, poids, années de contrat restant) d'une section et
+// les écrit directement dans sa ligne TOTAL — ces moyennes n'existent pas dans la feuille,
+// on les calcule ici plutôt que de laisser ces colonnes vides sur la ligne TOTAL.
+function applySectionAverages(section){
+  if(!section.totalRow || !section.players.length) return;
+  const counted = section.players;
+  const ovrs = counted.map(p => parseFloat(p[2])).filter(n => !Number.isNaN(n));
+  const ages = counted.map(p => parseFloat(p[3])).filter(n => !Number.isNaN(n));
+  const heights = counted.map(p => heightToInches(p[7])).filter(n => n != null);
+  const weights = counted.map(p => parseFloat(p[8])).filter(n => !Number.isNaN(n));
+  const years = counted.map(p => parseFloat(p[9])).filter(n => !Number.isNaN(n));
+  if(ovrs.length) section.totalRow[2] = average(ovrs).toFixed(1);
+  if(ages.length) section.totalRow[3] = average(ages).toFixed(2);
+  if(heights.length) section.totalRow[7] = inchesToHeight(average(heights));
+  if(weights.length) section.totalRow[8] = Math.round(average(weights)).toString();
+  if(years.length) section.totalRow[9] = average(years).toFixed(1);
+}
+
+// Moyenne d'équipe (Att.+Déf.+Gard., espoirs exclus, même portée qu'Âge moyen) pour une
+// colonne brute donnée. isHeight convertit d'abord le format "5'10"" en pouces.
+function computeTeamAverage(sections, rawCol, isHeight){
+  const vals = [];
+  sections.filter(s => s.name !== 'ESPOIRS').forEach(s => s.players.forEach(p => {
+    if(isHeight){
+      const inches = heightToInches(p[rawCol]);
+      if(inches != null) vals.push(inches);
+    }else{
+      const n = parseFloat(p[rawCol]);
+      if(!Number.isNaN(n)) vals.push(n);
+    }
+  }));
+  return average(vals);
+}
+
+// Déplace les joueurs marqués "Espoir" hors des sections régulières vers ESPOIRS.
+// (Les formules des onglets d'équipe les placent encore comme joueurs réguliers.)
+function applyData(rows){
+  const parsed = parseSheet(rows);
+  state.summary = parsed.summary;
+  state.sections = parsed.sections;
+  state.picks = parsed.picks;
+  state.summary.moyAge = computeAvgAge(parsed.sections);
+  const counts = computeCounts(parsed.sections);
+  state.summary.tot = counts.tot;
+  state.summary.att = counts.att;
+  state.summary.def = counts.def;
+  state.summary.gar = counts.gar;
+  state.summary.esp = counts.esp;
+
+  const avgOvr = computeTeamAverage(parsed.sections, 2);
+  state.summary.moyOvr = avgOvr != null ? avgOvr.toFixed(1) : '';
+  const avgWeight = computeTeamAverage(parsed.sections, 8);
+  state.summary.moyPoids = avgWeight != null ? Math.round(avgWeight).toString() : '';
+  const avgHeightInches = computeTeamAverage(parsed.sections, 7, true);
+  state.summary.moyGrandeur = avgHeightInches != null ? inchesToHeight(avgHeightInches) : '';
+
+  state.sections.forEach(applySectionAverages);
+}
+
+/* ---------- Infos du DG (onglet DGS) ----------
+   Les colonnes sont repérées par leur NOM d'en-tête, pas par leur position : ajouter une
+   colonne "DISCORD" dans l'onglet DGS suffira pour qu'elle apparaisse ici, où qu'elle soit. */
+async function loadDgInfo(){
+  if(!currentTeam) return;
+  try{
+    const url = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:json&gid=${CONFIG.DGS_GID}&headers=0&t=${Date.now()}`;
+    const res = await fetch(url);
+    if(!res.ok) return;
+    const text = await res.text();
+    const m = text.match(/setResponse\(([\s\S]*)\);\s*$/);
+    if(!m) return;
+    const json = JSON.parse(m[1]);
+    const rows = json.table.rows.map(r => (r.c || []).map(c => c ? (c.f != null ? c.f : (c.v != null ? String(c.v) : '')) : ''));
+    if(!rows.length) return;
+
+    const header = rows[0].map(h => (h || '').trim().toUpperCase());
+    const findCol = (...names) => header.findIndex(h => names.includes(h));
+    const colCode = 2; // abréviation d'équipe (ANA, BOS...) — pas d'en-tête dans la feuille
+    const colDg = findCol('DG');
+    const colGamertag = findCol('GAMERTAG');
+    const colDiscord = findCol('DISCORD');
+
+    const teamRow = rows.slice(1).find(r => (r[colCode] || '').trim().toUpperCase() === currentTeam.code);
+    if(!teamRow) return;
+
+    const items = [
+      { label: 'DG', value: colDg >= 0 ? teamRow[colDg] : '' },
+      { label: 'Gamertag', value: colGamertag >= 0 ? teamRow[colGamertag] : '' },
+      { label: 'Discord', value: colDiscord >= 0 ? teamRow[colDiscord] : '' },
+    ].filter(it => (it.value || '').trim() !== '');
+
+    if(!items.length) return;
+    els.dgBar.innerHTML = '';
+    items.forEach(it => {
+      const wrap = document.createElement('div');
+      wrap.className = 'dg-item';
+      const label = document.createElement('span');
+      label.className = 'dg-label';
+      label.textContent = it.label;
+      const value = document.createElement('span');
+      value.className = 'dg-value';
+      value.textContent = it.value.trim();
+      wrap.appendChild(label);
+      wrap.appendChild(value);
+      els.dgBar.appendChild(wrap);
+    });
+    els.dgBar.hidden = false;
+  }catch(e){
+    console.error('Infos DG non chargées:', e);
+  }
+}
+
+async function loadData({ background=false } = {}){
+  if(!background) toggle({ loading:true });
+  try{
+    const res = await fetch(buildUrl());
+    if(!res.ok) throw new Error('http_' + res.status);
+    const text = await res.text();
+    const match = text.match(/setResponse\(([\s\S]*)\);\s*$/);
+    if(!match) throw new Error('format_inattendu');
+    const json = JSON.parse(match[1]);
+    if(json.status === 'error'){
+      throw new Error(json.errors && json.errors[0] && json.errors[0].reason || 'erreur_gviz');
+    }
+    const rows = cellsToRows(json.table);
+    applyData(rows);
+    saveToCache(rows);
+    toggle({ loading:false });
+    els.lastUpdated.textContent = 'Mis à jour à ' + new Intl.DateTimeFormat('fr-FR', { hour:'2-digit', minute:'2-digit' }).format(new Date());
+  }catch(err){
+    console.error(err);
+    if(!background) toggle({ loading:false, error:true });
+  }
+}
+
+function toggle({ loading=false, error=false } = {}){
+  els.loader.hidden = !loading;
+  els.errorBox.hidden = !error;
+  const showData = !loading && !error;
+  els.dataWrap.hidden = !showData;
+  if(showData) render();
+}
+
+/* ---------- Rendu ---------- */
+function formatMoney(v){
+  const n = parseFloat(String(v).replace(/[^\d.-]/g, ''));
+  if(Number.isNaN(n) || v === '') return v || '';
+  return new Intl.NumberFormat('fr-CA').format(Math.round(n)) + ' $';
+}
+
+// Pour les colonnes de salaire par saison : ignore le format (parfois incohérent) de la
+// feuille et reformate nous-mêmes si la valeur est un nombre ; laisse tel quel si c'est du
+// texte (UFA, RFA...) ; masque complètement un montant de 0$ pour un affichage plus propre.
+function formatSeasonValue(raw){
+  const val = (raw || '').trim();
+  if(val === '') return '';
+  const isNumeric = /^-?[\d\s,.$]+$/.test(val);
+  if(!isNumeric) return val; // UFA, RFA, etc. — texte tel quel
+  const n = parseFloat(val.replace(/[^\d.-]/g, ''));
+  if(Number.isNaN(n) || n === 0) return '';
+  return new Intl.NumberFormat('fr-CA').format(Math.round(n)) + ' $';
+}
+
+function renderSummary(){
+  const s = state.summary;
+  const stats = [
+    { label: 'Masse', value: formatMoney(s.masse), cls: 'is-money is-positive' },
+    { label: 'Espace', value: formatMoney(s.espace), cls: 'is-money is-negative' },
+    { label: 'Total', value: s.tot },
+    { label: 'Att.', value: s.att },
+    { label: 'Déf.', value: s.def },
+    { label: 'Gard.', value: s.gar },
+    { label: 'Esp.', value: s.esp },
+    { label: 'Âge', value: s.moyAge },
+    { label: 'OVR', value: s.moyOvr },
+    { label: 'Poids', value: s.moyPoids },
+    { label: 'Taille', value: s.moyGrandeur },
+  ];
+  els.summaryStats.innerHTML = '';
+  stats.forEach(st => {
+    if(st.value === '' || st.value == null) return;
+    // OVR moyen → fiche de l'équipe dans les ratings (page Stats d'équipe).
+    const versRatings = st.label === 'OVR' && currentTeam;
+    const card = document.createElement(versRatings ? 'a' : 'div');
+    card.className = 'stat-card' + (st.cls ? ' ' + st.cls : '') + (versRatings ? ' is-lien' : '');
+    if(versRatings){ card.href = 'stats-equipes.html?equipe=' + currentTeam.code; card.title = 'Ratings de l’équipe par position'; }
+    const label = document.createElement('div');
+    label.className = 'stat-label';
+    label.textContent = st.label;
+    const value = document.createElement('div');
+    value.className = 'stat-value';
+    value.textContent = st.value;
+    // La masse comprend des contrats fictifs (joueurs sans contrat LNH) : « * ».
+    const sc = joueursSansContrat();
+    if(st.label === 'Masse' && sc.length){
+      value.textContent = '*' + value.textContent;
+      value.style.cursor = 'help';
+      value.title = `Comprend ${sc.length} joueur${sc.length > 1 ? 's' : ''} sans contrat LNH (contrat fictif LNHQ) : ${sc.join(', ')}`;
+    }
+    card.appendChild(label);
+    card.appendChild(value);
+    els.summaryStats.appendChild(card);
+  });
+}
+
+// Joueurs de l'équipe affichée dont le contrat LNHQ est fictif (colonne X de PLAYERSDATABASE).
+function estSansContrat(nom){
+  return !!(state.sansContrat && nom && state.sansContrat.cles.has(LNHQ_SANS_CONTRAT.cle(nom)));
+}
+function joueursSansContrat(){
+  return (state.sections || []).flatMap(s => s.players).map(p => p[PLAYER_COLS[0]] || '').filter(estSansContrat);
+}
+
+function buildPlayerCells(container, playerRow, tag){
+  const sansContrat = estSansContrat(playerRow[PLAYER_COLS[0]]);
+  PLAYER_COLS.forEach((ci, idx) => {
+    const cell = document.createElement(tag);
+    const raw = playerRow[ci] || '';
+    const isMoney = idx >= 9; // colonnes de saison
+    if(idx === 3){ // NAT → drapeau
+      cell.appendChild(flagSpan(raw));
+    }else if(isMoney){
+      cell.textContent = formatSeasonValue(raw);
+      if(sansContrat && /\d/.test(cell.textContent)) LNHQ_SANS_CONTRAT.marquer(cell);
+    }else{
+      cell.textContent = raw;
+    }
+    if(isMoney || idx === 1 || idx === 2) cell.classList.add('is-numeric');
+    container.appendChild(cell);
+  });
+}
+
+function renderSections(){
+  els.sectionsWrap.innerHTML = '';
+  let totalShown = 0;
+
+  state.sections.forEach(section => {
+    const players = section.players;
+    totalShown += players.length;
+
+    const block = document.createElement('div');
+    block.className = 'section-block';
+
+    const title = document.createElement('div');
+    title.className = 'section-title';
+    const titleName = document.createElement('span');
+    titleName.textContent = section.name;
+    const count = document.createElement('span');
+    count.className = 'section-count';
+    count.textContent = players.length + (players.length > 1 ? ' joueurs' : ' joueur');
+    title.appendChild(titleName);
+    title.appendChild(count);
+    block.appendChild(title);
+
+    if(players.length === 0){
+      const empty = document.createElement('div');
+      empty.className = 'section-empty';
+      empty.textContent = 'Aucun joueur.';
+      block.appendChild(empty);
+      els.sectionsWrap.appendChild(block);
+      return;
+    }
+
+    // ---- Vue tableau ----
+    const tableWrap = document.createElement('div');
+    tableWrap.className = 'table-wrap';
+    const table = document.createElement('table');
+    const thead = document.createElement('thead');
+    const headRow = document.createElement('tr');
+    PLAYER_HEADERS.forEach((h, idx) => {
+      const th = document.createElement('th');
+      th.textContent = h;
+      if(idx >= 1) th.classList.add('is-numeric');
+      if(idx === 0) th.classList.remove('is-numeric');
+      headRow.appendChild(th);
+    });
+    thead.appendChild(headRow);
+    const tbody = document.createElement('tbody');
+    players.forEach((p, idx) => {
+      const tr = document.createElement('tr');
+      if(idx < 20) tr.classList.add('row-in');
+      if(joueurCherche && (p[1] || '').trim() === joueurCherche) tr.classList.add('is-cherche');
+      buildPlayerCells(tr, p, 'td');
+      if((p[1] || '').includes(',')){
+        // Nom → lien vers ses stats ; carte de stats au survol.
+        const cellNom = tr.children[0];
+        const lien = document.createElement('a');
+        lien.className = 'lien-stats';
+        lien.href = 'stats.html?joueur=' + encodeURIComponent(p[1].trim());
+        lien.textContent = cellNom.textContent;
+        cellNom.replaceChildren(lien);
+        cellNom.dataset.joueur = p[1].trim();
+      }
+      tbody.appendChild(tr);
+    });
+    if(section.totalRow){
+      const tr = document.createElement('tr');
+      tr.className = 'total-row';
+      buildPlayerCells(tr, section.totalRow, 'td');
+      tr.children[0].textContent = section.totalRow[1] || '';
+      tbody.appendChild(tr);
+    }
+    table.appendChild(thead);
+    table.appendChild(tbody);
+    tableWrap.appendChild(table);
+    block.appendChild(tableWrap);
+
+    els.sectionsWrap.appendChild(block);
+  });
+
+  const sc = joueursSansContrat();
+  if(sc.length) els.sectionsWrap.appendChild(LNHQ_SANS_CONTRAT.note(sc));
+
+  return totalShown;
+}
+
+function renderPicks(){
+  const picks = state.picks;
+  els.picksList.innerHTML = '';
+  // « 1re ronde 2027 (MTL) » : logo de l'équipe d'origine, et « obtenu de … »
+  // quand le choix vient d'une autre équipe (échange).
+  picks.forEach(p => {
+    const li = document.createElement('li');
+    li.className = 'pick-item';
+    const m = /^(.*?)\s*\(([A-Z]{3})\)\s*$/.exec(p);
+    if(m){
+      const img = document.createElement('img');
+      img.src = teamLogoPath(m[2]);
+      img.alt = '';
+      img.onerror = () => { img.style.visibility = 'hidden'; };
+      const texte = document.createElement('span');
+      texte.textContent = m[1];
+      li.append(img, texte);
+      if(currentTeam && m[2] !== currentTeam.code){
+        const via = document.createElement('span');
+        via.className = 'pick-via';
+        via.textContent = 'obtenu de ' + m[2];
+        li.append(via);
+      }
+    }else{
+      li.textContent = p;
+    }
+    els.picksList.appendChild(li);
+  });
+  els.picksBlock.hidden = picks.length === 0;
+}
+
+function render(){
+  renderSummary();
+  renderSections();
+  renderPicks();
+
+  const teamName = currentTeam ? currentTeam.name + ' — ' : '';
+  els.rowCount.textContent = teamName + `${state.sections.reduce((n, s) => n + s.players.length, 0)} joueurs`;
+  els.emptyState.hidden = true;
+  // Arrivée par la recherche : on amène le joueur à l'écran (une seule fois).
+  const trouve = joueurCherche && !joueurMontre && els.sectionsWrap.querySelector('tr.is-cherche');
+  if(trouve){ joueurMontre = true; requestAnimationFrame(() => trouve.scrollIntoView({ block: 'center', behavior: 'smooth' })); }
+}
+
+els.retryBtn.addEventListener('click', () => loadData());
+
+/* ---------- Recherche d'un joueur dans toutes les équipes ----------
+   PLAYERSDATABASE (colonne Z = équipe) : suggestions par nom, sans accents ; un choix
+   mène à la page de son équipe (?joueur= surligne sa ligne), ou aux agents libres (UFA). */
+(function(){
+  const champ = document.getElementById('rechercheJoueur');
+  const liste = document.getElementById('suggestionsJoueur');
+  const SLUG_DE_CODE = Object.fromEntries(Object.entries(TEAM_GIDS).map(([slug, t]) => [t.code, slug]));
+  const sansAccents = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  let joueurs = null, chargement = null, choix = [], actif = -1;
+
+  function charger(){
+    if(chargement) return chargement;
+    const q = encodeURIComponent("select A, B, C, H, Z where Z <> '' and H <> 'CHOIX'");
+    chargement = fetch(`https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=PLAYERSDATABASE&tq=${q}`)
+      .then(r => r.text())
+      .then(t => {
+        const json = JSON.parse(t.match(/setResponse\(([\s\S]*)\);\s*$/)[1]);
+        joueurs = json.table.rows.map(r => (r.c || []).map(c => c ? String(c.f != null ? c.f : (c.v != null ? c.v : '')).trim() : ''))
+          .map(l => {
+            const code = l[4].toUpperCase();
+            const v = l[1].indexOf(',');
+            const nom = l[0] || (v > 0 ? l[1].slice(v + 1).trim() + ' ' + l[1].slice(0, v).trim() : l[1]);
+            return { id: l[1], nom, ov: Number(l[2]) || 0, po: l[3], code, slug: SLUG_DE_CODE[code] || '', ufa: code === 'UFA', cle: sansAccents(nom + ' ' + l[1]) };
+          })
+          .filter(j => j.id && (j.slug || j.ufa));
+      })
+      .catch(() => { joueurs = []; chargement = null; });
+    return chargement;
+  }
+
+  function surligner(texte, mots){
+    const frag = document.createDocumentFragment();
+    const base = sansAccents(texte);
+    const premier = mots.map(m => base.indexOf(m)).filter(i => i >= 0).sort((a, b) => a - b)[0];
+    const mot = mots.find(m => base.indexOf(m) === premier);
+    if(premier == null){ frag.append(texte); return frag; }
+    const mark = document.createElement('mark');
+    mark.textContent = texte.slice(premier, premier + mot.length);
+    frag.append(texte.slice(0, premier), mark, texte.slice(premier + mot.length));
+    return frag;
+  }
+
+  function fermer(){ liste.hidden = true; champ.setAttribute('aria-expanded', 'false'); actif = -1; }
+  function aller(j){
+    location.href = j.ufa ? 'joueurs.html' : `equipe.html?team=${j.slug}&joueur=${encodeURIComponent(j.id)}`;
+  }
+
+  async function chercher(){
+    const mots = sansAccents(champ.value).split(/[\s,]+/).filter(Boolean);
+    if(!mots.length){ fermer(); return; }
+    if(!joueurs) await charger();
+    if(sansAccents(champ.value).split(/[\s,]+/).filter(Boolean).join(' ') !== mots.join(' ')) return;   // tapé entre-temps
+    // Tous les mots présents ; ceux dont le nom de famille ou le prénom commence par le 1er mot d'abord.
+    const debut = j => j.cle.split(/[\s,]+/).some(p => p.startsWith(mots[0])) ? 0 : 1;
+    choix = joueurs.filter(j => mots.every(m => j.cle.includes(m)))
+      .sort((a, b) => debut(a) - debut(b) || b.ov - a.ov).slice(0, 8);
+    actif = choix.length ? 0 : -1;
+    afficher(mots);
+  }
+
+  function afficher(mots){
+    liste.replaceChildren();
+    if(!choix.length){
+      const li = document.createElement('li');
+      li.className = 'sg-vide';
+      li.textContent = 'Aucun joueur trouvé dans une équipe.';
+      liste.append(li);
+    }
+    choix.forEach((j, i) => {
+      const li = document.createElement('li');
+      li.id = 'sg-' + i;
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', i === actif ? 'true' : 'false');
+      const ov = document.createElement('span');
+      ov.className = 'sg-ov';
+      ov.textContent = j.ov || '–';
+      const texte = document.createElement('span');
+      texte.className = 'sg-nom';
+      const b = document.createElement('b');
+      b.append(surligner(j.nom, mots));
+      const petit = document.createElement('small');
+      petit.textContent = [j.po, j.ufa ? 'Agent libre' : TEAM_GIDS[j.slug].name].filter(Boolean).join(' · ');
+      texte.append(b, petit);
+      li.append(ov, texte);
+      if(!j.ufa){
+        const img = document.createElement('img');
+        img.className = 'sg-logo';
+        img.src = teamLogoPath(j.code);
+        img.alt = '';
+        li.append(img);
+      }
+      li.addEventListener('mousedown', ev => { ev.preventDefault(); aller(j); });
+      liste.append(li);
+    });
+    liste.hidden = false;
+    champ.setAttribute('aria-expanded', 'true');
+    champ.setAttribute('aria-activedescendant', actif >= 0 ? 'sg-' + actif : '');
+  }
+
+  let minuterie = 0;
+  champ.addEventListener('focus', charger, { once: true });
+  champ.addEventListener('input', () => { clearTimeout(minuterie); minuterie = setTimeout(chercher, 120); });
+  champ.addEventListener('keydown', ev => {
+    if(liste.hidden || !choix.length){ if(ev.key === 'Escape') fermer(); return; }
+    if(ev.key === 'ArrowDown' || ev.key === 'ArrowUp'){
+      ev.preventDefault();
+      actif = (actif + (ev.key === 'ArrowDown' ? 1 : -1) + choix.length) % choix.length;
+      [...liste.children].forEach((li, i) => li.setAttribute('aria-selected', i === actif ? 'true' : 'false'));
+      champ.setAttribute('aria-activedescendant', 'sg-' + actif);
+    }else if(ev.key === 'Enter'){
+      ev.preventDefault();
+      if(actif >= 0) aller(choix[actif]);
+    }else if(ev.key === 'Escape'){
+      fermer();
+    }
+  });
+  champ.addEventListener('blur', () => setTimeout(fermer, 100));
+})();
+
+/* ---------- Vue Alignement (trios, paires, gardiens ; voir alignement.js) ----------
+   Modifiable par le DG sur dg.lnhq.ca/alignement.html. */
+let alignementCharge = false;
+function initVues(){
+  const vues = document.getElementById('eqVues');
+  vues.hidden = false;
+  const vueDemandee = urlParams.get('vue') === 'alignement' ? 'alignement' : 'salaires';
+  vues.querySelectorAll('button').forEach(b => b.addEventListener('click', () => changerVue(b.dataset.vue)));
+  const zone = document.getElementById('alignementWrap');
+  const colors = TEAM_COLORS[requestedTeam];
+  if(colors){
+    zone.style.setProperty('--al-couleur', colors.primary);
+    zone.style.setProperty('--al-sombre', darkenHex(colors.dark, 0.35));
+  }
+  document.getElementById('alModifier').href = 'https://dg.lnhq.ca/alignement.html?equipe=' + currentTeam.code;
+  changerVue(vueDemandee, true);
+  // Changer d'équipe (menu Équipes ou « Choisir une équipe ») garde la vue Alignement.
+  document.addEventListener('click', ev => {
+    const lien = ev.target.closest && ev.target.closest('a[href*="equipe.html?team="]');
+    if(!lien || !els.app.classList.contains('vue-alignement')) return;
+    const url = new URL(lien.href, location.href);
+    url.searchParams.set('vue', 'alignement');
+    lien.href = url.toString();
+  }, true);
+}
+function changerVue(vue, initiale){
+  els.app.classList.toggle('vue-alignement', vue === 'alignement');
+  document.querySelectorAll('#eqVues button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vue === vue)));
+  if(!initiale){
+    const url = new URL(location.href);
+    if(vue === 'alignement') url.searchParams.set('vue', 'alignement'); else url.searchParams.delete('vue');
+    history.replaceState(null, '', url);
+  }
+  if(vue === 'alignement' && !alignementCharge) chargerAlignement();
+}
+async function chargerAlignement(){
+  alignementCharge = true;
+  const A = window.LNHQ_ALIGNEMENT;
+  const etat = document.getElementById('alEtat');
+  try{
+    const [joueurs, sauvegarde] = await Promise.all([A.chargerJoueurs(currentTeam.code), A.chargerSauvegarde(currentTeam.code)]);
+    A.rendre(document.getElementById('alContenu'), A.composer(joueurs, sauvegarde));
+    const quand = sauvegarde && sauvegarde.modifie ? new Date(sauvegarde.modifie) : null;
+    etat.textContent = quand && !isNaN(quand)
+      ? 'Alignement du DG, mis à jour le ' + new Intl.DateTimeFormat('fr-CA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(quand) + '.'
+      : 'Alignement automatique (par position et overall) : le DG ne l’a pas encore modifié.';
+  }catch(e){
+    alignementCharge = false;
+    etat.textContent = 'Impossible de charger l’alignement pour le moment.';
+  }
+}
+
+if(!currentTeam){
+  els.loader.hidden = true;
+  els.errorBox.hidden = false;
+  els.errorText.textContent = 'Choisis une équipe dans le menu « Équipes » ci-dessus pour afficher sa liste de joueurs.';
+  els.retryBtn.hidden = true;
+}else{
+  initVues();
+  loadDgInfo();
+  LNHQ_SANS_CONTRAT.charger().then(sc => {
+    state.sansContrat = sc;
+    if(state.sections && state.sections.length) render();
+  });
+  const cached = loadFromCache();
+  if(cached && cached.rows){
+    applyData(cached.rows);
+    toggle({ loading:false });
+    els.lastUpdated.textContent = 'Dernières données enregistrées — actualisation en cours…';
+    loadData({ background:true });
+  }else{
+    loadData();
+  }
+}
+</script>
+</body>
+</html>

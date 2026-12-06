@@ -7,7 +7,7 @@
   const TEXTE_MAX = 45000;   // même valeur que dans le script (cellule Sheets : 50 000 max)
   // Même palette que nouvelles.js, qui refuse toute autre couleur à l'affichage.
   const COULEURS = ['#E8590C', '#E03131', '#2F9E44', '#1C7ED6', '#E0A800', '#868E96'];
-  const PAGES = { NOUVELLES: 'https://lnhq.ca/?fil=nouvelles', ANNONCES: 'https://lnhq.ca/?fil=annonces', TRANSACTIONS: 'https://lnhq.ca/?fil=transactions' };
+  const PAGES = { NOUVELLES: 'https://lnhq.ca/#journal?fil=nouvelles', ANNONCES: 'https://lnhq.ca/#annonces', TRANSACTIONS: 'https://lnhq.ca/#journal?fil=transactions' };
   const ERREURS = {
     acces: 'Accès refusé : ta session de connexion n’est plus valide.',
     session: "Ta session a peut-être expiré. Recharge la page pour te reconnecter, ton texte sera perdu : copie-le d'abord.",

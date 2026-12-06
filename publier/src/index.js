@@ -22,7 +22,17 @@ export default {
       if (surDg && estPage(url.pathname) && !(await lireSession(request, env))) {
         return pageConnexion(url.pathname + url.search);
       }
-      return env.ASSETS.fetch(request);
+      // Accueil de dg.lnhq.ca : le bureau des DG (code sur lnhq.ca/maquettes/), servi ici pour rester sur
+      // le même domaine que /api/moi et la session Discord.
+      if (surDg && (url.pathname === '/' || url.pathname === '/index.html')) {
+        return depuisSitePublic('/maquettes/bureau-dg.html', url.search);
+      }
+      const rep = await env.ASSETS.fetch(request);
+      // Fichier absent d'ici (écrans du bureau, scripts partagés, logos, images) : pris sur lnhq.ca, même adresse.
+      if (rep.status === 404 && (request.method === 'GET' || request.method === 'HEAD')) {
+        return depuisSitePublic(url.pathname, url.search);
+      }
+      return rep;
     }
 
     let courriel;
@@ -554,6 +564,15 @@ async function lireSession(request, env) {
 // Seulement un chemin de ce site (jamais une autre adresse).
 function adresseRetour(retour) {
   return retour && retour.startsWith('/') && !retour.startsWith('//') && !retour.startsWith('/auth/') ? retour : '/';
+}
+
+// Fichier du site public (GitHub Pages, lnhq.ca) relayé sous dg.lnhq.ca : même chemin, mis en cache 5 minutes.
+// Seulement des fichiers publics (le site lnhq.ca est public) ; aucun cookie n'est transmis ni renvoyé.
+async function depuisSitePublic(chemin, recherche) {
+  const r = await fetch('https://lnhq.ca' + chemin + (recherche || ''), { cf: { cacheTtl: 300, cacheEverything: true } });
+  const entetes = new Headers(r.headers);
+  entetes.delete('set-cookie');
+  return new Response(r.body, { status: r.status, headers: entetes });
 }
 
 function estPage(chemin) {

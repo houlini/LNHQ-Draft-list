@@ -3463,7 +3463,7 @@
   }
   const titreSite = document.getElementById('sheetTitle');
   if(titreSite) titreSite.textContent = 'LNHQ';
-  document.title = 'Centre d’équipe — maquette';
+  document.title = 'Bureau des DG — LNHQ';
   appliquerTheme();
   appliquerCouleurs();
   // DG connecté (dg.lnhq.ca, session Discord) : le bureau s'ouvre sur SON équipe, sans le choix d'équipe.

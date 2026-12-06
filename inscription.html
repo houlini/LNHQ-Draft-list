@@ -2,150 +2,22 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Accès DGs</title>
-<link rel="icon" type="image/png" href="logo-lnhq.png">
-<link rel="stylesheet" href="site.css?v=9">
-<script src="site-nav.js?v=9"></script>
-<style>
-  .ins-page{
-    display:grid; grid-template-columns:1fr; gap:22px; align-items:start;
-    padding:16px clamp(12px,3vw,40px) 40px; max-width:1200px; margin:0 auto; box-sizing:border-box; width:100%;
-  }
-  @media (min-width:960px){ .ins-page{ grid-template-columns:minmax(0, 1fr) minmax(0, 1.2fr); } }
-  .ins-carte{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px; }
-  .ins-carte + .ins-carte{ margin-top:22px; }
-  .ins-titre{
-    margin:0 0 6px; font-family:'Oswald', 'IBM Plex Sans', sans-serif; font-weight:500;
-    font-size:20px; text-transform:uppercase; letter-spacing:0.02em; color:var(--accent);
-  }
-  .ins-aide{ margin:0 0 14px; font-size:14px; color:var(--ink-muted); line-height:1.5; }
-  .ins-form{ display:flex; flex-direction:column; gap:12px; }
-  .ins-champ{ display:flex; flex-direction:column; gap:5px; }
-  .ins-champ > span{ font-weight:700; font-size:12.5px; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-muted); }
-  .ins-champ small{ font-weight:400; text-transform:none; letter-spacing:0; }
-  .ins-champ input, .ins-champ select{
-    height:44px; padding:0 12px; font-size:16px; width:100%; box-sizing:border-box;
-    border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink);
-  }
-  .ins-champ input:focus, .ins-champ select:focus{ border-color:var(--accent); outline:none; }
-  .ins-piege{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
-  .ins-bouton{
-    align-self:flex-start; min-height:44px; padding:0 20px; border:none; border-radius:9px; cursor:pointer;
-    background:var(--accent); color:var(--accent-ink); font-weight:700; font-size:15px;
-  }
-  .ins-bouton:disabled{ opacity:0.6; cursor:progress; }
-  .ins-discord{ display:inline-flex; align-items:center; gap:8px; background:#5865F2; color:#fff; text-decoration:none; }
-  .ins-discord svg{ width:22px; height:22px; }
-  .ins-apres{ margin:12px 0 0; }
-  @media (max-width:600px){ .ins-discord{ display:flex; justify-content:center; } }
-  .ins-ligne{ display:flex; gap:8px; }
-  .ins-ligne input{ flex:1; min-width:0; }
-  .ins-message{ margin:0; padding:12px 14px; border-radius:8px; font-size:14.5px; line-height:1.45; }
-  .ins-message.is-ok{ background:var(--accent-soft); color:var(--ink); }
-  .ins-message.is-erreur{ background:var(--danger-soft); color:var(--danger); }
-
-  /* Grille compacte : 32 petites cases (logo, code, pastille de statut) qui tiennent sans défiler. */
-  .ins-equipes{ display:grid; grid-template-columns:repeat(auto-fill, minmax(58px, 1fr)); gap:6px; }
-  .ins-equipe{
-    position:relative; display:flex; flex-direction:column; align-items:center; gap:2px;
-    padding:6px 2px 4px; border:1px solid var(--line); border-radius:8px; background:var(--bg);
-  }
-  .ins-equipe img{ width:26px; height:26px; object-fit:contain; }
-  .ins-equipe .ins-code{ font-family:'IBM Plex Mono', monospace; font-size:11px; font-weight:700; color:var(--ink-muted); }
-  .ins-equipe .ins-etat{ position:absolute; top:-5px; right:-4px; font-size:12px; line-height:1; }
-  .ins-equipe.is-ok{ border-color:#2F9E44; background:rgba(47,158,68,0.12); }
-  .ins-equipe.is-ok .ins-code{ color:#2F9E44; }
-  .ins-equipe.is-attente{ border-color:var(--accent); background:var(--accent-soft); }
-  .ins-equipe.is-attente .ins-code{ color:var(--accent); }
-  .ins-equipe:not(.is-ok):not(.is-attente) img{ opacity:0.45; }
-  .ins-legende{ margin:10px 0 0; font-size:12.5px; color:var(--ink-muted); }
-  @media (max-width:600px){
-    .ins-equipes{ grid-template-columns:repeat(auto-fill, minmax(40px, 1fr)); gap:4px; }
-    .ins-equipe{ padding:4px 0 3px; }
-    .ins-equipe img{ width:22px; height:22px; }
-    .ins-equipe .ins-code{ font-size:10px; }
-    .ins-equipe .ins-etat{ font-size:10px; top:-4px; right:-3px; }
-  }
-</style>
-</head>
-<body>
-
-<div class="app">
-  <site-header class="app-header" current-page="inscription"></site-header>
-
-  <main class="ins-page">
-    <div>
-      <section class="ins-carte">
-        <h2 class="ins-titre">Demander l'accès</h2>
-        <p class="ins-aide">
-          Pour soumettre tes résultats, miser aux enchères et gérer ton équipe, chaque DG doit être inscrit.
-          Connecte-toi avec ton compte Discord et choisis ton équipe : un dirigeant de la ligue approuve
-          ta demande. Aucun courriel n'est demandé.
-        </p>
-        <a class="ins-bouton ins-discord" href="https://dg.lnhq.ca/inscription.html">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18.2 18.2 0 0 0-5.6 0L8.6 3a19.6 19.6 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.8 19.8 0 0 0 6 3l1.3-2.1a12.8 12.8 0 0 1-2-1l.5-.4a14.1 14.1 0 0 0 12.2 0l.5.4a12.8 12.8 0 0 1-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>
-          S'inscrire avec Discord
-        </a>
-        <p class="ins-aide ins-apres">Déjà fait ta demande ? Le même bouton te montre où elle en est.</p>
-      </section>
-    </div>
-
-    <section class="ins-carte">
-      <h2 class="ins-titre">Équipes inscrites</h2>
-      <p class="ins-aide">Vérifie si ton équipe a déjà un DG inscrit.</p>
-      <div class="ins-equipes" id="equipes"></div>
-      <p class="ins-legende">✅ DG approuvé · ⏳ demande en attente · logo pâle : aucun DG inscrit</p>
-    </section>
-  </main>
-</div>
-
+<meta name="robots" content="noindex">
+<title>LNHQ</title>
+<!-- Ancienne adresse de l'ancien site (archivé dans /ancien/inscription.html) : redirige vers la section du babillard,
+     en gardant les paramètres (?team=…, ?chaine=…) et les ancres (#e-<enchère>, #art-<article>, #n-<publication>). -->
 <script>
-/* LNHQ — inscription des DG. La demande se fait connecté par Discord sur
-   dg.lnhq.ca/inscription.html (aucun courriel) ; ici, seulement l'état des 32 équipes. */
-const API = 'https://api.lnhq.ca/inscription';
-const $ = id => document.getElementById(id);
-document.getElementById('sheetTitle').textContent = 'LNHQ';
-document.getElementById('rowCount').textContent = 'Accès DGs';
-
-async function appeler(chemin){
-  try{
-    return await (await fetch(API + chemin, { cache: 'no-store' })).json();
-  }catch(err){
-    return { ok: false, erreur: 'reseau' };
-  }
-}
-
-async function chargerEquipes(){
-  const r = await appeler('/equipes');
-  if(!r.ok) return;
-  const codes = new Map((window.LNHQ_TEAMS || []).map(t => [t.name, t.code]));
-  $('equipes').replaceChildren(...r.equipes.map(eq => {
-    const code = eq.code || codes.get(eq.equipe) || '';
-    const statut = eq.approuves ? 'inscrit' : eq.attente ? 'en attente' : 'aucun DG inscrit';
-    const tuile = document.createElement('div');
-    tuile.className = 'ins-equipe' + (eq.approuves ? ' is-ok' : eq.attente ? ' is-attente' : '');
-    tuile.title = eq.equipe + ' : ' + statut;
-    tuile.setAttribute('aria-label', eq.equipe + ', ' + statut);
-    const img = document.createElement('img');
-    img.src = 'Logos/' + code + '.png';
-    img.alt = '';
-    const abr = document.createElement('span');
-    abr.className = 'ins-code';
-    abr.textContent = code;
-    tuile.append(img, abr);
-    if(eq.approuves || eq.attente){
-      const etat = document.createElement('span');
-      etat.className = 'ins-etat';
-      etat.textContent = eq.approuves ? '✅' : '⏳';
-      tuile.append(etat);
-    }
-    return tuile;
-  }));
-  const ok = r.equipes.filter(e => e.approuves).length;
-  $('lastUpdated').textContent = `${ok} équipe${ok > 1 ? 's' : ''} sur 32 inscrites`;
-}
-chargerEquipes();
+(function(){
+  var S = 'inscription', p = new URLSearchParams(location.search), h = location.hash.slice(1);
+  if(!S){ location.replace('/' + location.search + location.hash); return; }
+  if(S === 'encheres' && /^e-/.test(h)) p.set('e', h.slice(2));
+  var m = /^(art|sec|annexe)-(.+)$/.exec(h);
+  if(S === 'reglements' && m) p.set(m[1] === 'annexe' ? 'sec' : m[1], m[2]);
+  var q = p.toString();
+  location.replace('/#' + S + (q ? '?' + q : ''));
+})();
 </script>
-</body>
+<noscript><meta http-equiv="refresh" content="0; url=/"></noscript>
+</head>
+<body><p><a href="/">LNHQ — Babillard de la ligue</a></p></body>
 </html>
