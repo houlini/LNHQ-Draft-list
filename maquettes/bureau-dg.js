@@ -49,7 +49,6 @@
   let vue = 'equipe', semaines = [], semaine = '';
   let theme = 'planchette';
   try{ theme = localStorage.getItem('ce_theme') || 'planchette'; }catch(e){}
-  const simulees = {};   // déclarations simulées : 'MTL|2' → numéro du match
   let mode = 'dg';       // toujours 'dg' : le bureau exige la connexion (plus de mode public)
   let onglet = 'apercu';
   const estDG = () => mode === 'dg' && !!equipe;
@@ -124,7 +123,6 @@
     return liste.find(s => s >= l) || liste[liste.length - 1] || l;
   }
   function declaration(code, periode){
-    if(simulees[code + '|' + periode]) return { match: simulees[code + '|' + periode], simulee: true };
     return decl[code + '|' + periode] || null;
   }
 
@@ -177,16 +175,8 @@
       equipe: c[3] ? String(c[3].v).toUpperCase() : '', espoir: c[4] ? c[4].v === true : false, salaire: c[5] ? Number(c[5].v) || 0 : 0 }))
       .filter(j => j.id && EQUIPES.has(j.equipe));
   });
-  // Tirage « au hasard » mais stable (la maquette montre toujours les mêmes exemples).
+  // Tirage « au hasard » mais stable (exemple identifié de la Gazette tant que le marché est vide).
   const graine = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-  function exemplesMarche(joueurs){
-    return [...EQUIPES.keys()].filter(c => graine(c) % 3 !== 0).flatMap(c => {
-      const liste = joueurs.filter(j => j.equipe === c && !j.espoir).sort((a, b) => b.ov - a.ov);
-      if(liste.length < 8) return [];
-      const j = liste[4 + graine(c) % Math.max(1, liste.length - 8)];
-      return [{ ...j, note: ['Ouvert à toute offre', 'Cherche un défenseur droitier', 'Contre un choix de 1re ronde', 'Pour libérer de l’espace', 'Cherche un centre'][graine(c + j.id) % 5] }];
-    });
-  }
   const miniJoueur = (j, droite) => {
     const r = el('div', 'ce-mini');
     const ov = el('span', 'ce-ov', String(j.ov || '–'));
@@ -744,7 +734,7 @@
       const m = matchs.find(x => x.num === String(dcl.match));
       const mq = masque('ce-masque ce-masque-glace'); glace.append(mq);
       statut.classList.add('is-fait');
-      statut.append(el('b', null, (dcl.simulee ? 'Déclaré (simulation)' : 'Déclaré') + ' ✔'),
+      statut.append(el('b', null, 'Déclaré ✔'),
         el('small', null, m ? fCourt.format(parse(m.date)) + ' · ' + (m.v === equipe ? '@ ' + nom(m.d) : 'vs ' + nom(m.v)) : 'Match nº ' + dcl.match));
     }else if(estDG()){
       const mq = masque('ce-masque ce-masque-glace is-pret');
@@ -2133,11 +2123,11 @@
     details.forEach(m => { if(!m.vers) return; if(!parEquipe.has(m.vers)) parEquipe.set(m.vers, []); parEquipe.get(m.vers).push(m); });
     return [...parEquipe];
   }
-  // Directs Twitch de la ligue. Maquette : ?direct=1 simule deux matchs en direct.
+  // Directs Twitch de la ligue. Test local seulement : ?direct=1 simule deux matchs en direct.
   async function directsLigue(){
     const d = await chargerDirect();
     let live = (d.chaines || []).filter(c => c.live && c.lnhq);
-    if(!live.length && new URLSearchParams(location.search).get('direct')){
+    if(!live.length && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).get('direct')){
       live = (d.chaines || []).slice(0, 2).map((c, i) => Object.assign({}, c, { live: true, lnhq: true, nom: c.chaine, titre: 'LNHQ · match de saison #' + (i + 1), spectateurs: 12 + i * 7,
         vignette: 'https://static-cdn.jtvnw.net/previews-ttv/live_user_' + c.chaine + '-640x360.jpg' }));
     }
@@ -2500,7 +2490,7 @@
     ['transactions.html', '🔁', 'Transactions'], ['ratings.html', '📊', 'Ratings NHL 27'], ['profil.html', '🪪', 'Ma fiche DG'], ['publier.html', '✏️', 'Publier une nouvelle'],
   ];
 
-  // Administration (admins seulement) : ajoutée par /api/moi ; en maquette locale, ?admin pour la voir.
+  // Administration (admins seulement) : ajoutée par /api/moi ; en test local, ?admin pour la voir.
   function ajouterAdmin(){
     if(APPS_DG.some(a => a[0] === 'admin.html')) return;
     APPS_DG.push(['admin.html', '🛡️', 'Administration']);
@@ -2524,7 +2514,7 @@
       if(p){ p.hidden = !attenteAdmin; p.textContent = attenteAdmin ? String(attenteAdmin) : ''; }
     });
   }
-  if(new URLSearchParams(location.search).has('admin')) setTimeout(ajouterAdmin);
+  if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('admin')) setTimeout(ajouterAdmin);   // test local seulement
 
   // Paramètres de l'annexe A utiles au cartable : effectif min/max, limite d'espoirs, plancher salarial.
   async function limitesLigue(){
