@@ -3439,11 +3439,6 @@
     if(zoomActuel) fermerZoom();
   });
   $('zoomFermer').addEventListener('click', fermerParBouton);
-  // Téléphone : ✕ translucide en bas au centre, à portée du pouce, pour revenir à l'accueil de l'app.
-  const fermerBas = el('button', 'bu-fermer-bas', '✕'); fermerBas.type = 'button';
-  fermerBas.setAttribute('aria-label', 'Revenir à l’accueil');
-  fermerBas.addEventListener('click', fermerParBouton);
-  $('zoom').append(fermerBas);
   // L'écran ouvert (maquettes/ecran.html, dans le panneau) demande à revenir au bureau : ✕, ← Bureau ou Échap.
   window.addEventListener('message', ev => { if(ev.origin === location.origin && ev.data && ev.data.lnhq === 'fermer') fermerParBouton(); });
   // Un lien vers un écran (stats, règlements, page d'équipe…) s'ouvre dans le panneau, le bureau reste derrière.

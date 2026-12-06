@@ -286,3 +286,8 @@
   .theme-papier.dans-cadre .bb-sommaire{ margin-inline:0 106px; }
   .theme-papier:not(.dans-cadre) .bb-sommaire{ margin-top:52px; }
 }
+/* Téléphone (styles écran et papier) : onglets de section sous la rangée des boutons (← Bureau · loupe · ✕), sur toute la
+   largeur, avec retour à la ligne s'ils ne tiennent pas (plus de marges latérales qui coupaient le 3e ou le 4e onglet). */
+@media (max-width:600px){
+  body:is(.theme-ecran:not(.theme-app), .theme-papier) #zoomSommaire{ margin:56px 12px 0 !important; flex-wrap:wrap; justify-content:center; row-gap:6px; }
+}

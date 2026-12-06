@@ -668,8 +668,10 @@
     const g = groupeDe(id);
     const onglets = g ? g[1].filter(([, t]) => t) : [];
     sommaire.replaceChildren(...(onglets.length > 1 ? onglets.map(([p, t]) => {
-      const a = el('a', null, t); a.href = lien(p); a.dataset.section = p;
-      if(COURTS[t]){ a.dataset.court = COURTS[t]; a.title = t; }   // libellé court sur téléphone (voir CSS)
+      // Téléphone : libellé court (Équipes, Joueurs…) pour que tous les onglets tiennent, dans tous les styles.
+      const court = COURTS[t] && matchMedia('(max-width: 600px)').matches;
+      const a = el('a', null, court ? COURTS[t] : t); a.href = lien(p); a.dataset.section = p;
+      if(court) a.title = t;
       if(p === actif) a.setAttribute('aria-current', 'page');
       return a;
     }) : []));
@@ -764,7 +766,8 @@
     const r = cle(ruban.textContent);
     const onglet = $('zoomSommaire').querySelector('[aria-current]');
     const titres = [...$('zoomCorps').querySelectorAll('h1, h2, h3, [class*="titre"], [class*="tete"]')].slice(0, 8).map(x => cle(x.textContent)).filter(x => x && x.length < 80);
-    const double = !!r && ((onglet && cle(onglet.textContent) === r) || titres.some(x => x.includes(r) || (x.length > 4 && r.includes(x))));
+    const double = !!r && ((onglet && (cle(onglet.textContent) === r || cle(onglet.title || '') === r)) ||   // title = nom complet quand l'onglet a un libellé court
+       titres.some(x => x.includes(r) || (x.length > 4 && r.includes(x))));
     ruban.hidden = double;
   }
   function remplacer(n){ $('zoomLiens').replaceChildren(); $('zoomCorps').replaceChildren(n); }

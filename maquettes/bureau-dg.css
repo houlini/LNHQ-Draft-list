@@ -1595,17 +1595,7 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .bu-objet.is-a-decouvrir::before{ animation:lnhq-clignote-photo 1.5s ease-in-out 4; }
 @media (prefers-reduced-motion: reduce){ .bu-objet.is-a-decouvrir, .bu-objet.is-a-decouvrir::before{ animation:none; } }
 
-/* Téléphone : ✕ translucide en bas au centre du panneau ouvert, pour revenir à l'accueil de l'app d'un coup de pouce. */
-.bu-fermer-bas{ display:none; }
 @media (max-width:600px){
-  .bu-fermer-bas{ display:grid; place-items:center; position:fixed; z-index:120; left:50%; bottom:calc(18px + env(safe-area-inset-bottom, 0px)); translate:-50% 0;
-    width:52px; height:52px; border-radius:50%; border:1px solid rgba(255,255,255,0.28); cursor:pointer;
-    background:rgba(16,20,27,0.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:#fff; font:400 20px/1 'IBM Plex Sans', sans-serif;
-    box-shadow:0 6px 18px rgba(0,0,0,0.45); }
-  .bu-fermer-bas:active{ scale:0.92; background:rgba(16,20,27,0.75); }
-  #zoom[hidden] .bu-fermer-bas{ display:none; }
-}
-@media (max-width:600px){
-  /* Page ouverte : la barre du bas (dock) se retire, le ✕ du bas est seul au centre (jamais par-dessus « Résultat »). */
+  /* Page ouverte (plein écran) : la barre du bas (dock) se retire ; on revient avec ✕ en haut ou le « retour » du téléphone. */
   body:has(#zoom:not([hidden])) .mb-dock{ display:none; }
 }

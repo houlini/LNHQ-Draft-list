@@ -852,9 +852,13 @@ body:where(.theme-app){ color:var(--app-texte); }
   .theme-app .bbs-filtres > *{ margin:0 !important; min-width:0; width:auto !important; }
 }
 @media (max-width:600px){
-  /* Onglets de section : libellés courts (data-court) pour que tous tiennent dans la rangée du haut. */
-  .theme-app #zoomSommaire a[data-court]{ font-size:0 !important; }
-  .theme-app #zoomSommaire a[data-court]::after{ content:attr(data-court); font-size:13.5px; }
+  /* Onglets de section : libellés courts posés par babillard.js (majSommaire) ; pastilles resserrées. */
   .theme-app #zoomSommaire{ gap:5px !important; }
   .theme-app #zoomSommaire a{ padding:0 10px !important; font-size:13.5px !important; }
+}
+@media (max-width:600px){
+  /* Onglets de section : sur leur propre rangée, pleine largeur, sous la rangée des boutons (‹ · loupe · ✕) —
+     à côté des boutons il ne reste que ~220 px, trop peu pour 3 ou 4 onglets. Règle finale (remplace les précédentes). */
+  .theme-app #zoomSommaire{ position:static !important; margin:52px 12px 0 !important; min-height:0 !important; padding:0 0 6px !important; justify-content:flex-start; }
+  .theme-app.dans-cadre #zoomSommaire{ margin:52px 12px 0 !important; }
 }
