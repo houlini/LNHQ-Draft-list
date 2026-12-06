@@ -904,7 +904,8 @@
      ========================================================================= */
   let zoomActuel = '';
   let moisZoom = '';                 // 'AAAA-MM' du grand calendrier
-  const estPetit = () => matchMedia('(max-width: 899px)').matches;
+  // Petit écran = vue « téléphone » : étroit, OU bas (téléphone tourné à l'horizontale : la photo du bureau serait coupée).
+  const estPetit = () => matchMedia('(max-width: 899px), (max-height: 500px)').matches;
   const NOMS_MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
   const ETIQUETTES = { calendrier: 'Calendrier du mois · cliquer pour agrandir', tele: 'LNHQ TV · directs et fil de la ligue', console: 'Console · soumettre un résultat', reglements: 'Règlements · dates importantes',
     cartable: 'Alignement · effectif et contrats', ordinateur: 'Espace DG', postit: '2e gardien', cellulaire: 'Alertes · enchères', depistage: 'Dépistage · prochain adversaire',

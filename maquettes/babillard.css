@@ -218,7 +218,7 @@ body.zoom-ouvert{ overflow:hidden; }
    Téléphone : les feuilles empilées sur le liège.
    ========================================================================= */
 .bb-mobile{ display:none; }
-@media (max-width:899px){
+@media (max-width:899px), (max-height:500px){
   .bb-salle{ display:none; }
   .bb-mobile{ display:block; min-height:100dvh; background:var(--liege), var(--liege-couleur); box-shadow:inset 0 0 80px rgba(0,0,0,.45); }
   .bb-outils{ opacity:1; }
@@ -729,7 +729,7 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
 .bb-ch-t b{ font:700 17px var(--main); color:var(--encre); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .bb-ch-t small{ font:12.5px var(--machine); color:#6a5f55; }
 .bb-ch-aide{ margin:12px 4px; font:700 15px var(--main); color:#7a6f65; }
-@media (max-width:899px){ .bb-loupe{ top:8px; right:12px; width:42px; height:42px; } body.zoom-ouvert .bb-loupe{ right:68px; } }
+@media (max-width:899px), (max-height:500px){ .bb-loupe{ top:8px; right:12px; width:42px; height:42px; } body.zoom-ouvert .bb-loupe{ right:68px; } }
 
 /* Enseigne « En direct » : clignote comme un néon tant qu'un match LNHQ est diffusé (sinon éteinte). */
 @keyframes bb-neon{ 0%, 46%, 54%, 100%{ filter:none; } 50%{ filter:brightness(.45) saturate(.6); } }
@@ -846,7 +846,7 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
 .bb-fleche:hover, .bb-fleche:focus-visible{ outline:none; filter:brightness(1.1); }
 .bb-fleche:focus-visible{ box-shadow:0 0 0 3px #fff, 0 4px 10px rgba(0,0,0,.5); }
 .bb-fleche-sym{ font:700 16px/1 system-ui, sans-serif; }
-@media (min-width:901px){
+@media (min-width:901px) and (min-height:501px){
   .bb-zoom.a-plan .bb-zoom-corps{ padding-inline:76px; }
   .bb-fleche.is-gauche, .bb-fleche.is-droite{
     position:fixed; z-index:105; top:50%; translate:0 -50%; flex-direction:column; padding:14px 8px; writing-mode:vertical-rl;
@@ -861,7 +861,7 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
   .bb-fleche.is-gauche:hover{ translate:-3px -50%; } .bb-fleche.is-droite:hover{ translate:3px -50%; }
   .bb-fleche.is-haut:hover{ translate:0 -3px; } .bb-fleche.is-bas:hover{ translate:0 3px; }
 }
-@media (max-width:900px){
+@media (max-width:900px), (max-height:500px){
   /* Téléphone et tablette : les 4 flèches en rangée à la fin de la feuille. */
   .bb-fleche.is-gauche{ order:1; } .bb-fleche.is-haut{ order:2; } .bb-fleche.is-bas{ order:3; } .bb-fleche.is-droite{ order:4; flex-direction:row-reverse; }
   .bb-fleche{ padding:8px 11px; font-size:12px; }
@@ -886,7 +886,7 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
    Téléphone : un babillard pensé pour l'écran étroit (2 colonnes) et l'Espace DG comme une app
    ========================================================================= */
 .bb-dock{ display:none; }
-@media (max-width:899px){
+@media (max-width:899px), (max-height:500px){
   .bb-colonne{ display:grid; grid-template-columns:1fr 1fr; gap:26px 14px; padding:58px 14px 120px; }
   .bb-colonne > *{ grid-column:1 / -1; }
   .bb-titre-mobile{ justify-self:center; }
@@ -1025,7 +1025,7 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
 .bb-m-avis-vide{ padding:8px 0; font:400 14px var(--main); color:#6a5d50; }
 .bb-m-reg-ico{ flex:none; font-size:38px; line-height:1; }
 /* Téléphone : transactions retirées (la Gazette a son cahier) ; les règlements prennent leur place, en demi-feuille. */
-@media (max-width:899px){
+@media (max-width:899px), (max-height:500px){
   .bb-colonne > .bb-carte[data-zone="transactions"]{ display:none; }
   .bb-colonne > .bb-m-regl-carte{ grid-column:auto; display:flex; flex-direction:column; align-items:center; gap:10px; }
   .bb-colonne > .bb-m-regl-carte .bb-ruban{ font-size:13.5px; padding:2px 10px; }
@@ -1040,13 +1040,13 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
 }
 .bb-zoom-barre .bb-ruban[hidden]{ display:none; }
 /* Téléphone : pas de bords de cadre sur les côtés en plein écran ; chaque feuille est centrée de la même façon d'une section à l'autre. */
-@media (max-width:900px){
+@media (max-width:900px), (max-height:500px){
   .bb-zoom.a-plan, .bb-zoom.z-gauche, .bb-zoom.z-droite, .bb-zoom.z-porte{ border-inline-width:0; }
   /* Une feuille très longue, même à peine inclinée, déborde sur le côté et « se déplace » selon sa longueur : droite sur téléphone. */
   .bb-zoom .bb-grand{ rotate:none; }
 }
 /* Téléphone : « Babillard LNHQ » en plaque de laiton gravée, tout en haut (plutôt qu'en gros sur une feuille blanche). */
-@media (max-width:899px){
+@media (max-width:899px), (max-height:500px){
   .bb-colonne > .bb-titre-mobile{
     order:-1; justify-self:center; margin:-10px 0 0; padding:7px 18px 6px; rotate:none; border-radius:3px;
     font:700 15px/1 'Cinzel', Georgia, serif; letter-spacing:.16em; text-transform:uppercase; color:#4d3410;

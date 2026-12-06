@@ -105,7 +105,7 @@ body{ overflow-x:hidden; }
 @media (min-width:640px) and (max-width:899px){
   .ce-grille{ grid-template-columns:1fr 1fr; grid-template-areas:"semaine semaine" "gauche droite"; }
 }
-@media (min-width:900px){ .ce-grille{ grid-template-columns:minmax(0, 1fr) 300px; grid-template-areas:"semaine gauche" "semaine droite"; } }
+@media (min-width:900px) and (min-height:501px){ .ce-grille{ grid-template-columns:minmax(0, 1fr) 300px; grid-template-areas:"semaine gauche" "semaine droite"; } }
 /* 1080p : menu | planchette | tableau indicateur + 2e gardien | babillard, sans défilement. */
 @media (min-width:1560px){
   .ce-grille{ grid-template-columns:minmax(0, 1fr) 300px 320px; grid-template-areas:"semaine gauche droite"; }
@@ -666,7 +666,7 @@ body{ overflow-x:hidden; }
 /* Plein écran (ordinateur) : la scène remplit la fenêtre du navigateur (barre d'adresse et barre des
    tâches déjà déduites par 100dvh). L'en-tête du site disparaît ; les contrôles de la maquette
    flottent, discrets, dans le coin en haut à gauche. */
-@media (min-width:900px){
+@media (min-width:900px) and (min-height:501px){
   .app:has(.bu-scene:not([hidden])) > .ce-maquette,
   .app:has(.bu-scene:not([hidden])) > site-header{ display:none; }
   /* Barre compacte, au-dessus du bandeau lumineux (dans la vitre de l'aréna). */
@@ -691,7 +691,7 @@ body{ overflow-x:hidden; }
   .ce:has(> .bu-scene:not([hidden])){ position:relative; isolation:isolate; }
   .ce:has(> .bu-scene:not([hidden]))::before{ content:''; position:absolute; inset:-40px; z-index:-1; background:url("bureau-dg-fond.webp?v=5") center / cover;   /* relatif à <base href="/"> */ filter:blur(28px) brightness(0.45); }
 }
-@media (min-width:900px) and (max-aspect-ratio:1672/941){
+@media (min-width:900px) and (min-height:501px) and (max-aspect-ratio:1672/941){
   .bu-scene{ width:100vw; }
 }
 /* Entrée dans le bureau : jamais l'ancien site. Ni son en-tête, ni le bandeau « maquette », ni la bande
@@ -1529,7 +1529,7 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 @media (max-width:600px){ .bu-zoom-objet.is-effectif{ background:#f4f1e8; } .bu-zoom{ padding:0; } .bu-zoom-objet{ width:100vw !important; max-height:100vh; height:100vh; max-height:100dvh; height:100dvh; border-radius:0 !important; } .bmail{ grid-template-columns:1fr; } .bu-zoom-corps{ padding:16px; } }
 /* Mobile : toute la page défile (l'en-tête du site et la bande de l'équipe partent vers le haut au lieu de
    rester figés), la bande tient sur une ligne, et le panneau ouvert bloque le défilement de la page derrière. */
-@media (max-width:899px){
+@media (max-width:899px), (max-height:500px){
   html:has(#scene[hidden]), html:has(#scene[hidden]) body{ height:auto; min-height:100%; overflow:visible; }
   .app:has(#scene[hidden]){ flex:none; min-height:0; }
   .app:has(#scene[hidden]) > main{ flex:none; overflow:visible; }
