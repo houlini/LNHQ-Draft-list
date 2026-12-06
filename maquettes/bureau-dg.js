@@ -2478,7 +2478,7 @@
     const grille = el('div', 'os-apps');
     const pastilles = {};
     APPS_DG.forEach(([page, icone, titre]) => {
-      const b = el('button', 'os-app'); b.type = 'button'; b.title = titre;
+      const b = el('button', 'os-app'); b.type = 'button'; b.title = titre; b.dataset.app = page;
       const p = el('i', 'os-pastille'); p.hidden = true; pastilles[page] = p;
       b.append(el('span', 'os-icone', icone), el('b', null, titre), p);
       b.addEventListener('click', ev => { ev.stopPropagation(); ouvrirZoom('ordinateur', b, [titre, DG + page]); });
@@ -2486,6 +2486,7 @@
     });
     os.append(barre, grille);
     box.replaceChildren(os);
+    majAdmin();
     alertesDG().then(l => {
       const parPage = { console: 'resultat.html', postit: 'gardien.html', agents: 'encheres.html', ordinateur: 'transactions.html' };
       l.forEach(a => { const p = pastilles[parPage[a.objet]]; if(p){ p.hidden = false; p.textContent = String((Number(p.textContent) || 0) + 1); } });
@@ -2502,6 +2503,24 @@
     if(APPS_DG.some(a => a[0] === 'admin.html')) return;
     APPS_DG.push(['admin.html', '🛡️', 'Administration']);
     APPS_MOBILE_DG.push(['admin.html', '🛡️', 'Admin', '#c92a2a']);
+    // Ce qui attend un admin (demandes d'accès, transactions à approuver, tirages) : la tuile Admin clignote.
+    const lire = () => fetch('/api/admin/resume', { cache: 'no-store' }).then(r => r.json()).then(r => {
+      if(!r || !r.ok) return;
+      attenteAdmin = (Number(r.demandes) || 0) + (Number(r.transactions) || 0) + (Number(r.tirages) || 0);
+      majAdmin();
+    }).catch(() => {});
+    lire();
+    setInterval(() => { if(!document.hidden) lire(); }, 120000);
+  }
+  let attenteAdmin = 0;
+  function majAdmin(){
+    document.querySelectorAll('[data-app="admin.html"]').forEach(b => {
+      b.classList.toggle('admin-attente', attenteAdmin > 0);
+      b.title = attenteAdmin ? attenteAdmin + ' en attente (demandes, transactions, tirages)' : 'Administration';
+      if(b.pastille) b.pastille(attenteAdmin);   // tuile de l'app (téléphone)
+      const p = b.querySelector('.os-pastille');  // ordinateur du bureau
+      if(p){ p.hidden = !attenteAdmin; p.textContent = attenteAdmin ? String(attenteAdmin) : ''; }
+    });
   }
   if(new URLSearchParams(location.search).has('admin')) setTimeout(ajouterAdmin);
 
@@ -2646,7 +2665,8 @@
     const pastilles = {};
     if(estDG()){
       const g = el('div', 'mb-apps');
-      APPS_MOBILE_DG.forEach(([p, icone, nomApp, couleur]) => { const b = app(icone, nomApp, couleur, bt => page(bt, nomApp, DG + p)); pastilles[p] = b; g.append(b); });
+      APPS_MOBILE_DG.forEach(([p, icone, nomApp, couleur]) => { const b = app(icone, nomApp, couleur, bt => page(bt, nomApp, DG + p)); b.dataset.app = p; pastilles[p] = b; g.append(b); });
+      requestAnimationFrame(majAdmin);
       blocs.push(titre('Mes outils'), g);
     }
     const ligue = el('div', 'mb-apps');

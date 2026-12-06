@@ -266,6 +266,13 @@
     R.STATS.forEach(s => { stats[s.cle] = [$('sv-' + s.cle).value.trim(), $('sd-' + s.cle).value.trim()]; });
     const corps = { match: m.num, butsV: Number($('butsV').value), butsD: Number($('butsD').value), fin: $('fin').value, stats,
       photo: photo ? { mime: photo.mime, data: photo.data } : null };
+    // Un seul but d'écart : on fait revalider le type de fin (réglementaire, prolongation ou tirs de barrage),
+    // l'erreur la plus fréquente (les points au classement en dépendent).
+    if(Math.abs(corps.butsV - corps.butsD) === 1){
+      const FINS = { '': 'en temps réglementaire', PROL: 'en prolongation', TB: 'en tirs de barrage' };
+      const ok = confirm(`Match gagné par un seul but (${m.codeVisiteur} ${corps.butsV} – ${corps.butsD} ${m.codeDomicile}).\n\nFin du match : ${FINS[corps.fin] || corps.fin}.\n\nC'est bien ça ? OK pour envoyer, Annuler pour corriger.`);
+      if(!ok){ $('fin').focus(); return; }
+    }
     envoi = true;
     majBouton();
     $('envoyer').textContent = 'Envoi…';
