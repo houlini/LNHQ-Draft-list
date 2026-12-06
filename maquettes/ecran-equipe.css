@@ -29,8 +29,8 @@
   transition:background .15s, color .15s;
 }
 .theme-ecran .bbe-onglet:hover{ translate:none; color:#fff; background:rgba(255,255,255,.15); }
-.theme-ecran .bbe-onglet[aria-pressed="true"]{ translate:none; color:var(--e-texte); background:#fff; box-shadow:0 0 0 1px #fff, 0 4px 14px rgba(0,0,0,.4); }
-.theme-ecran .bbe .bbe-onglet:focus-visible{ outline:2px solid #8db8ff; outline-offset:2px; }
+.theme-ecran .bbe-onglet[aria-pressed="true"]{ translate:none; color:var(--e-texte); background:var(--e-carte); box-shadow:0 0 0 1px var(--e-filet, #fff), 0 4px 14px rgba(0,0,0,.4); }
+.theme-ecran .bbe .bbe-onglet:focus-visible{ outline:2px solid var(--e-accent-trait, #8db8ff); outline-offset:2px; }
 
 /* ---------- La chemise devient l'écran ---------- */
 .theme-ecran .bbe-dos{
@@ -57,7 +57,7 @@
 }
 .theme-ecran .bbe-etiquette-logo{
   width:76px; height:76px; padding:8px; border-radius:16px; filter:none;
-  background:#fff; box-shadow:0 0 0 3px var(--bbe-c), 0 6px 16px rgba(0,0,0,.35);
+  background:var(--e-carte); box-shadow:0 0 0 3px var(--bbe-c), 0 6px 16px rgba(0,0,0,.35);
 }
 .theme-ecran .bbe-etiquette-texte small{ font:600 12px var(--ui); letter-spacing:.1em; color:inherit; opacity:.82; }
 .theme-ecran .bbe-nom{ margin:2px 0 4px; font:800 clamp(26px, 4vw, 40px)/1.02 var(--ui-titre); letter-spacing:.04em; text-transform:uppercase; color:var(--bbe-s-ink); }
@@ -74,35 +74,35 @@
 .theme-ecran .bbe-outils{ gap:10px; }
 .theme-ecran .bbe-changer{
   rotate:none; gap:8px; min-height:42px; padding:6px 16px 6px 8px; border-radius:999px;
-  font:600 14.5px var(--ui); color:var(--e-texte); background:#fff; box-shadow:0 4px 12px rgba(0,0,0,.3);
+  font:600 14.5px var(--ui); color:var(--e-texte); background:var(--e-carte); box-shadow:0 4px 12px rgba(0,0,0,.3);
   transition:background .15s;
 }
-.theme-ecran .bbe-changer:hover{ background:#eef4ff; }
+.theme-ecran .bbe-changer:hover{ background:var(--e-accent-voile, #eef4ff); }
 .theme-ecran .bbe-changer-logo{ width:30px; height:30px; }
 .theme-ecran .bbe-changer .bbe-caret{ color:var(--e-doux); }
 .theme-ecran .bbe .bbe-entete :is(a, button, input):focus-visible{
-  outline:3px solid #fff; outline-offset:1px; box-shadow:0 0 0 6px var(--e-accent);
+  outline:3px solid var(--e-filet, #fff); outline-offset:1px; box-shadow:0 0 0 6px var(--e-accent);
 }
 
 /* Recherche : champ d'interface */
 .theme-ecran .bbe-loupe{ stroke:var(--e-doux); }
 .theme-ecran .bbe-champ{
   height:42px; border:1.5px solid var(--e-ligne-forte); border-radius:10px;
-  font:500 15.5px var(--ui); color:var(--e-texte); background:#fff; box-shadow:none;
+  font:500 15.5px var(--ui); color:var(--e-texte); background:var(--e-carte); box-shadow:none;
 }
-.theme-ecran .bbe-champ::placeholder{ color:#7c8a9a; }
+.theme-ecran .bbe-champ::placeholder{ color:var(--e-gris, #7c8a9a); }
 .theme-ecran .bbe .bbe-champ:focus{ border-color:var(--e-accent); box-shadow:0 0 0 3px var(--e-accent-doux); }
 .theme-ecran .bbe .bbe-entete .bbe-champ:focus-visible{ outline:0; border-color:var(--e-accent); box-shadow:0 0 0 4px var(--e-accent-doux), 0 0 0 6px var(--e-accent); }
 .theme-ecran .bbe-suggestions{
-  padding:6px; border-radius:12px; color:var(--e-texte); background:#fff;
+  padding:6px; border-radius:12px; color:var(--e-texte); background:var(--e-carte);
   box-shadow:0 0 0 1px var(--e-ligne), 0 18px 40px rgba(10,20,35,.35);
 }
 .theme-ecran .bbe-sg{ border-radius:8px; border-bottom:0; color:var(--e-texte); }
-.theme-ecran .bbe-sg + .bbe-sg{ box-shadow:0 -1px 0 #edf1f5; }
+.theme-ecran .bbe-sg + .bbe-sg{ box-shadow:0 -1px 0 var(--e-filet, #edf1f5); }
 .theme-ecran .bbe-sg[aria-selected="true"], .theme-ecran .bbe-sg:hover{ background:var(--e-accent-doux); box-shadow:none; }
 .theme-ecran .bbe-sg-ov{
   width:38px; height:28px; border:0; border-radius:7px;
-  font:800 15px var(--ui-titre); color:#fff; background:var(--e-accent);
+  font:800 15px var(--ui-titre); color:var(--e-sur-accent); background:var(--e-accent);
 }
 .theme-ecran .bbe-sg-nom b{ font:600 15px var(--ui); color:var(--e-texte); }
 .theme-ecran .bbe-sg-nom b mark{ border-radius:3px; background:var(--e-surligne); color:inherit; }
@@ -121,14 +121,14 @@
 .theme-ecran .bbe-chargement{ font:500 16px var(--ui); color:var(--e-doux); }
 .theme-ecran .bbe-erreur{ font:600 15px var(--ui); color:var(--e-rouge); }
 .theme-ecran .bbe-bouton{
-  rotate:none; padding:8px 18px; border-radius:999px; font:600 14.5px var(--ui); color:#fff; background:var(--e-accent); box-shadow:none;
+  rotate:none; padding:8px 18px; border-radius:999px; font:600 14.5px var(--ui); color:var(--e-sur-accent); background:var(--e-accent); box-shadow:none;
 }
 .theme-ecran .bbe-bouton:hover{ background:var(--e-accent-fonce); }
 
 /* Résumé : tuiles de chiffres clés */
 .theme-ecran .bbe-resume{ grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:10px; }
 .theme-ecran .bbe-carte{
-  padding:9px 12px 10px; border-top:0; border-radius:10px; background:#f3f6fa;
+  padding:9px 12px 10px; border-top:0; border-radius:10px; background:var(--e-carte-2, #f3f6fa);
   box-shadow:inset 3px 0 0 var(--bbe-c), 0 0 0 1px var(--e-ligne);
 }
 .theme-ecran .bbe-carte-label{ font:600 10.5px var(--ui); letter-spacing:.09em; color:var(--e-doux); }
@@ -137,7 +137,7 @@
 .theme-ecran .bbe-carte.is-negatif .bbe-carte-valeur{ color:var(--e-rouge); }
 .theme-ecran a.bbe-carte.is-lien .bbe-carte-label::after{ color:var(--e-accent); }
 .theme-ecran a.bbe-carte.is-lien:hover, .theme-ecran a.bbe-carte.is-lien:focus-visible{
-  translate:0 -1px; background:var(--e-accent-doux); box-shadow:inset 3px 0 0 var(--e-accent), 0 0 0 1px #b9d0f5, 0 6px 14px rgba(20,40,70,.12);
+  translate:0 -1px; background:var(--e-accent-doux); box-shadow:inset 3px 0 0 var(--e-accent), 0 0 0 1px var(--e-accent-trait, #b9d0f5), 0 6px 14px rgba(20,40,70,.12);
 }
 
 /* Titres de section : le ruban adhésif devient un en-tête d'interface */
@@ -149,46 +149,46 @@
 }
 .theme-ecran .bbe-bloc-compte{
   padding:2px 9px; border-radius:999px; font:600 12px var(--ui); letter-spacing:.02em; text-transform:none; opacity:1;
-  color:var(--e-doux); background:#eef2f7;
+  color:var(--e-doux); background:var(--e-voile, #eef2f7);
 }
 .theme-ecran .bbe-bloc-vide{ font:500 15px var(--ui); color:var(--e-doux); }
 
 /* Tableaux de salaires */
-.theme-ecran .bbe-defile{ margin-top:10px; border-radius:12px; background:#fff; box-shadow:0 0 0 1px var(--e-ligne); scrollbar-color:#b7c3d1 transparent; }
+.theme-ecran .bbe-defile{ margin-top:10px; border-radius:12px; background:var(--e-carte); box-shadow:0 0 0 1px var(--e-ligne); scrollbar-color:#b7c3d1 transparent; }
 .theme-ecran .bbe .bbe-table{ font:500 14px var(--ui); font-variant-numeric:tabular-nums; color:var(--e-texte); text-shadow:none; }
 .theme-ecran .bbe .bbe-table thead th{
-  padding:8px 8px 7px; background:#eef2f7; color:var(--e-doux); border-bottom:1px solid var(--e-ligne-forte);
+  padding:8px 8px 7px; background:var(--e-voile, #eef2f7); color:var(--e-doux); border-bottom:1px solid var(--e-ligne-forte);
   font:700 11.5px var(--ui); letter-spacing:.06em; text-transform:uppercase;
 }
 .theme-ecran .bbe .bbe-table thead th:hover{ color:var(--e-doux); }
-.theme-ecran .bbe .bbe-table td{ padding:6px 8px; background:#fff; border-bottom:1px solid #edf1f5; }
+.theme-ecran .bbe .bbe-table td{ padding:6px 8px; background:var(--e-carte); border-bottom:1px solid var(--e-filet, #edf1f5); }
 .theme-ecran .bbe .bbe-table td.is-saison{ font-size:13.5px; }
 .theme-ecran .bbe .bbe-table tbody tr:nth-child(even){ background:none; }
-.theme-ecran .bbe .bbe-table tbody tr:nth-child(even) td{ background:#f7f9fc; }
+.theme-ecran .bbe .bbe-table tbody tr:nth-child(even) td{ background:var(--e-carte-2, #f7f9fc); }
 .theme-ecran .bbe .bbe-table tbody tr:last-child td{ border-bottom:0; }
 .theme-ecran .bbe .bbe-table th:first-child, .theme-ecran .bbe .bbe-table td:first-child{ box-shadow:1px 0 0 var(--e-ligne), 4px 0 6px -4px rgba(20,40,70,.18); }
-.theme-ecran .bbe .bbe-table th:first-child{ background:#eef2f7; }
-.theme-ecran .bbe .bbe-table tbody tr td:first-child{ background:#fff; }
-.theme-ecran .bbe .bbe-table tbody tr:nth-child(even) td:first-child{ background:#f7f9fc; }
+.theme-ecran .bbe .bbe-table th:first-child{ background:var(--e-voile, #eef2f7); }
+.theme-ecran .bbe .bbe-table tbody tr td:first-child{ background:var(--e-carte); }
+.theme-ecran .bbe .bbe-table tbody tr:nth-child(even) td:first-child{ background:var(--e-carte-2, #f7f9fc); }
 .theme-ecran .bbe .bbe-table tbody tr:hover{ background:none; }
 .theme-ecran .bbe .bbe-table tbody tr:hover td, .theme-ecran .bbe .bbe-table tbody tr:hover td:first-child{ background:var(--e-surligne); }
 .theme-ecran .bbe-col-nom{ font:600 14.5px var(--ui); }
 .theme-ecran .bbe-lien-stats{ color:var(--e-texte); }
 .theme-ecran .bbe-lien-stats:hover, .theme-ecran .bbe-lien-stats:focus-visible{ color:var(--e-accent); }
 /* Ligne TOTAL */
-.theme-ecran .bbe .bbe-table tr.bbe-total td{ font-weight:700; color:var(--e-accent-fonce); background:#eef4ff; border-top:2px solid var(--e-accent); border-bottom:0; }
-.theme-ecran .bbe .bbe-table tbody tr.bbe-total td:first-child{ background:#e5eefe; font:800 14.5px var(--ui-titre); letter-spacing:.08em; text-transform:uppercase; }
+.theme-ecran .bbe .bbe-table tr.bbe-total td{ font-weight:700; color:var(--e-accent-fonce); background:var(--e-accent-voile, #eef4ff); border-top:2px solid var(--e-accent); border-bottom:0; }
+.theme-ecran .bbe .bbe-table tbody tr.bbe-total td:first-child{ background:var(--e-accent-voile, #e5eefe); font:800 14.5px var(--ui-titre); letter-spacing:.08em; text-transform:uppercase; }
 /* Joueur trouvé par la recherche */
 .theme-ecran .bbe .bbe-table tr.bbe-cherche td{ background:var(--e-surligne); box-shadow:inset 0 2px 0 var(--e-accent), inset 0 -2px 0 var(--e-accent); }
 .theme-ecran .bbe .bbe-table tbody tr.bbe-cherche td:first-child{ background:var(--e-surligne); box-shadow:inset 0 2px 0 var(--e-accent), inset 0 -2px 0 var(--e-accent), inset 4px 0 0 var(--e-accent), 1px 0 0 var(--e-ligne); }
-.theme-ecran .bbe .sans-contrat{ color:#c62828 !important; }
+.theme-ecran .bbe .sans-contrat{ color:var(--e-rouge-fonce, #c62828) !important; }
 .theme-ecran .bbe-note-sc.sans-contrat-note{ font:400 13.5px/1.5 var(--ui); color:var(--e-doux); }
 
 /* Choix au repêchage : lignes de liste avec puce « obtenu de » */
-.theme-ecran .bbe-picks-liste{ gap:0 22px; margin-top:10px; padding:4px 14px; border-radius:12px; background:#fff; box-shadow:0 0 0 1px var(--e-ligne); }
-.theme-ecran .bbe-pick{ padding:8px 2px; border-bottom:1px solid #edf1f5; font:500 14.5px var(--ui); color:var(--e-texte); }
+.theme-ecran .bbe-picks-liste{ gap:0 22px; margin-top:10px; padding:4px 14px; border-radius:12px; background:var(--e-carte); box-shadow:0 0 0 1px var(--e-ligne); }
+.theme-ecran .bbe-pick{ padding:8px 2px; border-bottom:1px solid var(--e-filet, #edf1f5); font:500 14.5px var(--ui); color:var(--e-texte); }
 .theme-ecran .bbe-pick-via{
-  rotate:none; padding:2px 9px; border-radius:999px; font:600 12px var(--ui); color:#b3261e; background:#fdecec;
+  rotate:none; padding:2px 9px; border-radius:999px; font:600 12px var(--ui); color:var(--e-rouge-fonce, #b3261e); background:var(--e-rouge-fond);
 }
 
 /* ---------- Vue Alignement : le tableau blanc devient un tableau tactique d'écran ---------- */
@@ -196,10 +196,10 @@
   --surface:#f7f9fc; --line:var(--e-ligne-forte); --ink-muted:var(--e-doux); --stripe:#e8edf3;
   margin:0; padding:20px clamp(12px, 2.4vw, 24px) 24px; border:0; border-radius:14px; color:var(--e-texte);
   background:
-    radial-gradient(circle at 50% 50%, transparent 86px, rgba(11,95,214,.09) 87px 89px, transparent 90px),
+    radial-gradient(circle at 50% 50%, transparent 86px, rgba(var(--e-accent-rgb),.09) 87px 89px, transparent 90px),
     linear-gradient(90deg, transparent calc(50% - 2px), rgba(212,44,44,.08) calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)),
-    linear-gradient(90deg, transparent calc(28% - 3px), rgba(11,95,214,.06) calc(28% - 3px) calc(28% + 3px), transparent calc(28% + 3px)),
-    linear-gradient(90deg, transparent calc(72% - 3px), rgba(11,95,214,.06) calc(72% - 3px) calc(72% + 3px), transparent calc(72% + 3px)),
+    linear-gradient(90deg, transparent calc(28% - 3px), rgba(var(--e-accent-rgb),.06) calc(28% - 3px) calc(28% + 3px), transparent calc(28% + 3px)),
+    linear-gradient(90deg, transparent calc(72% - 3px), rgba(var(--e-accent-rgb),.06) calc(72% - 3px) calc(72% + 3px), transparent calc(72% + 3px)),
     var(--e-carte);
   box-shadow:0 0 0 1px var(--e-ligne), 0 2px 6px rgba(20,40,70,.06);
 }
@@ -207,18 +207,18 @@
 .theme-ecran .bbe-tableau-titre h3{ font:800 clamp(22px, 3.4vw, 30px)/1.05 var(--ui-titre); letter-spacing:.05em; text-transform:uppercase; color:var(--e-texte); }
 .theme-ecran .bbe-al-etat{ font:500 14px/1.4 var(--ui); color:var(--e-doux); }
 .theme-ecran .bbe-al-modifier{
-  rotate:none; padding:10px 18px; border-radius:999px; font:600 14.5px var(--ui); color:#fff; background:var(--e-accent);
-  box-shadow:0 4px 12px rgba(11,95,214,.3); transition:background .15s;
+  rotate:none; padding:10px 18px; border-radius:999px; font:600 14.5px var(--ui); color:var(--e-sur-accent); background:var(--e-accent);
+  box-shadow:0 4px 12px rgba(var(--e-accent-rgb),.3); transition:background .15s;
 }
 .theme-ecran .bbe-al-modifier:hover, .theme-ecran .bbe-al-modifier:focus-visible{ background:var(--e-accent-fonce); }
 .theme-ecran .bbe-tableau .al-bloc-titre{ font:800 18px/1.15 var(--ui-titre); letter-spacing:.07em; text-transform:uppercase; color:var(--e-texte); }
 .theme-ecran .bbe-tableau .al-rangee-nom{
-  font:700 12px var(--ui-titre); letter-spacing:.1em; color:var(--e-doux); background:#eef2f7; border:0; border-radius:8px;
+  font:700 12px var(--ui-titre); letter-spacing:.1em; color:var(--e-doux); background:var(--e-voile, #eef2f7); border:0; border-radius:8px;
 }
 /* Tuiles de joueurs (alignement.css) : on ne touche qu'à l'ombre, pour la dalle claire. */
 .theme-ecran .bbe-tableau .al-carte{ border-radius:12px; box-shadow:0 1px 2px rgba(20,40,70,.18), 0 6px 14px rgba(20,40,70,.16), inset 0 1px 0 rgba(255,255,255,.08); }
-.theme-ecran .bbe-tableau .al-carte.is-vide{ color:var(--e-doux); background:#f7f9fc; border:1.5px dashed var(--e-ligne-forte); box-shadow:none; }
-.theme-ecran .bbe-tableau .al-carte.is-vide .al-place{ color:var(--e-doux); background:#e8edf3; }
+.theme-ecran .bbe-tableau .al-carte.is-vide{ color:var(--e-doux); background:var(--e-carte-2, #f7f9fc); border:1.5px dashed var(--e-ligne-forte); box-shadow:none; }
+.theme-ecran .bbe-tableau .al-carte.is-vide .al-place{ color:var(--e-doux); background:var(--e-voile, #e8edf3); }
 .theme-ecran .bbe-tableau .al-aucun{ font:500 14.5px var(--ui); color:var(--e-doux); }
 .theme-ecran .bbe-carte-cherchee{ outline:3px solid var(--e-accent); outline-offset:2px; box-shadow:0 0 0 7px var(--e-accent-doux), 0 6px 14px rgba(20,40,70,.16) !important; }
 
@@ -228,19 +228,19 @@
    ========================================================================= */
 /* Le médaillon doré devient une pastille blanche de logo. */
 .theme-ecran :is(.bbe-eq, .bb-equipes-eq) .bb-medaille{
-  width:60px; filter:none; background:#fff; box-shadow:0 0 0 1px var(--e-ligne), 0 2px 6px rgba(20,40,70,.12);
+  width:60px; filter:none; background:var(--e-carte); box-shadow:0 0 0 1px var(--e-ligne), 0 2px 6px rgba(20,40,70,.12);
 }
 .theme-ecran :is(.bbe-eq, .bb-equipes-eq) .bb-medaille img{ width:72%; height:72%; }
 .theme-ecran :is(.bbe-eq, .bb-equipes-eq){
   justify-content:flex-start; gap:7px; min-width:0; padding:12px 4px 10px; border-radius:12px;
-  font:600 12.5px/1.2 var(--ui); color:var(--e-texte); background:#f3f6fa; overflow-wrap:anywhere;
+  font:600 12.5px/1.2 var(--ui); color:var(--e-texte); background:var(--e-carte-2, #f3f6fa); overflow-wrap:anywhere;
   box-shadow:0 0 0 1px var(--e-ligne); transition:background .15s, box-shadow .15s;
 }
 .theme-ecran :is(a.bbe-eq, .bb-equipes-eq):hover, .theme-ecran :is(a.bbe-eq, .bb-equipes-eq):focus-visible{
-  color:var(--e-accent-fonce); background:var(--e-accent-doux); box-shadow:0 0 0 1.5px var(--e-accent), 0 6px 14px rgba(11,95,214,.15);
+  color:var(--e-accent-fonce); background:var(--e-accent-doux); box-shadow:0 0 0 1.5px var(--e-accent), 0 6px 14px rgba(var(--e-accent-rgb),.15);
 }
 .theme-ecran :is(.bbe-eq, .bb-equipes-eq):hover .bb-medaille, .theme-ecran :is(.bbe-eq, .bb-equipes-eq):focus-visible .bb-medaille{ scale:1.06; }
-.theme-ecran .bbe-eq.is-courant{ color:#fff; background:var(--e-accent); outline:0; box-shadow:0 0 0 1px var(--e-accent-fonce); }
+.theme-ecran .bbe-eq.is-courant{ color:var(--e-sur-accent); background:var(--e-accent); outline:0; box-shadow:0 0 0 1px var(--e-accent-fonce); }
 
 /* Fenêtre « Changer d'équipe » */
 .theme-ecran .bbe-dialogue{
@@ -256,9 +256,9 @@
 }
 .theme-ecran .bbe-dialogue-fermer{
   top:-2px; width:36px; height:36px; font:600 16px var(--ui); color:var(--e-texte);
-  background:#e8edf3; box-shadow:none;
+  background:var(--e-voile, #e8edf3); box-shadow:none;
 }
-.theme-ecran .bbe-dialogue-fermer:hover{ background:#dbe3ec; }
+.theme-ecran .bbe-dialogue-fermer:hover{ background:var(--e-voile-fort, #dbe3ec); }
 .theme-ecran .bbe-grille-eq{ gap:10px; padding-top:16px; grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); }
 
 /* Sans équipe : la note épinglée et la plaque deviennent des cartes claires */
