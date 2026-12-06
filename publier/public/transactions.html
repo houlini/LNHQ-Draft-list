@@ -9,11 +9,11 @@
 <link rel="icon" type="image/png" href="https://lnhq.ca/logo-lnhq.png">
 <link rel="stylesheet" href="https://lnhq.ca/site.css?v=8">
 <link rel="stylesheet" href="https://lnhq.ca/alignement.css?v=5">
-<link rel="stylesheet" href="transactions.css">
+<link rel="stylesheet" href="transactions.css?v=2">
 <script src="https://lnhq.ca/alignement.js?v=6" defer></script>
-<script src="transactions.js?v=2" defer></script>
+<script src="transactions.js?v=3" defer></script>
 <link rel="stylesheet" href="https://lnhq.ca/app-theme.css?v=2">
-<link rel="stylesheet" href="app-dg.css?v=3">
+<link rel="stylesheet" href="app-dg.css?v=5">
 </head>
 <body>
 
@@ -32,6 +32,8 @@
   </header>
 
   <div class="filter-band tx-bande" id="barre" hidden>
+    <!-- Téléphone : la liste des vues est le menu d'accueil ; dans une vue, ce bouton y ramène. -->
+    <button type="button" class="tx-retour-menu" id="retourMenu">‹ Transactions</button>
     <nav class="tx-onglets" aria-label="Transactions">
       <button type="button" data-vue="nouvelle">Nouvelle offre</button>
       <button type="button" data-vue="recues">Reçues <span class="tx-pastille" id="nbRecues" hidden></span></button>

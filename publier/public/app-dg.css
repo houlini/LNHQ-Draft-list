@@ -264,3 +264,31 @@ html.app-dg{
    on retire le logo LNHQ et les boutons de l'en-tête de la page, on garde la ligne « qui ». */
 .app-dg.dans-cadre .app-header .header-row{ display:none; }
 .app-dg.dans-cadre .app-header{ padding-top:10px; }
+
+/* ---------- Transactions sur téléphone : menu vertical (liste des vues), puis « ‹ Transactions » dans chaque vue ---------- */
+.tx-retour-menu{ display:none; }
+@media (max-width:600px){
+  /* Au menu : les vues en rangées pleine largeur, icône, compteur à droite, chevron. */
+  body.tx-au-menu .tx-bande{ display:block; padding:14px 14px 4px; border-bottom:0; }
+  .app-dg body.tx-au-menu .tx-onglets{ width:100%; box-sizing:border-box; }
+  body.tx-au-menu .app-dg .tx-onglets, .app-dg body.tx-au-menu .tx-onglets{ display:flex; flex-direction:column; gap:0; margin:0; padding:0; overflow:visible;
+    border-radius:var(--app-rayon); background:var(--app-carte); border:1px solid var(--app-ligne); }
+  .app-dg body.tx-au-menu .tx-onglets button{ display:flex; align-items:center; gap:12px; width:100%; min-height:56px; padding:0 16px; border:0; border-radius:0;
+    background:transparent; color:var(--app-texte); font:600 16px var(--app-ui); text-align:left; text-transform:none; letter-spacing:0; }
+  .app-dg body.tx-au-menu .tx-onglets button + button:not([hidden]){ border-top:1px solid var(--app-ligne-douce); }
+  .app-dg body.tx-au-menu .tx-onglets button.is-active{ background:transparent; color:var(--app-texte); }
+  .app-dg body.tx-au-menu .tx-onglets button:active{ background:var(--app-verre); }
+  .app-dg body.tx-au-menu .tx-onglets button::before{ flex:none; width:34px; height:34px; display:grid; place-items:center; border-radius:10px; font-size:18px; background:var(--app-carte-2); }
+  .app-dg body.tx-au-menu .tx-onglets [data-vue="nouvelle"]::before{ content:'✚'; color:var(--app-accent); }
+  .app-dg body.tx-au-menu .tx-onglets [data-vue="recues"]::before{ content:'📥'; }
+  .app-dg body.tx-au-menu .tx-onglets [data-vue="envoyees"]::before{ content:'📤'; }
+  .app-dg body.tx-au-menu .tx-onglets [data-vue="approbation"]::before{ content:'✅'; }
+  .app-dg body.tx-au-menu .tx-onglets [data-vue="historique"]::before{ content:'🕘'; }
+  .app-dg body.tx-au-menu .tx-onglets button::after{ content:'›'; margin-left:auto; font-size:22px; color:var(--app-pale); }
+  .app-dg body.tx-au-menu .tx-onglets .tx-pastille{ margin-left:auto; }
+  .app-dg body.tx-au-menu .tx-onglets .tx-pastille + *, .app-dg body.tx-au-menu .tx-onglets button:has(.tx-pastille:not([hidden]))::after{ margin-left:10px; }
+  /* Dans une vue : plus d'onglets, un retour vers le menu. */
+  body:not(.tx-au-menu) .tx-onglets{ display:none !important; }
+  body:not(.tx-au-menu) .tx-retour-menu{ display:inline-flex; align-items:center; min-height:40px; padding:0 14px 0 10px; border-radius:var(--app-pilule);
+    border:1px solid var(--app-ligne); background:var(--app-carte); color:var(--app-texte); font:600 15px var(--app-ui); cursor:pointer; }
+}

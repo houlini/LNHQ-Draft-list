@@ -769,7 +769,7 @@
   };
   function rendreListe(){
     majPastilles();
-    if(vue === 'nouvelle') return;
+    if(vue === 'nouvelle' || vue === 'menu') return;
     const items = liste.filter(FILTRES[vue]);
     $('liste').replaceChildren(...(items.length ? items.map(carteOffre) : [el('p', 'tx-aide tx-liste-vide', VIDES[vue])]));
   }
@@ -785,8 +785,20 @@
     else afficher(texteErreur(r), true);
   }
 
+  // Téléphone : l'accueil de la page est la liste verticale des vues (menu) ; chaque vue a « ‹ Transactions ».
+  const telephone = matchMedia('(max-width: 600px)');
+  function allerMenu(){
+    vue = 'menu';
+    document.body.classList.add('tx-au-menu');
+    $('vueNouvelle').hidden = true; $('vueListe').hidden = true;
+    afficher('', false);
+    history.replaceState(null, '', location.pathname);
+    majPastilles();
+    scrollTo(0, 0);
+  }
   function allerA(v){
     vue = v;
+    document.body.classList.remove('tx-au-menu');
     document.querySelectorAll('.tx-onglets button').forEach(b => b.classList.toggle('is-active', b.dataset.vue === v));
     $('vueNouvelle').hidden = v !== 'nouvelle';
     $('vueListe').hidden = v === 'nouvelle';
@@ -826,7 +838,10 @@
       $('modeAdmin').addEventListener('change', () => changerMode($('modeAdmin').checked));
     }
     $('barre').hidden = false;
-    document.querySelectorAll('.tx-onglets button').forEach(b => b.addEventListener('click', () => allerA(b.dataset.vue)));
+    document.querySelectorAll('.tx-onglets button').forEach(b => b.addEventListener('click', () => { allerA(b.dataset.vue); if(telephone.matches) scrollTo(0, 0); }));
+    $('retourMenu').addEventListener('click', allerMenu);
+    // Passage au grand écran pendant qu'on est au menu : on ouvre une vue (le menu n'existe que sur téléphone).
+    telephone.addEventListener('change', () => { if(!telephone.matches && vue === 'menu') allerA('nouvelle'); });
     $('fermerModal').addEventListener('click', () => $('modalEquipes').close());
     $('modalEquipes').addEventListener('click', ev => { if(ev.target === $('modalEquipes')) $('modalEquipes').close(); });
     $('quitterContre').addEventListener('click', () => { nouvelleOffre(); });
@@ -851,7 +866,8 @@
     if(!sienne && !['historique', 'nouvelle'].includes(depart)) depart = 'approbation';
     // Lien de la page Admin (?vue=nouvelle&admin=1) : composer directement en mode admin.
     if(moi.admin && sienne && params.has('admin')) changerMode(true);
-    allerA(depart);
+    // Téléphone sans vue demandée dans le lien : on arrive sur le menu (avec les compteurs).
+    if(telephone.matches && !demandee && !avec && !params.has('admin')) allerMenu(); else allerA(depart);
     if(sienne && EQUIPES[avec] && avec !== sienne){ allerA('nouvelle'); ajouterEquipe(avec); }
     // Les offres changent (réponses des autres DG) : rafraîchies chaque minute hors de l'atelier.
     setInterval(async () => { if(document.hidden || vue === 'nouvelle' || envoi) return; await chargerListe(); rendreListe(); }, 60000);
