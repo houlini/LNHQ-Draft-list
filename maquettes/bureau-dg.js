@@ -275,7 +275,8 @@
       }
       alignement.choisie = '';
       dessiner();
-      toast('Maquette : échange fait (sur le vrai site, bouton « Enregistrer »).');
+      // Aperçu seulement : l'alignement s'enregistre dans l'outil Alignement de l'Espace DG.
+      toast('Échange affiché ici seulement : enregistre-le dans l’outil Alignement.');
     }
     dessiner();
     p.replaceChildren(titre, zone);
@@ -331,70 +332,49 @@
   }
 
   /* ---------- Transactions : offres (DG), marché, historique ---------- */
-  const marche = {};          // joueurs mis sur le marché par le DG (simulation) : id → true
   async function rendreTransactions(){
     const p = $('p-transactions');
     p.replaceChildren(el('p', 'ce-chargement', 'On consulte le marché…'));
     const [joueurs, fil] = await Promise.all([tousLesJoueurs(), unefois('filTx', () => gvizTable('sheet=TRANSACTIONS').catch(() => ({ rows: [] })))]);
-    const exemples = exemplesMarche(joueurs);
     const blocs = [];
-    // Offres (DG seulement, privées) — exemples fictifs.
+    // Offres (DG seulement, privées) : elles vivent dans l'outil Transactions de l'Espace DG.
     if(estDG()){
-      const t = el('h2', 'ce-titre-sec', 'Offres'); t.append(el('span', 'ce-dg-seul', '🔑 Privé'), el('span', 'ce-fictif', 'Exemple fictif'));
-      const prochain = mesMatchs().find(m => !m.joue);
-      const autre = prochain ? (prochain.v === equipe ? prochain.d : prochain.v) : [...EQUIPES.keys()].find(c => c !== equipe);
-      const leurs = joueurs.filter(j => j.equipe === autre && !j.espoir).sort((a, b) => b.ov - a.ov);
-      const miens = joueurs.filter(j => j.equipe === equipe && !j.espoir).sort((a, b) => b.ov - a.ov);
-      const grille = el('div', 'ce-cartes2');
-      if(leurs.length > 6 && miens.length > 6){
-        const offre = (titreO, de, recois, donnes, actions) => {
-          const c = el('section', 'ce-carte');
-          const h = el('h3'); h.append(logo(de, ''), el('span', null, titreO), el('small', null, 'expire dans 41 h'));
-          h.querySelector('img').style.cssText = 'width:30px;height:30px;object-fit:contain';
-          const tu = el('div'); tu.append(el('small', null, 'Tu reçois')); recois.forEach(j => tu.append(miniJoueur(j)));
-          const tud = el('div'); tud.style.marginTop = '8px'; tud.append(el('small', null, 'Tu cèdes')); donnes.forEach(j => tud.append(miniJoueur(j)));
-          [tu, tud].forEach(b => { b.firstChild.style.cssText = 'font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-muted)'; });
-          c.append(h, tu, tud, el('p', 'ce-note', '« ' + (de === equipe ? 'Je pense que ça aide les deux clubs.' : 'Tu cherchais de la profondeur, non ?') + ' »'));
-          const act = el('div', 'ce-actions');
-          actions.forEach(([texte, cls, msg]) => { const b = el('button', 'ce-bouton ' + cls, texte); b.type = 'button'; b.addEventListener('click', () => toast('Maquette : ' + msg)); act.append(b); });
-          c.append(act);
-          return c;
-        };
-        grille.append(
-          offre('Offre reçue de ' + nom(autre), autre, [leurs[3]], [miens[5]], [['Accepter', 'is-principal', 'offre acceptée, elle irait à un dirigeant.'], ['Contre-offre', '', 'ouvrirait l’offre, modifiable.'], ['Refuser', 'is-danger', 'offre refusée.']]),
-          offre('Offre envoyée à ' + nom(leurs[0] ? autre : autre), equipe, [leurs[6]], [miens[7], miens[9]].filter(Boolean), [['Retirer l’offre', 'is-danger', 'offre retirée.']]));
-      }
-      blocs.push(t, grille);
-    }
-    // Sur le marché : cette équipe.
-    const t2 = el('h2', 'ce-titre-sec', 'Sur le marché · ' + nom(equipe)); t2.append(el('span', 'ce-fictif', 'Exemple fictif'));
-    const carteMarche = el('section', 'ce-carte');
-    const miensTous = joueurs.filter(j => j.equipe === equipe).sort((a, b) => b.ov - a.ov);
-    exemples.filter(j => j.equipe === equipe).forEach(j => { if(marche[j.id] === undefined) marche[j.id] = true; });
-    if(estDG()){
-      carteMarche.append(el('p', null, 'Coche les joueurs que tu es prêt à échanger : ils apparaissent sur le marché de la ligue.'));
-      carteMarche.firstChild.style.cssText = 'margin:0 0 6px;font-size:13.5px;color:var(--ink-muted)';
-      miensTous.forEach(j => {
-        const b = el('button', 'ce-interrupteur'); b.type = 'button'; b.setAttribute('aria-pressed', String(!!marche[j.id]));
-        b.setAttribute('aria-label', 'Mettre ' + prenomNom(j.id) + ' sur le marché');
-        b.addEventListener('click', () => { marche[j.id] = !marche[j.id]; b.setAttribute('aria-pressed', String(marche[j.id])); toast('Maquette : ' + prenomNom(j.id) + (marche[j.id] ? ' est sur le marché.' : ' est retiré du marché.')); });
-        carteMarche.append(miniJoueur(j, b));
+      const t = el('h2', 'ce-titre-sec', 'Offres'); t.append(el('span', 'ce-dg-seul', '🔑 Privé'));
+      const c = el('section', 'ce-carte');
+      c.append(el('p', null, 'Tes offres reçues et envoyées, et les nouvelles propositions, sont dans l’outil Transactions.'));
+      const act = el('div', 'ce-actions');
+      [['Offres reçues', 'is-principal', 'transactions.html?vue=recues'], ['Offres envoyées', '', 'transactions.html?vue=envoyees'], ['Nouvelle offre', '', 'transactions.html?vue=nouvelle']].forEach(([texte, cls, chemin]) => {
+        const b = el('button', 'ce-bouton ' + cls, texte); b.type = 'button'; b.addEventListener('click', () => outilDG(b, 'Transactions', chemin)); act.append(b);
       });
-    }else{
-      const sur = miensTous.filter(j => marche[j.id]);
-      if(!sur.length) carteMarche.append(el('p', 'ce-vide', 'Aucun joueur sur le marché.'));
-      sur.forEach(j => carteMarche.append(miniJoueur(j, el('span', 'x', (exemples.find(e => e.id === j.id) || {}).note || ''))));
+      c.append(act);
+      blocs.push(t, c);
+    }
+    // Le marché des échanges (vraies données : onglet MARCHE, rempli par chaque DG dans « Mon marché »).
+    const M = window.LNHQ_MARCHE;
+    const marche = await unefois('marcheBureau', () => M.chargerMarche().catch(() => new Map()));
+    const parId = new Map(joueurs.map(j => [j.id, j]));
+    const dispo = code => ((marche.get(code) || {}).disponibles || []).map(d => Object.assign({ note: d.n || '' }, parId.get(d.j))).filter(j => j.id && j.equipe === code);
+    const t2 = el('h2', 'ce-titre-sec', 'Sur le marché · ' + nom(equipe));
+    const carteMarche = el('section', 'ce-carte');
+    const miens = dispo(equipe);
+    if(!miens.length) carteMarche.append(el('p', 'ce-vide', 'Aucun joueur sur le marché.'));
+    miens.forEach(j => carteMarche.append(miniJoueur(j, el('span', 'x', j.note))));
+    if(estDG()){
+      const maj = el('button', 'ce-bouton is-principal', 'Mettre à jour mon marché'); maj.type = 'button';
+      maj.addEventListener('click', () => outilDG(maj, 'Mon marché', 'marche.html'));
+      carteMarche.append(maj);
     }
     blocs.push(t2, carteMarche);
-    // Marché de la ligue.
-    const t3 = el('h2', 'ce-titre-sec', 'Marché de la ligue'); t3.append(el('small', null, 'Joueurs disponibles dans les autres équipes'), el('span', 'ce-fictif', 'Exemple fictif'));
+    const t3 = el('h2', 'ce-titre-sec', 'Marché de la ligue'); t3.append(el('small', null, 'Joueurs disponibles dans les autres équipes'));
     const carteLigue = el('section', 'ce-carte');
-    exemples.filter(j => j.equipe !== equipe).sort((a, b) => b.ov - a.ov).forEach(j => {
+    const autres = [...marche.keys()].filter(c => c !== equipe).flatMap(dispo).sort((a, b) => b.ov - a.ov);
+    if(!autres.length) carteLigue.append(el('p', 'ce-vide', 'Aucun joueur sur le marché pour l’instant.'));
+    autres.forEach(j => {
       const droite = el('span', 'x');
       droite.append(document.createTextNode(j.note + ' '), logo(j.equipe));
       droite.style.cssText = 'display:flex;align-items:center;gap:8px;text-align:right';
       const r = miniJoueur(j, droite);
-      if(estDG()){ r.style.cursor = 'pointer'; r.title = 'Proposer un échange'; r.addEventListener('click', () => toast('Maquette : ouvrirait une offre à ' + nom(j.equipe) + ' avec ' + prenomNom(j.id) + ' déjà choisi.')); }
+      if(estDG()){ r.style.cursor = 'pointer'; r.title = 'Proposer un échange à ' + nom(j.equipe); r.addEventListener('click', () => outilDG(r, 'Transactions', 'transactions.html?vue=nouvelle&avec=' + j.equipe)); }
       carteLigue.append(r);
     });
     blocs.push(t3, carteLigue);
@@ -449,7 +429,7 @@
       if(estDG() && (etat === 'battu' || etat === 'autre')){
         const b = el('button', 'ce-bouton is-principal', 'Surenchérir'); b.type = 'button';
         b.style.gridColumn = '1 / -1';
-        b.addEventListener('click', () => toast('Maquette : ouvrirait la mise sur ' + prenomNom(e.joueur) + ' (minimum ' + E.minimum(e) + ' jetons).'));
+        b.addEventListener('click', () => outilDG(b, 'Enchères', 'encheres.html'));
         r.append(b);
       }
       return r;
@@ -466,7 +446,7 @@
       const s = section('Se terminent bientôt (ligue)', autres, 'autre', 'Aucune autre enchère en cours.');
       s.querySelector('h3').append(el('span', 'ce-dg-seul', '🔑 Mode DG'));
       const lancer = el('button', 'ce-bouton is-principal', '+ Lancer une enchère'); lancer.type = 'button';
-      lancer.addEventListener('click', () => toast('Maquette : ouvrirait la liste des agents libres pour lancer une enchère.'));
+      lancer.addEventListener('click', () => outilDG(lancer, 'Enchères', 'encheres.html'));
       s.append(lancer);
       blocs.push(s);
     }
@@ -495,7 +475,7 @@
     const pied = el('div', 'ce-hero-pied');
     pied.append(el('span', 'ce-serie', entre.length ? `Série cette saison : ${gagnes}-${entre.length - gagnes} ${gagnes >= entre.length - gagnes ? 'pour ' + nom(equipe) : 'pour ' + nom(adv)}` : 'Premier duel de la saison'));
     const soum = el('a', 'ce-btn is-principal', '📷 Soumettre le résultat');
-    soum.href = '#'; soum.addEventListener('click', ev => { ev.preventDefault(); toast('Maquette : ouvrirait la soumission du match nº ' + prochain.num + ', déjà rempli.'); });
+    soum.href = '#'; soum.addEventListener('click', ev => { ev.preventDefault(); outilDG(soum, 'Feuille de match', 'resultat.html?feuille=1&match=' + encodeURIComponent(prochain.num)); });
     const tv = el('a', 'ce-btn', '📺 LNHQ TV'); tv.href = ECRAN('tv');
     if(estDG()) pied.append(soum);
     pied.append(tv);
@@ -608,7 +588,7 @@
       if(estDG()){
         const b = el('button', 'ce-action', retard ? 'Soumettre (en retard)' : 'Soumettre');
         b.type = 'button';
-        b.addEventListener('click', () => toast('Maquette : ouvrirait la soumission du match nº ' + m.num + ' (' + nom(m.v) + ' @ ' + nom(m.d) + ').'));
+        b.addEventListener('click', () => outilDG(b, 'Feuille de match', 'resultat.html?feuille=1&match=' + encodeURIComponent(m.num)));
         a.append(b);
       }
     }
@@ -640,7 +620,7 @@
       li.append(el('span', 'sc a-faire', '___ – ___'));
       if(estDG()){
         const b = el('button', 'ecrire', '✎ inscrire'); b.type = 'button';
-        b.addEventListener('click', () => toast('Maquette : ouvrirait la soumission du match nº ' + m.num + ' (photo de l’écran de fin).'));
+        b.addEventListener('click', () => outilDG(b, 'Feuille de match', 'resultat.html?feuille=1&match=' + encodeURIComponent(m.num)));
         li.append(b);
       }else li.append(el('span', 'x', heureTexte(m.heure)));
     }
@@ -847,13 +827,7 @@
       }else{ fantome.remove(); }
     }
   }
-  function declarer(num, per){
-    simulees[equipe + '|' + per.num] = num;
-    const m = matchs.find(x => x.num === num);
-    rendreDroite();
-    rendreSemaine(null);
-    toast('Maquette : 2e gardien déclaré pour le match du ' + fCourt.format(parse(m.date)) + ' (rien n’est enregistré).');
-  }
+
 
   /* ---------- Contrôles ---------- */
   function changerSemaine(sens){
@@ -889,7 +863,7 @@
   document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
     mode = b.dataset.mode;
     document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    if(mode === 'dg' && equipe) toast('Mode DG simulé : tu es le DG de ' + nom(equipe) + '. Les actions apparaissent.');
+    if(mode === 'dg' && equipe) toast('Mode DG : les outils de ' + nom(equipe) + ' apparaissent.');
     rendreTout();
   }));
   document.querySelectorAll('[data-onglet]').forEach(b => b.addEventListener('click', () => {
@@ -3087,7 +3061,7 @@
     majChoix();
     const enr = Object.assign(el('button', 'ce-bouton is-principal', 'Enregistrer'), { type: 'submit' });
     const defaut = Object.assign(el('button', 'ce-bouton', 'Par défaut'), { type: 'button' });
-    const actions = el('div', 'fc-actions'); actions.append(enr, defaut, el('small', null, 'Maquette : gardé sur cet appareil.'));
+    const actions = el('div', 'fc-actions'); actions.append(enr, defaut, el('small', null, 'Gardé sur cet appareil.'));
     f.append(actions);
     const appliquer = () => { ['o-ecusson', 'o-tasse'].forEach(id => sansErreur(peindreSurface(id, equipe))); remplirZoom('fiche'); };
     f.addEventListener('submit', ev => {
@@ -3181,6 +3155,8 @@
     if(/maquettes\/ecran\.html/.test(url)){ cadre.classList.add('is-ecran'); $('zoomCorps').replaceChildren(cadre); }
     else $('zoomCorps').replaceChildren(barre, cadre);
   }
+  // Ouvre un outil de l'Espace DG (dg.lnhq.ca) dans le panneau, comme l'ordinateur du bureau.
+  function outilDG(depuis, titre, chemin){ ouvrirZoom('ordinateur', depuis || null, [titre, DG + chemin]); }
   function ouvrirZoom(type, depuis, page){
     // Pages DG (dg.lnhq.ca) sans être connecté : ouvertes dans l'onglet, pas dans le panneau — la
     // connexion Discord refuse de s'afficher dans un cadre. Le bouton Retour ramène au bureau.
@@ -3338,10 +3314,10 @@
         const h = el('h3', 'ce-titre-sec', c.titre); h.style.fontSize = '20px';
         const p = el('p', null, c.apercu);
         const act = el('div', 'ce-actions');
-        const action = (texte, cls, msg) => { const b = el('button', 'ce-bouton ' + cls, texte); b.type = 'button'; b.addEventListener('click', () => toast('Maquette : ' + msg)); act.append(b); };
-        if(c.type === 'offre'){ action('Ouvrir l’offre', 'is-principal', 'ouvrirait l’offre (Accepter, Contre-offre, Refuser).'); action('Refuser', 'is-danger', 'offre refusée.'); }
-        if(c.type === 'retard') action('Soumettre le résultat', 'is-principal', 'ouvrirait la soumission du match nº ' + c.num + '.');
-        if(c.type === 'gardien') action('Déclarer mon 2e gardien', 'is-principal', 'ouvrirait le post-it du 2e gardien.');
+        const action = (texte, cls, titreO, chemin) => { const b = el('button', 'ce-bouton ' + cls, texte); b.type = 'button'; b.addEventListener('click', () => outilDG(b, titreO, chemin)); act.append(b); };
+        if(c.type === 'offre') action('Ouvrir l’offre', 'is-principal', 'Transactions', 'transactions.html?vue=recues');
+        if(c.type === 'retard') action('Soumettre le résultat', 'is-principal', 'Feuille de match', 'resultat.html?feuille=1&match=' + encodeURIComponent(c.num));
+        if(c.type === 'gardien') action('Déclarer mon 2e gardien', 'is-principal', '2e gardien', 'gardien.html');
         lecture.replaceChildren(h, p, act);
       };
       courriels().forEach((c, i) => {
@@ -3399,7 +3375,7 @@
       const lg = el('div', 'logos'); lg.append(logo(m.v), el('span', null, '@'), logo(m.d));
       b.append(lg, el('b', null, nom(m.v) + ' @ ' + nom(m.d)), el('small', null, fCourt.format(parse(m.date)) + (m.joue ? ' · ' + m.bv + '-' + m.bd : ' · ' + heureTexte(m.heure))));
       if(etat) b.append(el('span', 'etat' + (etat === 'Joué' ? ' ok' : ''), etat));
-      b.addEventListener('click', () => toast(m.joue ? 'Maquette : ouvrirait la fiche du match (stats et photo).' : estDG() ? 'Maquette : ouvrirait la soumission du match nº ' + m.num + ' (photo de l’écran de fin).' : 'Seul le DG peut soumettre un résultat.'));
+      b.addEventListener('click', () => { if(m.joue) ouvrirMatch(m.num, b); else if(estDG()) outilDG(b, 'Feuille de match', 'resultat.html?feuille=1&match=' + encodeURIComponent(m.num)); else toast('Seul le DG peut soumettre un résultat.'); });
       tuiles.append(b);
     };
     if(estDG()){ retards().forEach(m => tuile(m, 'En retard')); mesMatchs().filter(m => !m.joue && m.date >= AUJ).slice(0, 3).forEach(m => tuile(m, m.date === AUJ ? 'Ce soir' : '')); }
@@ -3408,13 +3384,9 @@
     return blocs;
   }
 
-  // 2e gardien déclaré (simulation) depuis le post-it.
+  // 2e gardien : le masque déposé sur un match ouvre le vrai outil de déclaration (Espace DG), rien n'est simulé ici.
   function declarer(num, per){
-    simulees[equipe + '|' + per.num] = num;
-    const m = matchs.find(x => x.num === num);
-    if(!estPetit()) rendreScene(); else rendrePile();
-    if(zoomActuel && !pageOuverte) remplirZoom(zoomActuel);
-    toast('Maquette : 2e gardien déclaré pour le ' + fCourt.format(parse(m.date)) + ' (rien n’est enregistré).');
+    outilDG(null, '2e gardien', 'gardien.html');
   }
 
   // Ouvrir un objet (scène ou pile), fermer le zoom.
