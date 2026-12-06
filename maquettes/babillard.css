@@ -768,13 +768,20 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
   box-shadow:inset 0 -.5cqw .6cqw -.3cqw rgba(0,0,0,.6);
   text-shadow:none; font-size:0;
 }
-/* Plaque fixe à gauche de l'écran : tous les résultats. */
+/* Bouton fixe à gauche de l'écran (tous les résultats) : un petit module DEL du même panneau — même grille de
+   points, même cadre — avec « RÉSULTATS ▸ » allumé en orange, plus vif que le texte qui défile. */
 .bb-ruban-tous{
-  flex:none; display:grid; place-items:center; padding:0 1cqw; border-radius:.2cqw; text-decoration:none;
-  font:700 .85cqw/1 'Cinzel', Georgia, serif; letter-spacing:.12em; color:#4d3410; text-shadow:0 .06cqw 0 rgba(255,236,170,.7);
-  background:linear-gradient(135deg, #8a6a2a, #e6c470 32%, #a47f32 58%, #f0d58b 80%, #8a6a2a); box-shadow:0 .2cqw .5cqw rgba(0,0,0,.6);
+  flex:none; display:flex; align-items:center; justify-content:center; gap:.5em; padding:0 1.1cqw; border-radius:.2cqw; text-decoration:none;
+  font:800 .95cqw/1 'Orbitron', 'Saira Condensed', monospace; letter-spacing:.1em; color:#ff8a2a;
+  text-shadow:0 0 .25cqw rgba(255,120,30,.95), 0 0 .8cqw rgba(255,90,10,.55);
+  background:radial-gradient(circle, rgba(0,0,0,0) 45%, rgba(0,0,0,.6) 46%) 0 0 / .22cqw .22cqw, linear-gradient(#0b0705, #150c07);
+  box-shadow:0 0 0 .2cqw #1a0d06, 0 0 0 .32cqw #6b4a1c, 0 .5cqw 1cqw rgba(0,0,0,.7), inset 0 0 1cqw rgba(0,0,0,.9);
+  transition:color .2s, text-shadow .2s, box-shadow .2s;
 }
-.bb-ruban-tous:hover, .bb-ruban-tous:focus-visible{ filter:brightness(1.12); outline:none; }
+.bb-ruban-tous::after{ content:''; border-left:.5em solid currentColor; border-block:.32em solid transparent; filter:drop-shadow(0 0 .2em rgba(255,120,30,.9)); }
+.bb-ruban-tous:hover, .bb-ruban-tous:focus-visible{ outline:none; color:#ffb36b;
+  text-shadow:0 0 .3cqw rgba(255,150,60,1), 0 0 1.1cqw rgba(255,110,20,.75);
+  box-shadow:0 0 0 .2cqw #1a0d06, 0 0 0 .32cqw #ff8a2a, 0 0 1.2cqw rgba(255,120,30,.45), inset 0 0 1cqw rgba(0,0,0,.9); }
 .bb-ruban-del.is-mur > .bb-ruban-ecran{
   flex:1; display:flex; align-items:center; overflow:hidden; border-radius:.2cqw;
   background:radial-gradient(circle, rgba(0,0,0,0) 45%, rgba(0,0,0,.6) 46%) 0 0 / .22cqw .22cqw, linear-gradient(#0b0705, #150c07);
@@ -961,7 +968,9 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
 /* Téléphone : raccourci « Résultats » à gauche de la bande DEL ; règlements sans photo du livre. */
 .bb-ruban-del.is-mobile{ gap:6px; padding:0; background:none !important; box-shadow:none !important; height:34px; align-items:stretch; }
 /* « Résultats » : même hauteur que la bande DEL, bien lisible. */
-.bb-ruban-del.is-mobile > .bb-ruban-tous{ padding:0 12px; font-size:13px; letter-spacing:.08em; border-radius:4px; }
+.bb-ruban-del.is-mobile > .bb-ruban-tous{ padding:0 12px; font-size:12px; letter-spacing:.08em; border-radius:4px;
+  background:radial-gradient(circle, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 46%) 0 0 / 3px 3px, linear-gradient(#0b0705, #160d07);
+  box-shadow:0 0 0 2px #2a1a0e, 0 4px 10px rgba(0,0,0,.5); text-shadow:0 0 4px rgba(255,120,30,.95), 0 0 10px rgba(255,90,10,.5); }
 .bb-ruban-del.is-mobile > .bb-ruban-ecran{
   flex:1; min-width:0; display:flex; align-items:center; overflow:hidden; border-radius:4px;
   background:radial-gradient(circle, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 46%) 0 0 / 3px 3px, linear-gradient(#0b0705, #160d07);
