@@ -2688,9 +2688,13 @@
     // Les alertes : notifications et pastilles des apps.
     if(estDG()) alertesDG().then(l => {
       notifs.replaceChildren(); notifs.classList.add('is-carres');
-      if(!l.length) notifs.append(el('p', 'mb-ok', '✔ Tout est à jour'));
+      // Les matchs en retard sont déjà annoncés par le bouton « Soumettre un résultat » (en rouge) : pas de tuile en double.
+      const autres = l.filter(a => a.objet !== 'console');
+      // Rien d'autre : la section Notifications disparaît (titre compris) pour garder le haut compact.
+      const titreN = notifs.previousElementSibling;
+      notifs.hidden = !autres.length; if(titreN && titreN.classList.contains('mb-titre')) titreN.hidden = !autres.length;
       const compte = {};
-      l.forEach(a => {
+      autres.forEach(a => {
         const [p, couleur] = ALERTE_VERS[a.objet] || ['', '#495057'];
         notifs.append(notifCarre(a.icone, couleur, a.court || a.titre, a.titre, a.texte, b => p ? page(b, a.titre, DG + p) : null, a.urgent));
         compte[p] = (compte[p] || 0) + 1;

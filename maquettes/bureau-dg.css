@@ -1653,3 +1653,10 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 @keyframes admin-clignote{ 0%, 100%{ box-shadow:0 0 0 0 rgba(250,82,82,0); } 50%{ box-shadow:0 0 0 3px #fa5252, 0 0 18px 2px rgba(250,82,82,0.8); } }
 .mb-app.admin-attente > i, .os-app.admin-attente .os-icone{ animation:admin-clignote 1.2s ease-in-out infinite; border-radius:16px; }
 @media (prefers-reduced-motion: reduce){ .mb-app.admin-attente > i, .os-app.admin-attente .os-icone{ animation:none; box-shadow:0 0 0 3px #fa5252; } }
+
+/* « Soumettre un résultat » plus mince sur téléphone (il annonce aussi les matchs en retard). */
+.mb-soumettre{ min-height:50px; padding:7px 14px; gap:10px; border-radius:16px; }
+.mb-soumettre > i{ width:32px; height:32px; border-radius:10px; font-size:18px; }
+.mb-soumettre b{ font-size:16px; }
+.mb-soumettre small{ font-size:12px; }
+.mb-soumettre .mb-fleche{ font-size:22px; }
