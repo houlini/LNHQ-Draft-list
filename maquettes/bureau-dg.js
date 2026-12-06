@@ -51,7 +51,11 @@
   try{ theme = localStorage.getItem('ce_theme') || 'planchette'; }catch(e){}
   let mode = 'dg';       // toujours 'dg' : le bureau exige la connexion (plus de mode public)
   let onglet = 'apercu';
-  const estDG = () => mode === 'dg' && !!equipe;
+  // Équipe du DG connecté (/api/moi). Tout DG peut ouvrir le bureau des autres équipes, mais les notifications,
+  // les outils et le chandail ne sont « à lui » que dans le bureau de SA équipe. En test local, l'équipe choisie compte.
+  let monEquipe = '';
+  const ESSAI_LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const estDG = () => mode === 'dg' && !!equipe && (ESSAI_LOCAL || equipe === monEquipe);
   // Écrans du bureau : les sections de la ligue (mêmes que le babillard), habillées en écrans. Jamais l'ancien site.
   const ECRAN = (id, p) => { const q = p ? new URLSearchParams(Object.entries(p).filter(([, v]) => v != null && v !== '')).toString() : ''; return 'maquettes/ecran.html#' + id + (q ? '?' + q : ''); };
   // Objets en papier (calendrier mural, cahier, cartable) : la feuille du babillard, posée sur le bureau.
@@ -61,7 +65,7 @@
 
   async function charger(){
     const url = 'https://docs.google.com/spreadsheets/d/1YBEGww4PDPE2Tqn_vWrIgCbf7XMLhh6iJ9XSMoJDp38/gviz/tq?tqx=out:json&gid=1528349633&headers=0&t=' + Date.now();
-    const [texte, res, d] = await Promise.all([fetch(url).then(r => r.text()), R.chargerResultats(), G.chargerDeclarations()]);
+    const [texte, res, d] = await Promise.all([fetch(url).then(r => r.text()), R.chargerResultats(), G.chargerDeclarations(), chargerChandails()]);
     const table = JSON.parse(texte.match(/setResponse\(([\s\S]*)\);\s*$/)[1]).table;
     const lignes = table.rows.map(r => (r.c || []).map(c => c ? (c.f != null ? c.f : (c.v != null ? String(c.v) : '')) : ''));
     resultats = res; decl = d;
@@ -1239,10 +1243,19 @@
   // Maquette : le choix du DG est gardé sur cet appareil (la vraie version l'enregistrera dans le Sheet).
   // { retire: n° dans RETIRES (-1 = personnalisé), joueur, numero, annee, vue: 'face' | 'dos' }. Les couleurs sont toujours celles du vrai
   // chandail de l'époque (celles d'anciennes sauvegardes sont ignorées).
-  const cleChandail = c => 'bureau_chandail_' + c;
+  // Choix des DG : onglet CHANDAILS du Sheet (une ligne par équipe : Équipe | Choix JSON), visible par toute la ligue.
+  let chandailsLigue = new Map();
+  async function chargerChandails(){
+    try{
+      const t = await gvizTable('sheet=CHANDAILS');
+      if(((t.cols || [])[0] || {}).label !== 'Équipe') return;   // onglet pas encore créé (gviz renvoie alors le 1er onglet)
+      chandailsLigue = new Map(cellules(t).filter(l => /^[A-Z]{3}$/.test((l[0] || '').trim().toUpperCase())).map(l => {
+        try{ return [l[0].trim().toUpperCase(), JSON.parse(l[1] || '{}') || {}]; }catch(e){ return [l[0].trim().toUpperCase(), {}]; }
+      }));
+    }catch(e){ /* pas de choix enregistrés : chandails par défaut */ }
+  }
   function chandailDe(code){
-    let perso = {};
-    try{ perso = JSON.parse(localStorage.getItem(cleChandail(code)) || '{}') || {}; }catch(e){}
+    let perso = Object.assign({}, chandailsLigue.get(code) || {});
     if(perso.joueur != null && perso.retire == null) perso.retire = -1;   // ancien format : nom et numéro libres
     const liste = RETIRES[code] || [];
     // Un « autre joueur » saisi à la main qui est dans RETIRES (ajouté depuis) : rattaché à sa fiche, donc à sa vraie photo.
@@ -1676,6 +1689,8 @@
   // Le DG y trouve la vraie page de soumission (dg.lnhq.ca/resultat.html) en mode « feuille de match »,
   // avec le match en retard (ou celui de ce soir) déjà choisi.
   function feuilleMatch(){
+    // Bureau d'une autre équipe : la feuille s'ouvre sans match choisi (l'outil propose les matchs du DG connecté).
+    if(!estDG()) return ['Feuille de match', DG + 'resultat.html?feuille=1'];
     const m = retards()[0] || mesMatchs().find(x => !x.joue && x.date === AUJ);
     return ['Feuille de match', DG + 'resultat.html?feuille=1' + (m ? '&match=' + encodeURIComponent(m.num) : '')];
   }
@@ -2587,14 +2602,14 @@
     const versAlignement = b => estDG() ? page(b, 'Alignement', DG + 'alignement.html') : page(b, 'Alignement', APP('equipe', { team: slug, vue: 'alignement' }));
 
     // 1. Soumettre un résultat (en tête, et au centre du dock) : rouge s'il y a un match en retard.
-    const ret = retards(), prochain = prochainMatch();
+    const ret = estDG() ? retards() : [], prochain = prochainMatch();
     const sb = el('button', 'mb-soumettre' + (ret.length ? ' urgent' : '')); sb.type = 'button';
     const st = el('span'); st.append(el('b', null, 'Soumettre un résultat'),
       el('small', null, ret.length ? ret.length + ' match' + (ret.length > 1 ? 's' : '') + ' en retard · ' + (ret[0].v === equipe ? '@ ' : 'vs ') + adversaireDe(ret[0]) + ' (' + fMois.format(parse(ret[0].date)) + ')'
         : prochain ? (prochain.date === AUJ ? 'Ce soir' : fCourt.format(parse(prochain.date))) + ' · ' + (prochain.v === equipe ? '@ ' : 'vs ') + nom(adversaireDe(prochain)) : 'Photo de l’écran de fin de match'));
     sb.append(el('i', null, '📷'), st, el('i', 'mb-fleche', '›'));
     sb.addEventListener('click', () => page(sb, ...feuilleMatch()));
-    blocs.push(sb);
+    if(estDG()) blocs.push(sb);   // bureau d'une autre équipe : pas de bouton (ses retards ne te concernent pas)
 
     // 2. Notifications : ce qui attend le DG (remplies quand les alertes arrivent) ; en public, la connexion.
     const notifs = el('div', 'mb-notifs');
@@ -3087,7 +3102,7 @@
     majChoix();
     const enr = Object.assign(el('button', 'ce-bouton is-principal', 'Enregistrer'), { type: 'submit' });
     const defaut = Object.assign(el('button', 'ce-bouton', 'Par défaut'), { type: 'button' });
-    const actions = el('div', 'fc-actions'); actions.append(enr, defaut, el('small', null, 'Gardé sur cet appareil.'));
+    const actions = el('div', 'fc-actions'); actions.append(enr, defaut, el('small', null, 'Visible par toute la ligue.'));
     f.append(actions);
     const appliquer = () => { ['o-ecusson', 'o-tasse'].forEach(id => sansErreur(peindreSurface(id, equipe))); remplirZoom('fiche'); };
     f.addEventListener('submit', ev => {
@@ -3095,10 +3110,20 @@
       const retire = Number(choix.value), n = numero.value.replace(/\D/g, '').slice(0, 2);
       const v = retire >= 0 ? { retire } : { retire, joueur: joueur.value.trim(), numero: n, annee: Number(epoque.value) };
       v.vue = vue.value;
-      try{ localStorage.setItem(cleChandail(equipe), JSON.stringify(v)); }catch(e){}
-      toast('Chandail retiré enregistré.'); appliquer();
+      sauverChandail(v);
     });
-    defaut.addEventListener('click', () => { try{ localStorage.removeItem(cleChandail(equipe)); }catch(e){} appliquer(); });
+    defaut.addEventListener('click', () => sauverChandail(null));
+    // Enregistré dans le Sheet (onglet CHANDAILS) par l'Espace DG : seul le DG de l'équipe (ou un dirigeant) le peut.
+    async function sauverChandail(v){
+      enr.disabled = defaut.disabled = true;
+      let r;
+      try{ r = await (await fetch('/api/chandail/sauver', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ equipe, choix: v }) })).json(); }
+      catch(e){ r = { ok: false }; }
+      enr.disabled = defaut.disabled = false;
+      if(!r || !r.ok){ toast(r && r.erreur === 'pas_ton_equipe' ? 'Seul le DG de l’équipe peut changer son chandail.' : 'Enregistrement impossible pour le moment : réessaie.'); return; }
+      if(v) chandailsLigue.set(equipe, v); else chandailsLigue.delete(equipe);
+      toast(v ? 'Chandail retiré enregistré : toute la ligue le voit.' : 'Chandail par défaut remis.'); appliquer();
+    }
     c.append(f);
     return c;
   }
@@ -3480,6 +3505,7 @@
   }
   Promise.all([charger(), equipeConnectee()]).then(([, codeDG]) => {
     if(codeDG){
+      monEquipe = codeDG;
       equipe = codeDG; mode = 'dg'; vue = 'equipe';
       try{ localStorage.setItem('ce_equipe', codeDG); }catch(e){}
       document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.mode === 'dg')));

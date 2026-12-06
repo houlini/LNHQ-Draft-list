@@ -129,6 +129,7 @@ function traiter(p, corps) {
   if (p.action === 'supprimerResultat') return supprimerResultat(JSON.parse(corps || '{}'), membre);
   if (p.action === 'sauverAlignement') return sauverAlignement(JSON.parse(corps || '{}'), membre);
   if (p.action === 'sauverMarche') return sauverMarche(JSON.parse(corps || '{}'), membre);
+  if (p.action === 'sauverChandail') return sauverChandail(JSON.parse(corps || '{}'), membre);
   if (p.action === 'lancerEnchere') return lancerEnchere(JSON.parse(corps || '{}'), membre);
   if (p.action === 'miserEnchere') return miserEnchere(JSON.parse(corps || '{}'), membre);
   if (p.action === 'tirerAuSort') return tirerAuSort(JSON.parse(corps || '{}'), membre);
@@ -3098,6 +3099,66 @@ function importerStats(d, membre) {
     o.setFrozenRows(1);
     SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ONGLET_JOURNAL).appendRow([new Date(), membre.courriel, cfg.onglet, 'Import de ' + valeurs.length + (cfg === STATS_TYPES.gardiens ? ' gardiens' : ' patineurs'), '', '']);
     return { ok: true, joueurs: valeurs.length, importe: quand };
+  } finally {
+    verrou.releaseLock();
+  }
+}
+
+/* =========================================================================
+   CHANDAILS : le chandail retiré affiché dans le cadre du bureau de chaque équipe (dg.lnhq.ca).
+   Onglet CHANDAILS, une ligne par équipe : Équipe | Choix (JSON) | Modifié le | Par.
+   Choix = { retire: n° dans la liste des chandails retirés de l'équipe (-1 = autre joueur), vue: 'dos' | 'face',
+             et pour un autre joueur : joueur, numero, annee }. Lu par tous (gviz) ; modifié par le DG de
+   l'équipe ou un dirigeant. Pas de ligne = chandail par défaut.
+   ========================================================================= */
+const ONGLET_CHANDAILS = 'CHANDAILS';
+const CHANDAILS_ENTETES = ['Équipe', 'Choix', 'Modifié le', 'Par'];
+
+function ongletChandails() {
+  const classeur = SpreadsheetApp.openById(SHEET_ID);
+  let o = classeur.getSheetByName(ONGLET_CHANDAILS);
+  if (!o) {
+    o = classeur.insertSheet(ONGLET_CHANDAILS);
+    o.appendRow(CHANDAILS_ENTETES);
+    o.setFrozenRows(1);
+    o.getRange(1, 1, o.getMaxRows(), CHANDAILS_ENTETES.length).setNumberFormat('@');
+  }
+  return o;
+}
+
+function sauverChandail(d, membre) {
+  const admin = peutModifier(membre);
+  const sienne = codeDuMembre(membre);
+  const code = String(d.equipe || sienne || '').trim().toUpperCase();
+  if (!code || !Object.keys(CODES_EQUIPES).some(n => CODES_EQUIPES[n] === code)) return { ok: false, erreur: 'equipe' };
+  if (!admin && code !== sienne) return { ok: false, erreur: 'pas_ton_equipe' };
+  let valeur = '';
+  const c = d.choix;
+  if (c) {
+    const retire = Math.round(Number(c.retire));
+    if (!(retire >= -1 && retire <= 99)) return { ok: false, erreur: 'critere' };
+    const v = { retire: retire, vue: c.vue === 'face' ? 'face' : 'dos' };
+    if (retire < 0) {
+      v.joueur = String(c.joueur || '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 28);
+      v.numero = String(c.numero || '').replace(/\D/g, '').slice(0, 2);
+      const a = Math.round(Number(c.annee));
+      v.annee = a >= 1900 && a <= 2100 ? a : 0;
+    }
+    valeur = JSON.stringify(v);
+  }
+  const verrou = LockService.getScriptLock();
+  verrou.waitLock(30000);
+  try {
+    const o = ongletChandails();
+    const codes = o.getLastRow() > 1 ? o.getRange(2, 1, o.getLastRow() - 1, 1).getDisplayValues().map(l => l[0]) : [];
+    const i = codes.indexOf(code);
+    if (!valeur) {   // « Par défaut » : la ligne de l'équipe est effacée
+      if (i >= 0) o.deleteRow(i + 2);
+      return { ok: true, defaut: true };
+    }
+    const ligne = [code, valeur, new Date().toISOString(), sienne || 'Ligue'];
+    o.getRange(i >= 0 ? i + 2 : o.getLastRow() + 1, 1, 1, ligne.length).setNumberFormat('@').setValues([ligne]);
+    return { ok: true };
   } finally {
     verrou.releaseLock();
   }

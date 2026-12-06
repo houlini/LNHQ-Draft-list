@@ -119,6 +119,10 @@ export default {
     if (url.pathname === '/api/marche/sauver' && request.method === 'POST') {
       return appelerScript(env, 'sauverMarche', courriel, await request.text());
     }
+    // Chandail retiré du cadre du bureau : le DG de l'équipe (ou un dirigeant) ; vérifié par le script.
+    if (url.pathname === '/api/chandail/sauver' && request.method === 'POST') {
+      return appelerScript(env, 'sauverChandail', courriel, await request.text());
+    }
     const gardien = { '/api/gardien/declarer': 'declarerGardien', '/api/gardien/retirer': 'retirerGardien' }[url.pathname];
     if (gardien && request.method === 'POST') {
       return appelerScript(env, gardien, courriel, await request.text());
