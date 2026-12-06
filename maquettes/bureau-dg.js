@@ -2451,15 +2451,17 @@
   }
 
   // Courriels du DG (exemples tirés des vraies données).
+  // Vraies offres reçues qui attendent la réponse du DG (outil Transactions, /api/transactions), lues une fois.
+  let offresRecues = [];
+  const chargerOffres = () => unefois('offres', () => fetch('/api/transactions', { cache: 'no-store' }).then(r => r.json())
+    .then(r => (offresRecues = r && r.ok ? (r.transactions || []).filter(t => t.statut === 'En attente' && (t.equipes || []).includes(equipe) && t.par !== equipe && !(t.acceptees || []).includes(equipe)) : []))
+    .catch(() => (offresRecues = [])));
   function courriels(){
     const l = [];
-    const prochain = prochainMatch();
-    const autre = prochain ? (prochain.v === equipe ? prochain.d : prochain.v) : [...EQUIPES.keys()].find(c => c !== equipe);
-    l.push({ de: autre, titre: 'Offre de transaction — ' + nom(autre), apercu: 'Une offre t’attend (expire dans 41 h).', type: 'offre', nonlu: true });
+    offresRecues.forEach(t => l.push({ de: t.par, titre: 'Offre de transaction — ' + nom(t.par), apercu: 'Une offre t’attend : réponds-y dans l’outil Transactions.', type: 'offre', nonlu: true }));
     retards().forEach(m => l.push({ de: m.v === equipe ? m.d : m.v, titre: 'Match en retard — ' + fCourt.format(parse(m.date)), apercu: (m.v === equipe ? '@ ' : 'vs ') + nom(m.v === equipe ? m.d : m.v) + ' : résultat à soumettre.', type: 'retard', nonlu: true, num: m.num }));
     const per = periodeCourante();
     if(per && !declaration(equipe, per.num)) l.push({ de: 'LNHQ', titre: 'Rappel — 2e gardien, période ' + per.num, apercu: 'Aucun match déclaré pour la période (fin le ' + fMois.format(parse(per.fin)) + ').', type: 'gardien', nonlu: true });
-    l.push({ de: 'LNHQ', titre: 'Envoyée — offre à ' + nom(autre), apercu: 'En attente de réponse.', type: 'envoyee', nonlu: false });
     return l;
   }
   function apercuOrdinateur(box){
@@ -2537,6 +2539,7 @@
   async function alertesDG(){
     if(!estDG()) return [];
     const l = [];
+    await chargerOffres();
     courriels().filter(c => c.type === 'offre' && c.nonlu).forEach(c => l.push({ icone: '🔁', titre: 'Offre de transaction', court: 'Offre', texte: nom(c.de) + ' · ' + c.apercu, objet: 'ordinateur', bouton: 'Voir l’offre', urgent: true }));
     retards().forEach(m => l.push({ icone: '⏰', titre: 'Match en retard', court: 'Retard', texte: fCourt.format(parse(m.date)) + ' · ' + (m.v === equipe ? '@ ' : 'vs ') + nom(m.v === equipe ? m.d : m.v), objet: 'console', bouton: 'Soumettre', urgent: true }));
     const per = periodeCourante();
