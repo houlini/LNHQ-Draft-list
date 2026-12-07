@@ -10,17 +10,21 @@ const RETOUR_DISCORD = 'https://dg.lnhq.ca/auth/discord';
 const COOKIE_SESSION = 'lnhq_dg';
 const COOKIE_ETAT = 'lnhq_etat';
 const DUREE_SESSION = 30 * 24 * 3600;   // secondes
+const DELAI_VU = 10 * 60 * 1000;        // 1 écriture KV max par 10 min par DG
+const DERNIER_VU = new Map();
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const surDg = url.hostname === HOTE_DG;
-    if (url.pathname.startsWith('/auth/')) return authentification(request, env, url);
+    if (url.pathname.startsWith('/auth/')) return authentification(request, env, url, ctx);
     if (!url.pathname.startsWith('/api/')) {
       // Les pages de dg.lnhq.ca demandent d'abord la connexion Discord (CSS, scripts et
       // images restent servis : sans l'API, ils ne montrent rien de privé).
-      if (surDg && estPage(url.pathname) && !(await lireSession(request, env))) {
-        return pageConnexion(url.pathname + url.search);
+      if (surDg && estPage(url.pathname)) {
+        const s = await lireSession(request, env);
+        if (!s) return pageConnexion(url.pathname + url.search);
+        noterVisite(env, ctx, s.id);
       }
       // Accueil de dg.lnhq.ca : le bureau des DG (code sur lnhq.ca/maquettes/), servi ici pour rester sur
       // le même domaine que /api/moi et la session Discord.
@@ -41,6 +45,7 @@ export default {
       session = await lireSession(request, env);
       if (!session) return json({ ok: false, erreur: 'acces' }, 401);
       courriel = 'discord:' + session.id;
+      noterVisite(env, ctx, session.id);
     } else {
       try {
         courriel = await verifierAcces(request, env);
@@ -79,7 +84,13 @@ export default {
       return appelerScript(env, 'equipesInscrites', courriel);
     }
     if (url.pathname === '/api/admin/migration' && request.method === 'GET') {
-      return appelerScript(env, 'migrationDiscord', courriel);
+      const [r, visites] = await Promise.all([scriptJson(env, 'migrationDiscord', courriel), lireVisites(env)]);
+      if (r.ok && Array.isArray(r.comptes)) {
+        for (const c of r.comptes) {
+          c.derniereVisite = c.lie && c.cle ? (visites.get(String(c.cle)) || null) : null;
+        }
+      }
+      return json(r, r.ok ? 200 : r.erreur === 'script' ? 502 : 400);
     }
     // Fiche du DG (onglet DGs) : lecture et modification (nom, gamertag, Twitch).
     if (url.pathname === '/api/profil' && request.method === 'GET') {
@@ -475,7 +486,7 @@ async function lireImage(url) {
    → /auth/discord (retour) → cookie de session signé (HMAC, SESSION_SECRET) de 30 jours.
    Les droits ne sont pas dans la session : chaque appel relit l'onglet ACCES du script,
    donc effacer l'ID Discord d'une ligne coupe l'accès tout de suite. */
-async function authentification(request, env, url) {
+async function authentification(request, env, url, ctx) {
   if (url.hostname !== HOTE_DG) return Response.redirect(`https://${HOTE_DG}${url.pathname}${url.search}`, 302);
 
   if (url.pathname === '/auth/discord/connexion') {
@@ -527,6 +538,7 @@ async function authentification(request, env, url) {
       retour = '/lier-discord.html?lie=1';
     }
 
+    noterVisite(env, ctx, utilisateur.id, true);
     const session = await signer(env, { id: utilisateur.id, nom: utilisateur.nom, pseudo: utilisateur.pseudo, exp: maintenant() + DUREE_SESSION });
     const rep = redirection(`https://${HOTE_DG}${retour}`, `${COOKIE_SESSION}=${session}; Path=/; Max-Age=${DUREE_SESSION}; Secure; HttpOnly; SameSite=Lax`);
     rep.headers.append('Set-Cookie', effacerEtat);
@@ -558,6 +570,35 @@ async function utilisateurDiscord(env, code) {
     .then(r => r.json());
   if (!/^\d{15,22}$/.test(String(u.id || ''))) throw new Error('utilisateur sans identifiant');
   return { id: String(u.id), nom: String(u.global_name || u.username || '').slice(0, 64), pseudo: String(u.username || '').slice(0, 32) };
+}
+
+// Suivi discret de la dernière visite de chaque DG (KV LECTURES, clé « vu:<idDiscord> » + métadonnée ts).
+function noterVisite(env, ctx, id, force = false) {
+  if (!id || !env.LECTURES) return;
+  const now = Date.now();
+  if (!force && now - (DERNIER_VU.get(id) || 0) < DELAI_VU) return;
+  DERNIER_VU.set(id, now);
+  const p = env.LECTURES.put('vu:' + id, String(now), { metadata: { ts: now } }).catch(() => {});
+  if (ctx && ctx.waitUntil) ctx.waitUntil(p);
+}
+
+async function lireVisites(env) {
+  const map = new Map();
+  if (!env.LECTURES) return map;
+  try {
+    let cursor;
+    do {
+      const page = await env.LECTURES.list({ prefix: 'vu:', cursor });
+      for (const k of page.keys || []) {
+        const ts = Number(k.metadata?.ts) || 0;
+        if (ts) map.set(k.name.slice(3), ts);
+      }
+      cursor = page.list_complete ? undefined : page.cursor;
+    } while (cursor);
+  } catch (err) {
+    console.warn('Lecture visites KV :', err.message);
+  }
+  return map;
 }
 
 async function lireSession(request, env) {

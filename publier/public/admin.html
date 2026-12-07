@@ -9,8 +9,8 @@
 <title>Administration — LNHQ</title>
 <link rel="icon" type="image/png" href="https://lnhq.ca/logo-lnhq.png">
 <link rel="stylesheet" href="https://lnhq.ca/site.css?v=9">
-<link rel="stylesheet" href="admin.css?v=7">
-<script src="admin.js?v=6" defer></script>
+<link rel="stylesheet" href="admin.css?v=8">
+<script src="admin.js?v=7" defer></script>
 <link rel="stylesheet" href="https://lnhq.ca/app-theme.css?v=2">
 <link rel="stylesheet" href="app-dg.css?v=3">
 </head>
@@ -90,7 +90,16 @@
     <section id="migration" class="adm-carte" hidden>
       <div class="adm-tete">
         <h2 class="adm-titre">Comptes des DG</h2>
-        <label class="adm-filtre"><input type="checkbox" id="nonLies"> Non liés seulement</label>
+        <div class="adm-controles">
+          <label class="adm-tri"><span>Tri</span>
+            <select id="triComptes">
+              <option value="defaut">Équipe</option>
+              <option value="recent">Visite la plus récente</option>
+              <option value="ancien">Plus inactifs d'abord</option>
+            </select>
+          </label>
+          <label class="adm-filtre"><input type="checkbox" id="nonLies"> Non liés seulement</label>
+        </div>
       </div>
       <div class="adm-progres">
         <div class="adm-chiffre"><b id="pctLies">0 %</b><span id="txtLies"></span></div>
@@ -102,7 +111,7 @@
       <p class="adm-etat" id="msgComptes" hidden></p>
       <div class="adm-table-wrap">
         <table class="adm-table">
-          <thead><tr><th class="is-texte">Équipe</th><th class="is-texte">Compte</th><th class="is-texte">Discord</th><th>Lié le</th><th><span class="adm-cache">Supprimer</span></th></tr></thead>
+          <thead><tr><th class="is-texte">Équipe</th><th class="is-texte">Compte</th><th class="is-texte">Discord</th><th>Dernière visite</th><th>Lié le</th><th><span class="adm-cache">Supprimer</span></th></tr></thead>
           <tbody id="lignes"></tbody>
         </table>
       </div>

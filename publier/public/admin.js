@@ -22,6 +22,19 @@
     $('refus').hidden = false;
   }
 
+  function formaterVisite(ts){
+    if(!ts) return { texte: '—', cls: 'is-vide', titre: 'Aucune visite enregistrée depuis l’activation du suivi' };
+    const diff = Math.max(0, Date.now() - ts), min = Math.floor(diff / 60000), h = Math.floor(diff / 3600000), j = Math.floor(diff / 86400000);
+    const d = new Date(ts);
+    const titre = d.toLocaleString('fr-CA', { dateStyle: 'medium', timeStyle: 'short' });
+    if(min < 5) return { texte: 'En ligne', cls: 'is-enligne', titre };
+    if(min < 60) return { texte: `Il y a ${min} min`, cls: 'is-recent', titre };
+    if(h < 24) return { texte: `Il y a ${h} h`, cls: 'is-recent', titre };
+    if(j < 7) return { texte: `Il y a ${j} j`, cls: '', titre };
+    if(j < 14) return { texte: `Il y a ${j} j`, cls: 'is-tiede', titre };
+    return { texte: d.toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' }), cls: 'is-inactif', titre };
+  }
+
   function afficher(){
     // Comptes approuvés seulement dans le compte (les demandes en attente n'ont pas encore d'accès).
     const actifs = comptes.filter(c => c.statut === 'approuve');
@@ -37,9 +50,14 @@
 
     const tbody = $('lignes');
     tbody.replaceChildren();
+    const tri = ($('triComptes') && $('triComptes').value) || 'defaut';
     const liste = comptes
       .filter(c => !$('nonLies').checked || !c.lie)
-      .sort((a, b) => (a.lie - b.lie) || (a.statut !== 'approuve') - (b.statut !== 'approuve') || a.equipe.localeCompare(b.equipe, 'fr'));
+      .sort((a, b) => {
+        if(tri === 'recent') return (b.derniereVisite || 0) - (a.derniereVisite || 0) || a.equipe.localeCompare(b.equipe, 'fr');
+        if(tri === 'ancien') return (a.derniereVisite || 0) - (b.derniereVisite || 0) || a.equipe.localeCompare(b.equipe, 'fr');
+        return (a.lie - b.lie) || (a.statut !== 'approuve') - (b.statut !== 'approuve') || a.equipe.localeCompare(b.equipe, 'fr');
+      });
     for(const c of liste){
       const tr = el('tr', c.lie ? 'is-lie' : 'is-attente');
       const tdEq = el('td', 'is-texte');
@@ -55,6 +73,9 @@
       const tdDiscord = el('td', 'is-texte');
       tdDiscord.append(el('span', 'adm-pastille ' + (c.lie ? 'is-ok' : 'is-non'), c.lie ? '✓' : '—'));
       tdDiscord.append(' ', c.lie ? (c.nomDiscord || 'Lié') : 'Pas encore lié');
+      const v = formaterVisite(c.derniereVisite);
+      const tdVisite = el('td', 'adm-visite' + (v.cls ? ' ' + v.cls : ''), v.texte);
+      tdVisite.title = v.titre;
       const tdSuppr = el('td');
       if(!c.moi){
         const b = el('button', 'adm-suppr', '🗑');
@@ -63,13 +84,13 @@
         b.addEventListener('click', () => supprimer(c, b));
         tdSuppr.append(b);
       }
-      tr.append(tdEq, el('td', 'is-texte adm-compte', c.compte || '—'), tdDiscord, el('td', 'adm-date', c.lieLe || ''), tdSuppr);
+      tr.append(tdEq, el('td', 'is-texte adm-compte', c.compte || '—'), tdDiscord, tdVisite, el('td', 'adm-date', c.lieLe || ''), tdSuppr);
       tbody.append(tr);
     }
     if(!liste.length){
       const tr = el('tr');
       const td = el('td', 'adm-vide', 'Tous les comptes sont liés à Discord.');
-      td.colSpan = 5;
+      td.colSpan = 6;
       tr.append(td);
       tbody.append(tr);
     }
@@ -191,6 +212,7 @@
   }
 
   $('nonLies').addEventListener('change', afficher);
+  if($('triComptes')) $('triComptes').addEventListener('change', afficher);
   charger().then(chargerResume);
   // Retour arrière : le navigateur réaffiche la page gardée en mémoire, avec les compteurs
   // d'avant (ex. une publication renvoyée à Discord entre-temps) ; on les relit.
