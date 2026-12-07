@@ -2724,14 +2724,18 @@
     widgets.append(une);
     blocs.push(titre('En bref'), widgets);
 
-    // 4. Les apps : outils du DG (8 icônes : 2×4), puis la ligue (8 icônes : 2×4).
+    // 4. Les apps : outils du DG (8 icônes : 2×4), puis la ligue (8 icônes : 2×4),
+    //    sur fond discret du chandail de légende de l'équipe (sans changer la mise en page).
     const pastilles = {};
+    const zoneApps = el('div', 'mb-zone-apps');
+    const fondCh = el('div', 'mb-fond-chandail'); fondCh.id = 'mbChandail'; fondCh.setAttribute('aria-hidden', 'true');
+    zoneApps.append(fondCh);
     if(estDG()){
       const g = el('div', 'mb-apps');
       g.append(app('i:mon-equipe', 'Mon équipe', '#2f9e44', bt => page(bt, nom(equipe), APP('equipe', { team: slug }))));
       APPS_MOBILE_DG.forEach(([p, icone, nomApp, couleur]) => { const b = app(icone, nomApp, couleur, bt => page(bt, nomApp, DG + p)); b.dataset.app = p; pastilles[p] = b; g.append(b); });
       requestAnimationFrame(majAdmin);
-      blocs.push(titre('Mes outils'), g);
+      zoneApps.append(titre('Mes outils'), g);
     }
     const ligue = el('div', 'mb-apps');
     // Calendrier (avec ses résultats) et Classement sont dans le dock : pas répétés ici.
@@ -2740,7 +2744,9 @@
       ...(estDG() ? [] : [['i:mon-equipe', 'Mon équipe', '#2f9e44', APP('equipe', { team: slug })], ['i:encheres', 'Enchères', '#2f9e44', APP('encheres')]]),
       ['i:masse', 'Masse', '#37b24d', APP('masse')], ['i:reglements', 'Règlements', '#a0522d', APP('reglements')], ['i:tv', 'LNHQ TV', '#4263eb', APP('tv')],
     ].forEach(([icone, nomApp, couleur, url]) => ligue.append(app(icone, nomApp, couleur, b => url === 'journal' ? ouvrirZoom('journal', b) : page(b, nomApp, url))));
-    blocs.push(titre('La ligue'), ligue);
+    zoneApps.append(titre('La ligue'), ligue);
+    blocs.push(zoneApps);
+    sansErreur(peindreSurface('o-ecusson', equipe, fondCh));
 
     // 5. Dock : Soumettre un résultat au centre, entouré des 4 raccourcis les plus utiles, toujours à portée du pouce.
     const dock = el('nav', 'mb-dock'); dock.setAttribute('aria-label', 'Raccourcis');
@@ -3160,7 +3166,7 @@
     const defaut = Object.assign(el('button', 'ce-bouton', 'Par défaut'), { type: 'button' });
     const actions = el('div', 'fc-actions'); actions.append(enr, defaut, el('small', null, 'Visible par toute la ligue.'));
     f.append(actions);
-    const appliquer = () => { ['o-ecusson', 'o-tasse'].forEach(id => sansErreur(peindreSurface(id, equipe))); remplirZoom('fiche'); };
+    const appliquer = () => { ['o-ecusson', 'o-tasse'].forEach(id => sansErreur(peindreSurface(id, equipe))); if($('mbChandail')) sansErreur(peindreSurface('o-ecusson', equipe, $('mbChandail'))); remplirZoom('fiche'); };
     f.addEventListener('submit', ev => {
       ev.preventDefault();
       const retire = Number(choix.value), n = numero.value.replace(/\D/g, '').slice(0, 2);
