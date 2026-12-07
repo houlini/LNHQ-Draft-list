@@ -8,15 +8,15 @@ const SHEET_ID = '1YBEGww4PDPE2Tqn_vWrIgCbf7XMLhh6iJ9XSMoJDp38';
 const ONGLET = 'DGs';
 const TAG = 'lnhq';
 const DUREE_CACHE = 30;
-const ORIGINES = ['https://lnhq.ca', 'https://www.lnhq.ca'];
+const ORIGINES = ['https://lnhq.ca', 'https://www.lnhq.ca', 'https://dg.lnhq.ca', 'https://publier.lnhq.ca'];
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const origine = request.headers.get('Origin') || '';
-    // Le site en local (http://localhost:…) peut aussi lire l'API, pour les tests.
+    // Le site en local (http://localhost:… ou http://127.0.0.1:…) peut aussi lire l'API, pour les tests.
     const cors = {
-      'Access-Control-Allow-Origin': ORIGINES.includes(origine) || /^http:\/\/localhost(:\d+)?$/.test(origine) ? origine : ORIGINES[0],
+      'Access-Control-Allow-Origin': ORIGINES.includes(origine) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origine) ? origine : ORIGINES[0],
       'Vary': 'Origin',
     };
     if (url.pathname.startsWith('/inscription')) {
