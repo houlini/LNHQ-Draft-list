@@ -758,6 +758,7 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
   left:59.03%; top:66.42%; width:3.11%; height:5.42%; z-index:12; --x:59.03; --y:66.42;
   transform:rotate(-4.5deg); transform-origin:50% 50%;
 }
+.bu-postit::before{ display:none; }
 .bu-postit .bu-contenu{
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.05cqw;
   padding:0.25cqw 0.15cqw; text-align:center; pointer-events:none;
@@ -1107,7 +1108,7 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 
 /* ---------- Moniteur : bureau Espace DG ---------- */
 .bu-moniteur .bu-ecran{ background:#0b0d10; color:#e9ecef; border-radius:0.1cqw;
-  clip-path:polygon(0 0, 100% 0, 100% 80.5%, 86.5% 82.5%, 86.2% 100%, 0 100%); }   /* le post-it collé dans le coin reste visible */
+  clip-path:polygon(0 0, 100% 0, 100% 83.5%, 88.0% 85.9%, 88.4% 100%, 0 100%); }   /* épouse exactement le bord du post-it jaune sans marge noire */
 .mail{ display:flex; flex-direction:column; height:100%; font-size:0.72cqw; }
 .mail-barre{ display:flex; align-items:center; gap:0.4cqw; padding:0.35cqw 0.6cqw; background:#1c2128; color:#fff; font-weight:800; }
 .mail-barre i{ font-style:normal; opacity:0.6; margin-left:auto; font-weight:500; }
