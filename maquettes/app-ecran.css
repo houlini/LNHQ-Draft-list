@@ -657,11 +657,12 @@ body:where(.theme-app){ color:var(--app-texte); }
 .theme-app .bb-zoom > .bb-zoom-liens{ order:3; }
 .theme-app .bb-zoom > .bb-zoom-corps{ order:4; }
 
-/* Bande de nuit dépolie sous les boutons fixes : sépare proprement l'en-tête du contenu qui défile. */
+/* Bande de nuit dépolie sous les boutons fixes : sépare proprement l'en-tête du contenu qui défile (inutile dans le cadre du bureau). */
 .theme-app .bb-zoom::before{
-  content:''; order:0; position:sticky; top:0; z-index:20; flex:none; height:58px; margin-bottom:-58px; pointer-events:none;
-  background:linear-gradient(rgba(6,10,16,.95) 68%, rgba(6,10,16,0));
+  content:''; order:0; position:sticky; top:0; z-index:20; flex:none; height:50px; margin-bottom:-50px; pointer-events:none;
+  background:linear-gradient(rgba(6,10,16,.95) 62%, rgba(6,10,16,0));
 }
+.theme-app.dans-cadre .bb-zoom::before{ display:none; }
 
 /* Titre de la section : bandeau broadcast avec filet vertical orange LNHQ, bien calé sur grand écran. */
 .theme-app .bb-zoom .bb-zoom-barre{

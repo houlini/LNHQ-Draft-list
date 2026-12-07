@@ -2622,13 +2622,17 @@
     const m = r[0], adv = m.v === equipe ? '@ ' + m.d : 'vs ' + m.v;
     box.replaceChildren(el('b', 'pi-nb', String(r.length)), el('span', 'pi-lbl', r.length > 1 ? 'Retards' : 'Retard'), el('small', 'pi-adv', adv));
   }
-  // Cellulaire : réservé aux enchères, offres d'échange et rappels (les matchs en retard sont sur le post-it).
+  // Cellulaire : réservé aux enchères, offres d'échange et rappels 2e gardien (les matchs en retard sont sur le post-it).
+  let alerteCellulaire = null;
   async function apercuCellulaire(box){
     const cell = box.closest('.bu-cell');
     const heure = () => { const h = new Date(); return String(h.getHours()).padStart(2, '0') + ':' + String(h.getMinutes()).padStart(2, '0'); };
     const alertes = (await alertesDG()).filter(a => a.objet !== 'console');
+    alerteCellulaire = alertes[0] || null;
     cell.classList.toggle('allume', alertes.length > 0);
     cell.classList.toggle('calme', alertes.length > 0 && !alertes.some(a => a.urgent));
+    const etiq = cell.querySelector('.bu-etiquette');
+    if(etiq) etiq.textContent = alerteCellulaire ? alerteCellulaire.titre + ' · ' + alerteCellulaire.bouton : ETIQUETTES.cellulaire;
     if(!alertes.length){ box.replaceChildren(el('small', null, estDG() ? heure() : '🔒')); return; }
     box.replaceChildren(el('span', 'cell-nb', String(alertes.length)), el('span', 'cell-txt', alertes[0].icone + ' ' + alertes[0].court));
   }
@@ -3375,6 +3379,15 @@
       if(cible && cible.closest('#tv-tx')) return ['Transactions', ECRAN('transactions')];
       return ['Annonces et nouvelles', ECRAN('annonces')];
     }
+    if(type === 'cellulaire'){
+      // Ouvre directement la page correspondant à la notification affichée sur le cellulaire (2e gardien, offre, enchère).
+      if(alerteCellulaire){
+        if(alerteCellulaire.objet === 'postit') return ['2e gardien', DG + 'gardien.html'];
+        if(alerteCellulaire.objet === 'ordinateur') return ['Transactions', DG + 'transactions.html'];
+        if(alerteCellulaire.objet === 'agents') return ['Enchères', estDG() ? DG + 'encheres.html' : ECRAN('encheres')];
+      }
+      return ['Enchères', ECRAN('encheres')];
+    }
     return ({
       resultats: ['Résultats', ECRAN('resultats', { equipe })],
       meneurs: ['Stats des joueurs', ECRAN('stats')],
@@ -3382,7 +3395,6 @@
       cartable: estDG() ? ['Alignement', DG + 'alignement.html'] : ['Alignement', PAPIER('equipe', { team: slug(equipe), vue: 'alignement' })],
       effectif: ['Masse salariale', PAPIER('masse')],
       reglements: ['Règlements', PAPIER('reglements')],
-      cellulaire: ['Enchères', ECRAN('encheres')],
       console: feuilleMatch(),
       retards: estDG() ? feuilleMatch() : null,
       enveloppe: estDG() ? feuilleMatch() : null,
@@ -3575,7 +3587,13 @@
         const c = el('div', 'z-alerte'); c.style.setProperty('--a', a.urgent ? '#e03131' : '#e8590c');
         const t = el('div'); t.append(el('b', null, a.titre), el('small', null, a.texte));
         const b = el('button', 'ce-bouton is-principal', a.bouton); b.type = 'button';
-        b.addEventListener('click', () => { if(a.objet === 'agents') $('p-agents').scrollIntoView({ behavior: 'smooth' }); else ouvrirZoom(a.objet); });
+        b.addEventListener('click', () => {
+          if(a.objet === 'postit') outilDG(b, '2e gardien', 'gardien.html');
+          else if(a.objet === 'ordinateur') outilDG(b, 'Transactions', 'transactions.html');
+          else if(a.objet === 'console') ouvrirZoom('ordinateur', b, feuilleMatch());
+          else if(a.objet === 'agents') estDG() ? outilDG(b, 'Enchères', 'encheres.html') : $('p-agents').scrollIntoView({ behavior: 'smooth' });
+          else ouvrirZoom(a.objet);
+        });
         c.append(el('i', null, a.icone), t, b);
         return c;
       }));
