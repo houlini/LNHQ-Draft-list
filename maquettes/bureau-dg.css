@@ -1396,24 +1396,53 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .bu-zoom-objet.is-calendrier{ background:#fbfaf6; color:#1a2533; width:min(1000px, 96vw); }
 .bu-zoom-objet.is-tele{ background:#060a10; color:#e9ecef; border:16px solid #0a0b0d; border-radius:12px; }
 .bu-zoom-objet.is-postit{ width:min(560px, 96vw); background:linear-gradient(180deg, #fff6a8, #ffe873); color:#1a2533; border-radius:4px; }
-/* Fiche d'un match joué (depuis le calendrier) : score, stats de l'écran de fin, photo. */
-.bu-zoom-objet.is-match{ width:min(640px, 96vw); background:#fbfaf6; color:#1a2533; }
-.zm-tete{ display:grid; grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); align-items:center; gap:12px; margin:4px 0 16px; }
-.zm-equipe{ display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; min-width:0; color:#6c757d; }
-.zm-equipe img{ width:64px; height:64px; object-fit:contain; }
-.zm-equipe span{ font-size:13px; }
-.zm-equipe b{ font:400 40px/1 var(--marqueur); }
-.zm-equipe.gagnant{ color:#1a2533; }
-.zm-equipe.gagnant b{ color:#237032; }
-.zm-milieu{ text-align:center; font:700 13px 'IBM Plex Sans', sans-serif; text-transform:uppercase; letter-spacing:0.05em; color:#b02525; }
-.zm-milieu small{ display:block; margin-top:3px; font-weight:500; text-transform:none; letter-spacing:0; color:#6c757d; }
-.zm-stats{ width:100%; border-collapse:collapse; margin-bottom:16px; }
+/* Fiche d'un match joué (Dernier match / calendrier) : score, stats de l'écran de fin, photo — thème nuit d'aréna + orange LNHQ. */
+.bu-zoom-objet.is-match, .bu-zoom-objet.is-enveloppe{
+  width:min(640px, 96vw); color:#eef2f6;
+  background:radial-gradient(110% 45% at 50% 0, rgba(248,80,0,0.12), transparent 65%), #060a10;
+  border:1px solid rgba(255,255,255,0.1); box-shadow:0 24px 60px rgba(0,0,0,0.65);
+}
+.is-match .bu-zoom-titre, .is-enveloppe .bu-zoom-titre{
+  padding:0 48px 12px 12px; margin-bottom:16px; border-left:4px solid #f85000; border-bottom:1px solid rgba(255,255,255,0.1); color:#eef2f6;
+}
+.is-match .bu-fermer, .is-enveloppe .bu-fermer{
+  background:rgba(255,255,255,0.1); box-shadow:inset 0 0 0 1px rgba(255,255,255,0.14); color:#fff;
+}
+.zm-tete{
+  display:grid; grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); align-items:center; gap:12px;
+  margin:4px 0 16px; padding:16px 12px; border-radius:16px;
+  background:linear-gradient(180deg, rgba(20,28,42,0.92), rgba(11,16,24,0.94));
+  border:1px solid rgba(255,255,255,0.1); box-shadow:0 10px 26px rgba(0,0,0,0.35);
+}
+.zm-equipe{ display:flex; flex-direction:column; align-items:center; gap:5px; text-align:center; min-width:0; color:#8b99ab; }
+.zm-equipe img{ width:58px; height:58px; object-fit:contain; opacity:0.78; filter:drop-shadow(0 3px 8px rgba(0,0,0,0.45)); }
+.zm-equipe span{ font-size:13px; font-weight:600; color:#9ba8b8; }
+.zm-equipe b{ font:700 38px/1 'Orbitron', 'Oswald', monospace; font-variant-numeric:tabular-nums; color:#7e8c9e; }
+.zm-equipe.gagnant{ color:#eef2f6; }
+.zm-equipe.gagnant img{ opacity:1; }
+.zm-equipe.gagnant span{ color:#fff; font-weight:700; }
+.zm-equipe.gagnant b{ color:#fff; text-shadow:0 0 18px rgba(248,80,0,0.35); }
+.zm-milieu{ text-align:center; font:700 13px 'Oswald', 'IBM Plex Sans', sans-serif; text-transform:uppercase; letter-spacing:0.08em; color:#ff7b3a; }
+.zm-milieu small{ display:block; margin-top:4px; font:500 11.5px/1.3 'IBM Plex Sans', sans-serif; text-transform:none; letter-spacing:0; color:#9ba8b8; }
+.zm-stats{
+  width:100%; border-collapse:collapse; margin-bottom:16px; border-radius:14px; overflow:hidden;
+  background:rgba(17,24,36,0.78); border:1px solid rgba(255,255,255,0.09);
+}
 /* (site.css colle et colore la 1re colonne des tableaux et raye les rangées : annulé ici) */
 .zm-stats tbody tr:nth-child(n){ background:none; }
-.zm-stats tbody td, .zm-stats tbody th, .zm-stats tbody td:first-child{ position:static; padding:7px 4px; border:none; border-top:1px solid #e2ded3; background:none; color:inherit; box-shadow:none; }
-.zm-stats td{ width:28%; text-align:center; font:700 15px 'IBM Plex Mono', monospace; }
-.zm-stats th{ font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:#6c757d; }
-.zm-photo img{ display:block; width:100%; border-radius:8px; box-shadow:0 4px 14px rgba(0,0,0,0.25); }
+.zm-stats tbody tr:nth-child(even){ background:rgba(255,255,255,0.025); }
+.zm-stats tbody tr:hover, .zm-stats tbody tr:hover td:first-child{ background:none; }
+.zm-stats tbody td, .zm-stats tbody th, .zm-stats tbody td:first-child{
+  position:static; padding:9px 8px; border:none; border-top:1px solid rgba(255,255,255,0.07); background:none; color:inherit; box-shadow:none;
+}
+.zm-stats tbody tr:first-child td, .zm-stats tbody tr:first-child th{ border-top:none; }
+.zm-stats td{ width:28%; text-align:center; font:700 15px 'Orbitron', 'IBM Plex Mono', monospace; font-variant-numeric:tabular-nums; color:#eef2f6; }
+.zm-stats th{ font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:#9ba8b8; }
+.zm-photo img{ display:block; width:100%; border-radius:12px; border:1px solid rgba(255,255,255,0.1); box-shadow:0 8px 24px rgba(0,0,0,0.45); }
+@media (max-width:600px){
+  .bu-zoom-objet.is-match, .bu-zoom-objet.is-enveloppe{ border:0; }
+  .is-match .bu-zoom-titre, .is-enveloppe .bu-zoom-titre{ font-size:22px; }
+}
 .gcal [data-num], .bu-calendrier [data-num]{ cursor:pointer; }
 /* Panneau « page » : une vraie page du site dans un cadre, par-dessus le bureau. */
 .bu-zoom-objet.is-page{ width:min(1400px, 96vw); height:94vh; background:#0b0c0e; color:#fff; border:8px solid #0b0c0e; border-radius:16px; }
@@ -1446,7 +1475,6 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .bu-zoom-onglets button{ padding:7px 14px; border-radius:999px; border:1px solid #1d2b4f; background:transparent; color:#1d2b4f; font:700 13px 'IBM Plex Sans', sans-serif; cursor:pointer; }
 .bu-zoom-onglets button.actif{ background:#1d2b4f; color:#fff; }
 .bu-zoom-objet.is-console{ background:radial-gradient(120% 100% at 50% 0%, #1b2a4a, #05070b 70%); color:#fff; border-radius:14px; }
-.bu-zoom-objet.is-enveloppe{ width:min(640px, 96vw); background:#fbfaf6; color:#1a2533; }
 
 /* ---------- La Gazette LNHQ (journal agrandi) : papier journal, titres à empattements, colonnes ---------- */
 .bu-zoom-objet.is-journal{ width:min(1100px, 96vw); background:#f3eee2; color:#1c1a17; border-radius:3px; box-shadow:0 30px 80px rgba(0,0,0,0.6); }
