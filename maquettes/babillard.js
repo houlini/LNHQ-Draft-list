@@ -80,7 +80,8 @@
   const pFils = Promise.all([['ANNONCES', 'annonce'], ['NOUVELLES', 'nouvelle'], ['TRANSACTIONS', 'transaction']]
     .map(([s, f]) => gvizTable('sheet=' + s).then(t => lireFil(t, f)).catch(() => [])))
     .then(([annonces, nouvelles, transactions]) => ({ articles: nouvelles, annonces, transactions }));
-  const pStats = Promise.resolve().then(() => window.LNHQ_STATS_JOUEUR.charger()).then(d => d.stats).catch(() => null);
+  const pStatsPack = Promise.resolve().then(() => window.LNHQ_STATS_JOUEUR.charger()).catch(() => null);
+  const pStats = pStatsPack.then(d => d ? d.stats : null);
 
   // Résultats, du plus récent au plus ancien (heure de soumission = ordre où les matchs ont été joués).
   const pListe = pRes.then(res => Object.values(res).sort((a, b) =>
@@ -197,20 +198,25 @@
     return j;
   }
 
-  function domClassement(cl, n){
+  function domClassement(res, n){
     const d = el('div', 'cl');
-    d.append(el('div', 'cl-titre', 'CLASSEMENT'), el('div', 'cl-sous', n ? `Ligue · après ${n} match${n > 1 ? 's' : ''}` : 'Saison ' + saison()));
-    const t = el('table', 'cl-table');
-    const th = el('tr');
-    [['', ''], ['Équipe', 'eq'], ['PJ', ''], ['PTS', '']].forEach(([x, c]) => th.append(el('th', c, x)));
-    t.append(th);
-    cl.slice(0, 8).forEach((e, i) => {
-      const tr = el('tr', i === 0 && e.pts > 0 ? 'tete' : '');
-      const eq = el('td', 'eq'); eq.append(logo(e.code), e.code);
-      tr.append(el('td', null, i + 1), eq, el('td', null, e.pj), el('td', 'pts', e.pts));
-      t.append(tr);
+    d.append(el('div', 'cl-titre', 'CLASSEMENT'), el('div', 'cl-sous', n ? `Est vs Ouest · ${n} match${n > 1 ? 's' : ''}` : 'Est vs Ouest · ' + saison()));
+    const grille = el('div', 'cl-confs');
+    const confs = (R.CONFERENCES || []).map((c, idx) => [idx === 0 ? 'EST' : 'OUEST', c.divisions.flatMap(dv => dv.equipes)]);
+    confs.forEach(([label, codes]) => {
+      const col = el('div', 'cl-conf');
+      col.append(el('div', 'cl-conf-tete', label));
+      const t = el('table', 'cl-table');
+      R.classement(res, codes).slice(0, 8).forEach((e, i) => {
+        const tr = el('tr', i === 0 && e.pts > 0 ? 'tete' : '');
+        const eq = el('td', 'eq'); eq.append(logo(e.code), e.code);
+        tr.append(el('td', 'rg', i + 1), eq, el('td', 'pts', e.pts));
+        t.append(tr);
+      });
+      col.append(t);
+      grille.append(col);
     });
-    d.append(t);
+    d.append(grille);
     return d;
   }
 
@@ -267,14 +273,32 @@
 
   const parPoints = (a, b) => nombre(b.p) - nombre(a.p) || nombre(b.b) - nombre(a.b);
   const patineurs = stats => [...stats.values()].filter(j => !j.gardien && nombre(j.pj) > 0);
-  function domMeneurs(stats){
+  const estDefenseur = (j, infos) => {
+    const po = String((infos && infos.get(j.nom) && infos.get(j.nom).po) || j.po || '').split('/')[0].trim();
+    return /^(LD|RD|D)$/i.test(po);
+  };
+  function domMeneurs(pack){
+    const stats = pack && pack.stats, infos = pack && pack.infos;
     const d = el('div', 'me');
-    d.append(el('div', 'me-titre', 'Meneurs · points'));
-    const liste = stats ? patineurs(stats).sort(parPoints).slice(0, 7) : [];
-    if(!liste.length){ d.append(el('div', 'me-vide', stats ? 'Pas encore de stats cette saison.' : 'Stats indisponibles.')); return d; }
-    const ul = el('ol', 'me-liste');
-    liste.forEach((j, i) => { const li = el('li'); li.append(el('span', 'r', i + 1), logo(j.equipe), el('span', 'nm', nomCourt(j.nom)), el('span', 'p', j.p || '0')); ul.append(li); });
-    d.append(ul);
+    d.append(el('div', 'me-titre', 'Meneurs · Att vs Déf'));
+    const tous = stats ? patineurs(stats) : [];
+    if(!tous.length){ d.append(el('div', 'me-vide', stats ? 'Pas encore de stats cette saison.' : 'Stats indisponibles.')); return d; }
+    const cols = el('div', 'me-cols');
+    const att = tous.filter(j => !estDefenseur(j, infos)).sort(parPoints).slice(0, 6);
+    const def = tous.filter(j => estDefenseur(j, infos)).sort(parPoints).slice(0, 6);
+    [['Attaquants', att], ['Défenseurs', def]].forEach(([lib, liste]) => {
+      const col = el('div', 'me-col');
+      col.append(el('div', 'me-col-tete', lib));
+      const ul = el('ol', 'me-liste');
+      liste.forEach((j, i) => {
+        const li = el('li');
+        li.append(el('span', 'r', i + 1), logo(j.equipe), el('span', 'nm', famille(j.nom)), el('span', 'p', j.p || '0'));
+        ul.append(li);
+      });
+      col.append(ul);
+      cols.append(col);
+    });
+    d.append(cols);
     return d;
   }
 
@@ -315,7 +339,7 @@
       }) : [el('span', 'bb-m-avis-vide', 'Aucun avis pour l’instant.')]));
     }
   });
-  pRes.then(res => remplir('classement', () => domClassement(R.classement(res, CODES), Object.keys(res).length)));
+  pRes.then(res => remplir('classement', () => domClassement(res, Object.keys(res).length)));
   pJours.then(jours => remplir('calendrier', () => domCalendrier(jours)));
   // Fiches du marché : en-tête, tampon encre SVG discret (au lieu d'émojis), ce qu'on y trouve.
   const MARCHE_SVG = {
@@ -340,7 +364,7 @@
     d.append(el('span', 'mc-surtitre', 'Le marché'), ic, el('b', 'mc-titre', titre), el('span', 'mc-texte', texte));
     return d;
   }));
-  pStats.then(stats => remplir('meneurs', () => domMeneurs(stats)));
+  pStatsPack.then(pack => remplir('meneurs', () => domMeneurs(pack)));
 
   async function zoomJournal(){
     const { articles } = await pFils;

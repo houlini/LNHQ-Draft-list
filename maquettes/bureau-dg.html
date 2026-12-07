@@ -22,7 +22,7 @@
 <script src="encheres-donnees.js?v=6"></script>
 <script src="stats-joueur.js?v=5"></script>
 <script src="marche-donnees.js?v=2"></script>
-<link rel="stylesheet" href="maquettes/bureau-dg.css?v=19">
+<link rel="stylesheet" href="maquettes/bureau-dg.css?v=20">
 </head>
 <body>
 
@@ -52,6 +52,7 @@
       <button type="button" class="bu-objet bu-tablette" data-objet="depistage" aria-label="Tablette : dépistage du prochain adversaire"><div class="bu-ecran" id="o-depistage"></div></button>
       <!-- Ordinateur : un div parce qu'il contient les boutons de l'Espace DG. -->
       <div class="bu-objet bu-moniteur" data-objet="ordinateur" role="group" tabindex="0" aria-label="Ordinateur : Espace DG"><div class="bu-ecran" id="o-ordinateur"></div></div>
+      <button type="button" class="bu-objet bu-postit" data-objet="retards" aria-label="Post-it : matchs en retard"><div class="bu-contenu" id="o-postit"></div></button>
       <button type="button" class="bu-objet bu-cartable" data-objet="cartable" aria-label="Cartable : alignement, effectif et contrats"><div class="bu-page gauche" id="o-align-g"></div><div class="bu-page droite" id="o-align-d"></div></button>
       <button type="button" class="bu-objet bu-cahier" data-objet="reglements" aria-label="Cahier : règlements et dates importantes"><div class="bu-contenu" id="o-reglements"></div></button>
       <button type="button" class="bu-objet bu-cell" data-objet="cellulaire" aria-label="Cellulaire : alertes et enchères"><div class="bu-ecran" id="o-cellulaire"></div></button>
@@ -101,7 +102,7 @@
   </symbol>
 </svg>
 
-<script src="maquettes/bureau-dg.js?v=19"></script>
+<script src="maquettes/bureau-dg.js?v=20"></script>
 <script src="maquettes/decouverte.js?v=2"></script>
 <script>LNHQ_decouverte('bureau', '.bu-objet[data-objet]', e => e.dataset.objet);</script>
 </body>

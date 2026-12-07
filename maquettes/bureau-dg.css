@@ -751,6 +751,22 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .bu-tablette{ left:18.96%; top:59.62%; width:13.94%; height:14.35%; --x:18.96; --y:59.62; }
 /* Moniteur : la vitre exacte (x 636-1036, y 483-654) ; il passe toujours devant la télé, même au survol de celle-ci. */
 .bu-moniteur{ left:38.04%; top:51.33%; width:23.92%; height:18.17%; z-index:7; --x:38.04; --y:51.33; cursor:default; }
+/* Post-it jaune collé sur le coin bas-droit de l'écran : affiche les matchs en retard. */
+.bu-postit{
+  left:59.03%; top:66.42%; width:3.11%; height:5.42%; z-index:8; --x:59.03; --y:66.42;
+  transform:rotate(-4.5deg); transform-origin:50% 50%;
+}
+.bu-postit .bu-contenu{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.05cqw;
+  padding:0.25cqw 0.15cqw; text-align:center; pointer-events:none;
+}
+.bu-postit .pi-nb{ font:400 1.25cqw/0.92 'Permanent Marker', var(--ecrit); color:#b01c14; }
+.bu-postit .pi-lbl{ font:700 0.44cqw/1 'Kalam', var(--ecrit); text-transform:uppercase; letter-spacing:0.02em; color:#8f1811; }
+.bu-postit .pi-adv{ font:700 0.42cqw/1.05 'Kalam', var(--ecrit); color:#2b251c; white-space:nowrap; }
+.bu-postit .pi-ok{ font:700 0.9cqw/1 'Kalam', var(--ecrit); color:#2b6b3a; opacity:0.85; }
+.bu-postit .pi-ok-txt{ font:700 0.46cqw/1 'Kalam', var(--ecrit); color:#3d3527; opacity:0.8; }
+.bu-postit.has-retard{ filter:drop-shadow(0 0 0.35cqw rgba(224,49,49,0.55)); }
+.bu-postit:hover, .bu-postit:focus-visible{ transform:rotate(-2deg) scale(1.08); }
 .bu-tele:hover, .bu-tele:focus-visible{ z-index:6; }
 .bu-cartable{ left:3.1%; top:78.4%; width:35%; height:14%; --x:3.1; --y:78.4; }
 .bu-cell{ left:62.7%; top:78.7%; width:6.6%; height:8.4%; --x:62.7; --y:78.7; }

@@ -876,7 +876,7 @@
   const estPetit = () => matchMedia('(max-width: 899px), (max-height: 500px)').matches;
   const NOMS_MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
   const ETIQUETTES = { calendrier: 'Calendrier du mois · cliquer pour agrandir', tele: 'LNHQ TV · directs et fil de la ligue', console: 'Console · soumettre un résultat', reglements: 'Règlements · dates importantes',
-    cartable: 'Alignement · effectif et contrats', ordinateur: 'Espace DG', postit: '2e gardien', cellulaire: 'Alertes · enchères', depistage: 'Dépistage · prochain adversaire',
+    cartable: 'Alignement · effectif et contrats', ordinateur: 'Espace DG', postit: '2e gardien', retards: 'Matchs en retard · soumettre un résultat', cellulaire: 'Alertes · enchères et échanges', depistage: 'Dépistage · prochain adversaire',
     resultats: 'Résultats de la ligue', meneurs: 'Stats · ligue et équipe', effectif: 'Effectif · contrats · plafond', fiche: 'Fiche de l’équipe et du DG',
     enveloppe: 'Feuille de match · soumettre un résultat', journal: 'La Gazette LNHQ · rumeurs et marché des échanges' };
   const chargerDirect = () => unefois('direct', () => fetch('https://api.lnhq.ca/twitch').then(r => r.json()).catch(() => ({ chaines: [] })));
@@ -925,6 +925,7 @@
     sansErreur(apercuReglements($('o-reglements')));
     sansErreur(apercuDepistage($('o-depistage')));
     apercuOrdinateur($('o-ordinateur'));
+    apercuPostit($('o-postit'));
     sansErreur(apercuCellulaire($('o-cellulaire')));
     sansErreur(peindreSurface('o-tasse', equipe));
     apercuEnveloppe($('o-enveloppe'));
@@ -2588,11 +2589,29 @@
     }catch(e){ console.warn(e); }
     return l;
   }
-  // Cellulaire : éteint s'il n'y a rien ; allumé et pulsant quand une alerte attend.
+  // Post-it jaune sur le coin de l'écran : affiche les matchs en retard (au lieu du cellulaire).
+  function apercuPostit(box){
+    if(!box) return;
+    const btn = box.closest('.bu-postit');
+    if(!estDG()){
+      if(btn) btn.classList.remove('has-retard');
+      box.replaceChildren();
+      return;
+    }
+    const r = retards();
+    if(btn) btn.classList.toggle('has-retard', r.length > 0);
+    if(!r.length){
+      box.replaceChildren(el('span', 'pi-ok', '✓'), el('small', 'pi-ok-txt', 'À jour'));
+      return;
+    }
+    const m = r[0], adv = m.v === equipe ? '@ ' + m.d : 'vs ' + m.v;
+    box.replaceChildren(el('b', 'pi-nb', String(r.length)), el('span', 'pi-lbl', r.length > 1 ? 'Retards' : 'Retard'), el('small', 'pi-adv', adv));
+  }
+  // Cellulaire : réservé aux enchères, offres d'échange et rappels (les matchs en retard sont sur le post-it).
   async function apercuCellulaire(box){
     const cell = box.closest('.bu-cell');
     const heure = () => { const h = new Date(); return String(h.getHours()).padStart(2, '0') + ':' + String(h.getMinutes()).padStart(2, '0'); };
-    const alertes = await alertesDG();
+    const alertes = (await alertesDG()).filter(a => a.objet !== 'console');
     cell.classList.toggle('allume', alertes.length > 0);
     cell.classList.toggle('calme', alertes.length > 0 && !alertes.some(a => a.urgent));
     if(!alertes.length){ box.replaceChildren(el('small', null, estDG() ? heure() : '🔒')); return; }
@@ -3183,6 +3202,7 @@
       reglements: ['Règlements', PAPIER('reglements')],
       cellulaire: ['Enchères', ECRAN('encheres')],
       console: feuilleMatch(),
+      retards: estDG() ? feuilleMatch() : null,
       enveloppe: estDG() ? feuilleMatch() : null,
       postit: ['2e gardien', DG + 'gardien.html'],
     })[type] || null;
