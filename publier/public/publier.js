@@ -75,6 +75,60 @@
     ].join('\n'),
   // Fil des transactions : publié seulement par la page des transactions (ici : modification).
   }, TRANSACTIONS: { 'Transaction': '' } };
+
+  // Brouillons prêts à publier (?brouillon=<cle>) pour les dirigeants.
+  const BROUILLONS = {
+    'guide-site': {
+      flux: 'ANNONCES',
+      type: 'Général',
+      titre: 'Nouveau site LNHQ : mode d’emploi (Babillard, Espace DG, Dépistage et Marché)',
+      texte: [
+        'Le site de la LNHQ est maintenant divisé en **deux espaces complémentaires** : le **Babillard public** (`lnhq.ca`) pour suivre toute la ligue en un coup d’œil, et l’**Espace DG** (`dg.lnhq.ca`) pour gérer ton équipe, préparer tes matchs et négocier.',
+        '',
+        '## 1. Le Babillard (lnhq.ca) — public, sans connexion',
+        '',
+        'Tout pour suivre la ligue rapidement : **La Gazette LNHQ** (annonces, nouvelles et rumeurs), **Classement**, **Calendrier**, **Résultats**, **Meneurs / Stats**, **32 équipes**, **Enchères / Marché**, **LNHQ TV** et **Règlements**. Sur ordinateur, chaque feuille du panneau en liège s’ouvre en grand écran et la **porte à droite** mène directement au Bureau des DG.',
+        '',
+        '![Le Babillard public de la LNHQ sur ordinateur](https://lnhq.ca/images/guide/babillard-desktop.jpg)',
+        '',
+        '## 2. L’Espace DG (dg.lnhq.ca) — connexion Discord',
+        '',
+        'Ton quartier général relié à ton équipe :',
+        '',
+        '- **Soumettre un résultat** : prends une photo de l’écran de fin de match (lue automatiquement) ou remplis à la main.',
+        '- **2e gardien**, **Alignement**, **Transactions**, **Enchères**, **Ratings NHL 27** et **Publier une nouvelle**.',
+        '- **Ma fiche DG** : mets à jour ton nom, Gamertag, Twitch et personnalise ton **chandail retiré** (numéro, joueur, époque et couleurs).',
+        '',
+        'Sur ordinateur, tu es assis à ton vrai **bureau de DG** : moniteur avec les 8 outils, tablette de dépistage, enveloppe de résultats, post-it du 2e gardien, calendrier mural, télé et chandail retiré encadré.',
+        '',
+        '![Le Bureau des DG sur ordinateur](https://lnhq.ca/images/guide/bureau-desktop.jpg)',
+        '',
+        '## 3. Zoom sur deux outils incontournables',
+        '',
+        '### Le Dépistage',
+        '',
+        'Accessible en un clic sur ton prochain adversaire (ou n’importe quelle autre équipe), le rapport compile automatiquement les **stats avancées**, les **forces et faiblesses** (top/bas 25 % de la ligue), les **clés du match** (tes forces contre leurs faiblesses), la **tendance des 5 derniers matchs**, les **matchups des alignements** selon les ratings et un **plan de match**.',
+        '',
+        '![Rapport de Dépistage LNHQ](https://lnhq.ca/images/guide/depistage.jpg)',
+        '',
+        '### Mon marché et La Gazette LNHQ',
+        '',
+        'Dans **Mon marché** (Espace DG), indique ta posture (**Acheteur**, **Vendeur** ou **Neutre**), coche tes joueurs ou choix disponibles et décris ce que tu recherches. Tes infos alimentent automatiquement le **cahier Rumeurs de La Gazette LNHQ** pour faciliter les échanges entre DG.',
+        '',
+        '![Le cahier Rumeurs de La Gazette LNHQ](https://lnhq.ca/images/guide/gazette-rumeurs.jpg)',
+        '',
+        '## 4. Expérience Mobile : une vraie app dans ta poche',
+        '',
+        'Sur téléphone, `dg.lnhq.ca` passe automatiquement en **mode application** : fond avec ton chandail retiré, alerte si un match est en retard, bloc **En bref** (*Prochain match + Dépistage*, *Mon équipe*, *Dernier match* avec raccourci **Tous nos résultats**), grilles d’icônes et barre fixe en bas (**Calendrier · Dépistage · Soumettre · Résultats · Classement**).',
+        '',
+        '![L’Espace DG sur mobile](https://lnhq.ca/images/guide/mobile-dg.jpg#centre-45)',
+        '',
+        '> **Astuces :** ajoute `dg.lnhq.ca` à l’écran d’accueil de ton téléphone pour l’ouvrir comme une app, et utilise la **loupe** (ou la touche `/`) pour trouver un joueur ou une équipe en 2 secondes.',
+        '',
+        'Bon hockey et bonne saison à tous les DG! 🏒',
+      ].join('\n'),
+    },
+  };
   let dernierModele = '';
 
   let couverture = null; // { blob, url } nouvelle image, ou { existante: true, url }
@@ -495,6 +549,12 @@
     $('choixFlux').hidden = !moi.annonces;
     $('reessayer').hidden = !moi.annonces;
     document.querySelectorAll('input[name="flux"]').forEach(r => r.addEventListener('change', changerFlux));
+    const params = new URLSearchParams(location.search);
+    const fluxDemande = (params.get('flux') || '').toUpperCase();
+    if(moi.annonces && (fluxDemande === 'ANNONCES' || fluxDemande === 'NOUVELLES')){
+      const radio = document.querySelector(`input[name="flux"][value="${fluxDemande}"]`);
+      if(radio) radio.checked = true;
+    }
     remplirTypes('Général');
     majQui();
 
@@ -521,8 +581,22 @@
     $('editeur').addEventListener('paste', () => setTimeout(nettoyerEditeur, 0));
     editeur.on('change', majCompteur);
 
-    const idModif = new URLSearchParams(location.search).get('modifier');
-    if(idModif) await chargerModification(idModif);
+    const idModif = params.get('modifier');
+    if(idModif){
+      await chargerModification(idModif);
+    }else{
+      const br = BROUILLONS[params.get('brouillon') || ''];
+      if(br && (br.flux !== 'ANNONCES' || moi.annonces)){
+        const radio = document.querySelector(`input[name="flux"][value="${br.flux}"]`);
+        if(radio) radio.checked = true;
+        remplirTypes(br.type || 'Général');
+        $('titre').value = br.titre || '';
+        editeur.setMarkdown(br.texte || '', false);
+        dernierModele = '';
+        majQui();
+        majBouton();
+      }
+    }
     majCompteur();
     if(moi.annonces) listerRecentes(idModif);
     $('formulaire').hidden = false;
