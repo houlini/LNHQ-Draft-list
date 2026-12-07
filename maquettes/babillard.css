@@ -784,6 +784,7 @@ body:not(.theme-ecran) .bb-medaille::after{
   /* Sur téléphone : le titre reste dans le flux (jamais collant par-dessus les onglets de section). */
   .bb-zoom-barre{ position:static; padding:8px 12px 6px; }
   .bb-sommaire:empty + .bb-zoom-barre{ padding-top:54px; }
+  .bb-sommaire:empty + .bb-zoom-barre:has(.bb-ruban[hidden]){ padding:46px 12px 0; }
   .bb-sommaire:not(:empty){ padding-top:56px; padding-inline:12px; margin-inline:0; }
   .bb-retour{ top:10px; font-size:13px; padding:7px 11px; }
   .bb-sommaire a{ font-size:13px; }

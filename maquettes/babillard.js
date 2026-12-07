@@ -822,7 +822,8 @@
     const r = cle(ruban.textContent);
     const onglet = $('zoomSommaire').querySelector('[aria-current]');
     const titres = [...$('zoomCorps').querySelectorAll('h1, h2, h3, [class*="titre"], [class*="tete"]')].slice(0, 8).map(x => cle(x.textContent)).filter(x => x && x.length < 80);
-    const double = !!r && ((onglet && (cle(onglet.textContent) === r || cle(onglet.title || '') === r)) ||   // title = nom complet quand l'onglet a un libellé court
+    const aSonTitre = !!$('zoomCorps').querySelector('.bbs-onglets, .bbs-entete, .bbs-titre, .bbe-entete, .bbn-gazette');
+    const double = !!r && (aSonTitre || (onglet && (cle(onglet.textContent) === r || cle(onglet.title || '') === r)) ||   // title = nom complet quand l'onglet a un libellé court
        titres.some(x => x.includes(r) || (x.length > 4 && r.includes(x))));
     ruban.hidden = double;
   }
