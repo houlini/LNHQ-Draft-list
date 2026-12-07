@@ -83,7 +83,7 @@
 .bbn-fil{ container-type:inline-size; }
 .bbn-art{
   --bbn-c:#E8590C; --bbn-ci:#181B20; --pin:17px;
-  position:relative; padding:22px 0 24px; border-bottom:1px solid #2b241d; scroll-margin-top:76px;
+  display:flow-root; position:relative; padding:24px 0 26px; border-bottom:1px solid #2b241d; scroll-margin-top:76px;
 }
 .bbn-art:last-child{ border-bottom:0; }
 .bbn-art + .bbn-art{ border-top:2px solid #2b241d; margin-top:-1px; }
@@ -91,8 +91,25 @@
 .bbn-art > .bbn-art-punaise{ left:auto; right:2px; top:18px; translate:0; }
 .bbn-art.is-epingle .bbn-meta{ padding-right:24px; }
 
-.bbn-couverture{ position:relative; display:block; width:fit-content; max-width:100%; margin:0 auto 18px; background:transparent; border:1px solid rgba(43,36,29,.22); border-radius:6px; overflow:hidden; }
-.bbn-couverture img{ display:block; width:auto; max-width:100%; height:auto; max-height:360px; object-fit:contain; }
+/* Couverture façon Polaroid épinglée à gauche avec la même punaise en laiton que la Gazette (fixe, ne suit pas le défilement). */
+.bbn-couverture{
+  position:relative; display:block; width:fit-content; max-width:min(100%, 300px); margin:8px auto 20px;
+  padding:10px 10px 30px; background:#fbfaf6; border:1px solid rgba(43,36,29,.18); border-radius:2px;
+  box-shadow:0 2px 4px rgba(0,0,0,.16), 0 12px 24px -10px rgba(20,8,0,.45);
+  rotate:-1.6deg; overflow:visible; transition:rotate .18s ease, box-shadow .18s ease;
+}
+.bbn-art:nth-child(even) > .bbn-couverture{ rotate:1.3deg; }
+.bbn-couverture:hover{ rotate:0deg; box-shadow:0 4px 10px rgba(0,0,0,.2), 0 16px 28px -10px rgba(20,8,0,.5); }
+.bbn-couverture::before{
+  content:''; position:absolute; top:-8px; left:50%; translate:-50% 0; z-index:3;
+  width:18px; height:18px; border-radius:50%; pointer-events:none;
+  background:radial-gradient(circle at 34% 28%, #fffbe6 0 10%, #f1c75e 26%, #c08a25 55%, #6e4a0e 88%);
+  box-shadow:1px 2px 1px rgba(0,0,0,.35), 6px 12px 8px rgba(20,8,0,.45);
+}
+.bbn-couverture img{ display:block; width:100%; max-width:100%; height:auto; max-height:280px; object-fit:contain; background:#f2efe8; }
+@container (min-width:680px){
+  .bbn-art > .bbn-couverture{ float:left; width:clamp(220px, 26%, 290px); max-width:290px; margin:8px 28px 16px 4px; }
+}
 .bbn-corps{ min-width:0; }
 
 .bbn-meta{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; font:italic 14px var(--journal); color:#4a4036; }
@@ -110,7 +127,7 @@ a.bbn-equipe:hover{ text-decoration:underline; text-underline-offset:3px; }
 .bbn-art.is-une .bbn-titre{ font-size:clamp(28px, 2.4vw + 18px, 42px); }
 
 /* ---------- Texte Markdown : police d'écran lisible, alignée à gauche ---------- */
-.bbn-texte{ display:flow-root; font:400 16.5px/1.7 'IBM Plex Sans', system-ui, sans-serif; color:#1c1916; overflow-wrap:anywhere; }
+.bbn-texte{ display:block; font:400 16.5px/1.7 'IBM Plex Sans', system-ui, sans-serif; color:#1c1916; overflow-wrap:anywhere; }
 .bbn-texte.is-brut{ white-space:pre-line; }
 .bbn-texte > :first-child{ margin-top:0; }
 .bbn-texte > :last-child{ margin-bottom:0; }

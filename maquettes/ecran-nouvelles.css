@@ -104,10 +104,15 @@
 .theme-ecran .bbn-art.is-epingle{ box-shadow:0 0 0 2px var(--e-accent-trait, #9cc0f5), 0 4px 14px rgba(var(--e-accent-rgb),.12); }
 .theme-ecran .bbn-art.is-epingle .bbn-meta{ padding-right:0; }
 
-/* Photo de couverture : coins arrondis, jamais rognée, centrée en haut de la carte (ne suit plus le texte). */
-.theme-ecran .bbn-couverture{ width:fit-content; max-width:100%; margin:0 auto 16px; border:0; border-radius:10px; background:transparent; }
-.theme-ecran .bbn-couverture::after{ content:none; }
-.theme-ecran .bbn-couverture img{ filter:none; width:auto; max-width:100%; max-height:380px; object-fit:contain; border-radius:10px; }
+/* Photo de couverture : coins arrondis, jamais rognée, centrée en haut de la carte (sans cadre Polaroid ni punaise). */
+.theme-ecran .bbn-couverture,
+.theme-ecran .bbn-art > .bbn-couverture{
+  float:none; width:fit-content; max-width:100%; margin:0 auto 16px; padding:0;
+  border:0; border-radius:10px; background:transparent; box-shadow:none; rotate:0deg; overflow:hidden;
+}
+.theme-ecran .bbn-couverture:hover{ rotate:0deg; box-shadow:none; }
+.theme-ecran .bbn-couverture::before, .theme-ecran .bbn-couverture::after{ content:none; }
+.theme-ecran .bbn-couverture img{ filter:none; width:auto; max-width:100%; max-height:380px; object-fit:contain; border-radius:10px; background:transparent; }
 
 /* Méta : badge de catégorie, équipe, type, épinglé, date */
 .theme-ecran .bbn-meta{ gap:6px 8px; font:500 13px var(--ui); font-style:normal; color:var(--e-doux); }
