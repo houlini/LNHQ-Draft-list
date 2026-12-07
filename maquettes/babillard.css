@@ -662,17 +662,34 @@ body.zoom-ouvert{ overflow:hidden; }
 .bb-o-fente small{ margin-top:.1cqw; font:700 .44cqw/1 'Cinzel', Georgia, serif; letter-spacing:.07em; color:#2b1904; text-shadow:0 .03cqw 0 rgba(255,240,185,.65); }
 .bb-o-fente:hover, .bb-o-fente:focus-visible{ filter:brightness(1.16); }
 
-/* Médaillons des 32 équipes (lambris) et leur plaque */
+/* Médaillons des 32 équipes (lambris) — émail & laiton bombé (Temple de la renommée) */
 .bb-medailles{ z-index:3; display:grid; grid-template-rows:repeat(2, 1fr); place-items:center; }
 /* Au survol, le panneau de médaillons passe devant la plaque et les feuilles (sinon l'étiquette est cachée dessous). */
 .bb-medailles:hover, .bb-medailles:focus-within{ z-index:9; }
 .bb-medaille{
-  position:relative; display:grid; place-items:center; width:2.35cqw; aspect-ratio:1; border-radius:50%; filter:brightness(.8) sepia(.15);
-  background:radial-gradient(circle at 50% 46%, #f3eee2 0 57%, transparent 59%), radial-gradient(circle at 35% 30%, #fff1bf, #d4a340 45%, #7a5414 85%);
-  box-shadow:.05cqw .18cqw .3cqw rgba(0,0,0,.6); transition:scale .2s, filter .2s;
+  position:relative; display:grid; place-items:center; width:2.42cqw; aspect-ratio:1; border-radius:50%; filter:brightness(.93) sepia(.06);
+  background:
+    radial-gradient(circle at 50% 48%, #faf6ec 0 50%, #ebe2ce 58%, #744e14 60%, transparent 62%),
+    radial-gradient(circle at 30% 26%, #fff5c8 0 18%, #e4b64c 44%, #a87620 72%, #593909 95%);
+  box-shadow:
+    inset 0 .06cqw .08cqw rgba(255,248,210,.78),
+    inset 0 -.08cqw .1cqw rgba(58,34,6,.75),
+    0 .06cqw .12cqw rgba(14,5,0,.65),
+    .06cqw .24cqw .42cqw rgba(10,4,0,.78);
+  transition:scale .2s, filter .2s, box-shadow .2s;
 }
-.bb-medaille img{ width:62%; height:62%; object-fit:contain; }
-.bb-medaille:hover, .bb-medaille:focus-visible{ z-index:7; scale:1.25; filter:none; }
+body:not(.theme-ecran) .bb-medaille::after{
+  content:''; position:absolute; inset:13% 15% 44%; border-radius:50% / 60% 60% 40% 40%; pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,253,242,.52), rgba(255,250,235,.06));
+}
+.bb-medaille img{ position:relative; z-index:1; width:60%; height:60%; object-fit:contain; filter:drop-shadow(0 .04cqw .06cqw rgba(0,0,0,.22)); }
+.bb-medaille:hover, .bb-medaille:focus-visible{
+  z-index:7; scale:1.26; filter:brightness(1.06);
+  box-shadow:
+    inset 0 .06cqw .08cqw rgba(255,250,220,.9),
+    inset 0 -.08cqw .1cqw rgba(58,34,6,.7),
+    0 .35cqw .75cqw rgba(10,4,0,.85);
+}
 .bb-plaque-equipes{
   z-index:3; display:grid; place-items:center; font:700 .66cqw 'Cinzel', Georgia, serif; letter-spacing:.12em; color:#2a1804;
   background:
