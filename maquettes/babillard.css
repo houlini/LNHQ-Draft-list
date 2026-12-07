@@ -14,11 +14,10 @@
   /* En-têtes de journal : Playfair Display très gras (l'ancienne police gothique était illisible). */
   --gothique:'Playfair Display', Georgia, serif;
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.15 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  /* Liège : grains clairs et foncés sur fond orangé, couleurs mesurées sur la photo du babillard. */
-  --liege-couleur:#a8662f;
-  --liege:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .14 0 0 0 0 .04 2.2 0 0 0 -1.05'/%3E%3C/filter%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .72 0 0 0 0 .45 0 2.4 0 0 -1.25'/%3E%3C/filter%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.06' numOctaves='2' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .24 0 0 0 0 .08 0 0 .7 0 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='%23a8662f'/%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E") 0 0 / 260px 260px;
-  /* 2e couche de liège (autre graine, autre taille, en partie transparente) : casse la répétition visible du motif de 260 px. */
-  --liege-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='413' height='413'%3E%3Cfilter id='v' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .17 0 0 0 0 .05 0 0 0 1.6 -.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E") 97px 41px / 413px 413px;
+  /* Liège : vraie photo de liège naturel raccordable sans couture (maquettes/babillard-liege.webp). */
+  --liege-couleur:#9d5f2c;
+  --liege:url("babillard-liege.webp?v=1") 0 0 / 340px 340px;
+  --liege-b:none;
   /* Fibres du papier, plus marquées en gros plan. */
   --fibre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.04 .9' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .18 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
 }
@@ -71,38 +70,85 @@ body.zoom-ouvert{ overflow:hidden; }
 /* ---------- La feuille de papier (partout : scène, téléphone, plein écran) ---------- */
 .bb-feuille{
   position:relative; display:block; container-type:inline-size; aspect-ratio:var(--w) / var(--h);
-  background:var(--grain), linear-gradient(180deg, rgba(255,250,236,.35), transparent 45%), linear-gradient(var(--pt, #f6ead6), var(--pb, #eadbc3));
-  box-shadow:0 1px 2px rgba(0,0,0,.25), 0 4px 10px rgba(0,0,0,.22);
+  background:
+    var(--fibre), var(--grain),
+    radial-gradient(ellipse 90% 55% at 50% 0, rgba(255,244,218,.42), transparent 68%),
+    radial-gradient(125% 100% at 50% 42%, transparent 66%, rgba(90,56,22,.16)),
+    linear-gradient(180deg, var(--pt, #f6ead6), var(--pb, #eadbc3));
+  box-shadow:
+    inset 0 1px 0 rgba(255,252,240,.65),
+    inset 0 0 0 1px rgba(110,78,42,.16),
+    0 1px 2px rgba(20,8,0,.32),
+    0 5px 12px rgba(15,6,0,.28);
   transition:filter .25s, box-shadow .25s, scale .25s;
 }
-.bb-scene .bb-feuille{ position:absolute; aspect-ratio:auto; box-shadow:0 .08cqw .2cqw rgba(0,0,0,.3), 0 .25cqw .6cqw rgba(0,0,0,.2); }
-.bb-zone:hover .bb-feuille, .bb-zone:focus-visible .bb-feuille{ filter:brightness(1.07); scale:1.015; box-shadow:0 .2cqw .4cqw rgba(0,0,0,.3), 0 .8cqw 1.6cqw rgba(0,0,0,.45); }
+.bb-scene .bb-feuille{
+  position:absolute; aspect-ratio:auto;
+  box-shadow:
+    inset 0 .08cqw 0 rgba(255,248,225,.72),
+    inset 0 0 0 .05cqw rgba(95,62,28,.22),
+    0 .08cqw .16cqw rgba(15,6,0,.48),
+    0 .34cqw .75cqw rgba(15,6,0,.36),
+    -.28cqw .65cqw .85cqw -.38cqw rgba(12,4,0,.55),
+    .28cqw .65cqw .85cqw -.38cqw rgba(12,4,0,.55);
+}
+/* Éclairage directionnel des 3 lampes de laiton sur la rangée du haut (cône doré en haut de chaque feuille). */
+.bb-scene .bb-zone:is([data-zone="journal"], [data-zone="classement"], [data-zone="calendrier"]) .bb-feuille{
+  background:
+    radial-gradient(ellipse 78% 42% at 50% -4%, rgba(255,232,175,.52), rgba(255,214,140,.14) 52%, transparent 78%),
+    radial-gradient(125% 100% at 50% 42%, transparent 66%, rgba(75,45,16,.2)),
+    var(--fibre), var(--grain),
+    linear-gradient(180deg, var(--pt, #f6ead6), var(--pb, #eadbc3));
+}
+/* Rangée du bas : un peu plus loin des lampes, ombre ambiante subtile en haut + légère épaisseur de pile pour les transactions. */
+.bb-scene .bb-zone:is([data-zone="agents"], [data-zone="encheres"], [data-zone="repechage"], [data-zone="masse"], [data-zone="meneurs"], [data-zone="transactions"]) .bb-feuille{
+  background:
+    linear-gradient(180deg, rgba(60,32,10,.09), transparent 22%, transparent 78%, rgba(55,28,8,.12)),
+    var(--fibre), var(--grain),
+    linear-gradient(180deg, var(--pt, #f6ead6), var(--pb, #eadbc3));
+}
+.bb-scene .bb-zone[data-zone="transactions"] .bb-feuille{
+  box-shadow:
+    inset 0 .08cqw 0 rgba(255,248,225,.65),
+    -.18cqw .2cqw 0 0 #d9c2a6, -.2cqw .24cqw .12cqw rgba(15,6,0,.38),
+    -.34cqw .38cqw 0 0 #cbb294, -.36cqw .44cqw .2cqw rgba(15,6,0,.42),
+    0 .5cqw 1cqw rgba(12,4,0,.48);
+}
+.bb-zone:hover .bb-feuille, .bb-zone:focus-visible .bb-feuille{ filter:brightness(1.06); scale:1.015; box-shadow:0 .22cqw .45cqw rgba(0,0,0,.35), 0 .85cqw 1.7cqw rgba(0,0,0,.5); }
 .bb-zone:focus-visible .bb-feuille{ outline:.18cqw solid #ffd43b; outline-offset:.2cqw; }
 /* Lignes et quadrillage : sur le contenu (les unités cqi s'y mesurent à la feuille elle-même). */
 .bb-feuille.is-quadrille > .bb-contenu{
-  background:repeating-linear-gradient(0deg, rgba(70,110,170,.2) 0 1px, transparent 1px 5.2cqi),
-    repeating-linear-gradient(90deg, rgba(70,110,170,.2) 0 1px, transparent 1px 5.2cqi);
+  background:repeating-linear-gradient(0deg, rgba(65,105,165,.13) 0 1px, transparent 1px 5.2cqi),
+    repeating-linear-gradient(90deg, rgba(65,105,165,.13) 0 1px, transparent 1px 5.2cqi);
 }
 .bb-feuille.is-fiche > .bb-contenu{
-  background:linear-gradient(transparent 21%, rgba(190,50,40,.5) 21% 21.7%, transparent 21.7%),
-    repeating-linear-gradient(180deg, transparent 0 13.3cqi, rgba(70,110,170,.2) 13.3cqi 14cqi) 0 30cqi / 100% calc(100% - 30cqi) no-repeat;
+  background:linear-gradient(transparent 21%, rgba(185,48,38,.44) 21% 21.8%, transparent 21.8%),
+    repeating-linear-gradient(180deg, transparent 0 13.3cqi, rgba(70,110,170,.16) 13.3cqi 14cqi) 0 30cqi / 100% calc(100% - 30cqi) no-repeat;
 }
 .bb-contenu{ position:absolute; inset:0; overflow:hidden; }
 .bb-feuille.is-auto{ aspect-ratio:auto; }
 .bb-feuille.is-auto > .bb-contenu{ position:static; }
-.bb-attente{ display:block; padding:8cqi; font:700 6cqi var(--main); color:#8a7d70; }
+.bb-attente{ display:block; padding:8cqi; font:700 6cqi var(--main); color:#75685a; }
 
-/* Punaises de laiton, trombone et signet */
+/* Punaises de laiton, trombone et signet (ombres orientées vers le bas sous les lampes) */
 .bb-punaise{
   position:absolute; z-index:4; width:var(--pin); height:var(--pin); border-radius:50%; translate:-50% -50%; pointer-events:none;
-  background:radial-gradient(circle at 35% 30%, #fff6cf 0 14%, #e0b24a 38%, #8a6216 78%);
-  box-shadow:calc(var(--pin) * .15) calc(var(--pin) * .3) calc(var(--pin) * .35) rgba(0,0,0,.5);
+  background:radial-gradient(circle at 32% 26%, #fffbe0 0 12%, #f1c75e 28%, #c48f29 58%, #6d4a0e 88%, #472d06 100%);
+  box-shadow:
+    inset 0 calc(var(--pin) * -.1) calc(var(--pin) * .14) rgba(55,30,4,.55),
+    calc(var(--pin) * .06) calc(var(--pin) * .14) calc(var(--pin) * .12) rgba(15,6,0,.55),
+    calc(var(--pin) * .12) calc(var(--pin) * .42) calc(var(--pin) * .34) rgba(18,7,0,.58);
 }
 .bb-punaise.tl{ left:3.5%; top:3.5%; } .bb-punaise.tr{ left:96.5%; top:3.5%; }
 .bb-punaise.bl{ left:3.5%; top:96.5%; } .bb-punaise.br{ left:96.5%; top:96.5%; }
 .bb-punaise.haut{ left:50%; top:5%; }
-.bb-trombone{ position:absolute; z-index:4; left:-1%; top:-5%; width:8%; height:20%; pointer-events:none; }
-.bb-signet{ position:absolute; z-index:4; right:12%; top:-3%; width:9%; height:20%; background:linear-gradient(90deg, #8e1d16, #c3352a 50%, #9b231b); clip-path:polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); pointer-events:none; }
+.bb-trombone{ position:absolute; z-index:4; left:-1%; top:-5%; width:8%; height:20%; pointer-events:none; filter:drop-shadow(.08cqw .2cqw .16cqw rgba(15,6,0,.55)); }
+.bb-signet{
+  position:absolute; z-index:4; right:12%; top:-3%; width:9%; height:20%; pointer-events:none;
+  background:linear-gradient(90deg, #741510, #be3026 42%, #d4463b 54%, #8a1b14);
+  clip-path:polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  filter:drop-shadow(.06cqw .22cqw .18cqw rgba(15,6,0,.5));
+}
 
 /* ---------- La porte et la plaque ---------- */
 .bb-porte{ z-index:2; display:block; text-decoration:none; color:inherit; }
@@ -116,64 +162,71 @@ body.zoom-ouvert{ overflow:hidden; }
 .bb-porte:hover .bb-etiquette, .bb-porte:focus-visible .bb-etiquette{ opacity:1; translate:-50% -.4cqw; }
 .bb-plaque{
   z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; text-decoration:none;
-  font:700 1.28cqw/1.15 'Cinzel', Georgia, serif; letter-spacing:.08em; color:#4d3410;
-  text-shadow:0 .06cqw 0 rgba(255,236,170,.75), 0 -.04cqw 0 rgba(0,0,0,.35);
+  font:700 1.28cqw/1.15 'Cinzel', Georgia, serif; letter-spacing:.08em; color:#2b1904;
+  text-shadow:0 .06cqw 0 rgba(255,242,190,.82), 0 -.05cqw 0 rgba(0,0,0,.4);
 }
-.bb-plaque small{ font-size:.72cqw; letter-spacing:.16em; opacity:.85; }
+.bb-plaque small{ font-size:.74cqw; letter-spacing:.16em; opacity:.92; }
 .bb-plaque:hover, .bb-plaque:focus-visible{ outline:none; filter:brightness(1.15); }
 
 /* =========================================================================
    Contenu des feuilles (aperçus) : tout en unités de la feuille (cqi).
    ========================================================================= */
 /* Journal */
-.jr{ height:100%; box-sizing:border-box; padding:3.2cqi 4.2cqi; display:flex; flex-direction:column; color:#221d18; }
-.jr-tete{ font:900 7cqi/1 var(--gothique); letter-spacing:-.01em; text-align:center; }
-.jr-edition{ display:flex; justify-content:space-between; gap:2cqi; margin:1.4cqi 0 2cqi; padding:.7cqi 0; border-top:.9cqi double #3a2f25; border-bottom:.25cqi solid #3a2f25; font:italic 400 2.2cqi var(--journal); }
-.jr-corps{ flex:1; min-height:0; display:grid; grid-template-columns:56% 1fr; gap:3cqi; }
-.jr-photo{ display:block; width:100%; aspect-ratio:16 / 8.4; background:#cdb9a3; overflow:hidden; }
-.jr-photo img{ width:100%; height:100%; object-fit:cover; display:block; filter:sepia(.25) contrast(1.05); }
+.jr{ height:100%; box-sizing:border-box; padding:3cqi 4cqi; display:flex; flex-direction:column; color:#1c1610; }
+.jr-tete{ font:900 7.2cqi/1 var(--gothique); letter-spacing:-.01em; text-align:center; color:#18120c; }
+.jr-edition{ display:flex; justify-content:space-between; gap:2cqi; margin:1.3cqi 0 1.9cqi; padding:.65cqi 0; border-top:.9cqi double #2f251b; border-bottom:.28cqi solid #2f251b; font:italic 600 2.4cqi var(--journal); color:#3c3127; }
+.jr-corps{ flex:1; min-height:0; display:grid; grid-template-columns:55% 1fr; gap:2.8cqi; }
+.jr-photo{
+  position:relative; display:block; width:100%; aspect-ratio:16 / 8.6; overflow:hidden;
+  background:linear-gradient(180deg, rgba(180,162,140,.22), rgba(155,136,114,.32));
+  box-shadow:inset 0 0 0 .35cqi rgba(42,32,22,.32);
+}
+/* mix-blend-mode:multiply imprime la photo dans le papier journal (les fonds blancs de logos deviennent papier !). */
+.jr-photo img{ width:100%; height:100%; object-fit:cover; display:block; mix-blend-mode:multiply; filter:sepia(.16) contrast(1.08) brightness(.98); }
 .jr-photo.sans, .jz-photo.sans{ background:#d6c3ad url("../logo-lnhq.png") center / auto 70% no-repeat; filter:grayscale(1) contrast(.9); opacity:.75; }
 .jr-une{ min-height:0; overflow:hidden; }
-.jr-une h3{ margin:1.2cqi 0 0; font:900 3.7cqi/1.08 var(--journal); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.jr-breves{ border-left:.25cqi solid #8a7a6a; padding-left:2.4cqi; display:flex; flex-direction:column; gap:1.6cqi; overflow:hidden; }
-.jr-breve small{ display:block; font:700 1.8cqi system-ui, sans-serif; text-transform:uppercase; letter-spacing:.06em; color:var(--rouge); }
-.jr-breve b{ font:700 2.7cqi/1.15 var(--journal); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.jr-une h3{ margin:1.2cqi 0 0; font:900 3.9cqi/1.08 var(--journal); color:#17120d; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.jr-breves{ border-left:.28cqi solid #7c6b5a; padding-left:2.4cqi; display:flex; flex-direction:column; gap:1.7cqi; overflow:hidden; }
+.jr-breve small{ display:block; font:800 2.05cqi system-ui, sans-serif; text-transform:uppercase; letter-spacing:.06em; color:#9e2118; }
+.jr-breve b{ font:700 3.05cqi/1.15 var(--journal); color:#1c1610; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
 
 /* Classement (machine à écrire) */
-.cl{ height:100%; box-sizing:border-box; padding:4.5cqi 5cqi; display:flex; flex-direction:column; font-family:var(--machine); color:#2a2622; }
-.cl-titre{ font-size:6.4cqi; letter-spacing:.14em; text-align:center; }
-.cl-sous{ font-size:3.1cqi; text-align:center; color:#6a5f55; margin:.4cqi 0 1.8cqi; }
-.cl-table{ width:100%; border-collapse:collapse; font-size:3.9cqi; }
-.cl-table th{ font-weight:400; font-size:2.8cqi; color:#6a5f55; text-align:right; padding:0 .8cqi .5cqi; border-bottom:.3cqi solid #2a2622; }
-.cl-table td{ text-align:right; padding:0 .8cqi; line-height:5.6cqi; border-bottom:.2cqi dotted rgba(0,0,0,.28); white-space:nowrap; }
+.cl{ height:100%; box-sizing:border-box; padding:4.2cqi 4.8cqi; display:flex; flex-direction:column; font-family:var(--machine); color:#1b1713; }
+.cl-titre{ font-size:6.6cqi; letter-spacing:.14em; text-align:center; color:#17130f; }
+.cl-sous{ font-size:3.3cqi; text-align:center; color:#4f443a; margin:.35cqi 0 1.6cqi; }
+.cl-table{ width:100%; border-collapse:collapse; font-size:4.15cqi; }
+.cl-table th{ font-weight:700; font-size:3cqi; color:#4f443a; text-align:right; padding:0 .8cqi .5cqi; border-bottom:.35cqi solid #231e19; }
+.cl-table td{ text-align:right; padding:0 .8cqi; line-height:5.55cqi; border-bottom:.22cqi dotted rgba(35,26,18,.34); white-space:nowrap; }
 .cl-table td.eq, .cl-table th.eq{ text-align:left; }
-.cl-table td.eq img{ width:4.2cqi; height:4.2cqi; object-fit:contain; vertical-align:-1cqi; margin-right:1.2cqi; }
-.cl-table tr.tete td{ background:linear-gradient(transparent 18%, rgba(255,226,0,.42) 18% 86%, transparent 86%); }
-.cl-table .pts{ color:var(--rouge); }
+.cl-table td.eq img{ width:4.4cqi; height:4.4cqi; object-fit:contain; vertical-align:-1cqi; margin-right:1.2cqi; }
+.cl-table tr.tete td{ background:linear-gradient(transparent 14%, rgba(255,220,30,.48) 14% 88%, transparent 88%); }
+.cl-table .pts{ color:#9c1f15; font-weight:700; }
 
-/* Calendrier */
-.ca{ height:100%; box-sizing:border-box; padding:3.4cqi 4cqi 4cqi; display:flex; flex-direction:column; color:#2b2b2b; }
+/* Calendrier (beaucoup plus lisible sur le babillard) */
+.ca{ height:100%; box-sizing:border-box; padding:3.2cqi 3.8cqi 3.8cqi; display:flex; flex-direction:column; color:#1d1a16; }
 .ca-tete{ display:flex; align-items:baseline; justify-content:space-between; }
-.ca-mois{ font:400 7.4cqi/1 var(--marqueur); color:var(--rouge); text-transform:capitalize; }
-.ca-annee{ font:700 3.8cqi var(--main); color:#5f554c; }
+.ca-mois{ font:400 7.8cqi/1 var(--marqueur); color:#a12218; text-transform:capitalize; }
+.ca-annee{ font:700 4.2cqi var(--main); color:#4a4036; }
 .ca-jours, .ca-grille{ display:grid; grid-template-columns:repeat(7, 1fr); }
-.ca-jours span{ font:2.8cqi var(--machine); text-align:center; color:#7a6f65; padding:1.2cqi 0 .6cqi; }
-.ca-grille{ flex:1; grid-auto-rows:1fr; border-top:.25cqi solid #9b8d80; border-left:.25cqi solid #9b8d80; }
-.ca-case{ position:relative; border-right:.25cqi solid #9b8d80; border-bottom:.25cqi solid #9b8d80; padding:.3cqi .8cqi; font:700 3cqi/1.1 var(--main); }
-.ca-case.hors{ background:rgba(120,100,80,.08); }
-.ca-case .n{ position:absolute; right:.8cqi; bottom:.2cqi; font:700 2.7cqi var(--main); color:var(--encre); font-style:normal; }
-.ca-case.fini .n{ color:#2b7a3e; }
+.ca-jours span{ font:700 3.2cqi var(--machine); text-align:center; color:#50453b; padding:1.1cqi 0 .6cqi; }
+.ca-grille{ flex:1; grid-auto-rows:1fr; border-top:.3cqi solid #827364; border-left:.3cqi solid #827364; }
+.ca-case{ position:relative; border-right:.3cqi solid #827364; border-bottom:.3cqi solid #827364; padding:.35cqi .9cqi; font:700 3.95cqi/1.05 'Saira Condensed', var(--main); color:#1a1714; }
+.ca-case.hors{ background:rgba(110,88,66,.1); }
+.ca-case .n{ position:absolute; right:.7cqi; bottom:.25cqi; font:700 3.55cqi/1 'Saira Condensed', var(--main); color:#15366c; font-style:normal; }
+.ca-case.fini .n{ color:#1a6e32; }
+.ca-case.passe{ color:#5e544a; }
 .ca-case.passe, .kz-case.passe{
-  background:linear-gradient(to top right, transparent calc(50% - .6px), rgba(70,70,70,.26) 50%, transparent calc(50% + .6px)),
-             linear-gradient(to top left, transparent calc(50% - .6px), rgba(70,70,70,.26) 50%, transparent calc(50% + .6px));
+  background:linear-gradient(to top right, transparent calc(50% - .6px), rgba(80,68,56,.28) 50%, transparent calc(50% + .6px)),
+             linear-gradient(to top left, transparent calc(50% - .6px), rgba(80,68,56,.28) 50%, transparent calc(50% + .6px));
 }
 .ca-case.auj::after, .kz-case.auj::after{
-  content:''; position:absolute; inset:4% 2%; pointer-events:none; border:.6cqi solid rgba(190,40,30,.82);
+  content:''; position:absolute; inset:3% 1%; pointer-events:none; border:.8cqi solid rgba(188,30,22,.88);
   border-radius:52% 46% 55% 48% / 56% 50% 46% 52%; rotate:-6deg;
+  box-shadow:0 0 .4cqi rgba(188,30,22,.22);
 }
 
 /* Fiche de résultat */
-.fi{ position:relative; height:100%; box-sizing:border-box; padding:14cqi 9cqi 7cqi; display:flex; flex-direction:column; font-family:var(--machine); color:#2a2622; }
+.fi{ position:relative; height:100%; box-sizing:border-box; padding:14cqi 9cqi 7cqi; display:flex; flex-direction:column; font-family:var(--machine); color:#1f1b17; }
 .fi-num{ font-size:8.4cqi; letter-spacing:.06em; text-align:center; height:11cqi; }
 .fi-ligne{ display:flex; align-items:center; justify-content:space-between; margin-top:6cqi; opacity:.55; }
 .fi-ligne.gagne{ opacity:1; }
@@ -183,35 +236,37 @@ body.zoom-ouvert{ overflow:hidden; }
   position:absolute; right:5cqi; top:47%; rotate:-14deg; padding:0 2.4cqi; border:1.4cqi solid rgba(180,40,30,.75); border-radius:2.5cqi;
   font:700 9cqi var(--machine); color:rgba(180,40,30,.85); mix-blend-mode:multiply;
 }
-.fi-date{ margin-top:auto; font:700 8.4cqi var(--main); color:#5a5047; }
+.fi-date{ margin-top:auto; font:700 8.4cqi var(--main); color:#4c4238; }
 
 /* Meneurs (papier quadrillé, à la main) */
-.me{ height:100%; box-sizing:border-box; padding:4.4cqi 5.2cqi; color:var(--encre); }
-.me-titre{ font:400 6.6cqi/1.1 var(--marqueur); color:var(--rouge); }
-.me-liste{ list-style:none; margin:2.2cqi 0 0; padding:0; display:flex; flex-direction:column; gap:.5cqi; }
-.me-liste li{ display:grid; grid-template-columns:4.5cqi 5.4cqi 1fr auto; align-items:center; gap:1.6cqi; font:700 4.6cqi/1.3 var(--main); }
-.me-liste li .r{ color:var(--rouge); }
-.me-liste li img{ width:5.4cqi; height:5.4cqi; object-fit:contain; }
+.me{ height:100%; box-sizing:border-box; padding:4.2cqi 5cqi; color:#153162; }
+.me-titre{ font:400 6.9cqi/1.1 var(--marqueur); color:#a12218; }
+.me-liste{ list-style:none; margin:2cqi 0 0; padding:0; display:flex; flex-direction:column; gap:.55cqi; }
+.me-liste li{ display:grid; grid-template-columns:4.5cqi 5.6cqi 1fr auto; align-items:center; gap:1.6cqi; font:700 4.9cqi/1.28 var(--main); }
+.me-liste li .r{ color:#a12218; }
+.me-liste li img{ width:5.6cqi; height:5.6cqi; object-fit:contain; }
 .me-liste li .nm{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.me-liste li .p{ font:400 5cqi var(--marqueur); }
-.me-liste li:first-child .nm{ background:linear-gradient(transparent 55%, rgba(255,226,0,.5) 55% 90%, transparent 90%); }
-.me-vide{ font:700 5cqi var(--main); color:#6a5f55; margin-top:4cqi; }
+.me-liste li .p{ font:400 5.3cqi var(--marqueur); }
+.me-liste li:first-child .nm{ background:linear-gradient(transparent 52%, rgba(255,222,20,.54) 52% 90%, transparent 90%); }
+.me-vide{ font:700 5.4cqi var(--main); color:#52473c; margin-top:4cqi; }
 
-/* Note de service (transaction) */
-.mo{ position:relative; height:100%; box-sizing:border-box; padding:7cqi 8cqi; font-family:var(--machine); color:#2a2622; }
-.mo-entete{ font-size:7cqi; letter-spacing:.1em; padding-bottom:2cqi; border-bottom:.6cqi solid #2a2622; }
-.mo-date{ font-size:6.4cqi; margin-top:2cqi; color:#6a5f55; }
-.mo-equipes{ display:flex; align-items:center; justify-content:center; gap:4cqi; margin:5cqi 0 3cqi; }
-.mo-equipes img{ width:24cqi; height:24cqi; object-fit:contain; }
-.mo-equipes .fl{ font:400 12cqi var(--marqueur); color:var(--rouge); }
-.mo-titre{ font-size:7cqi; margin:5cqi 0 3cqi; }
-.mo-items{ list-style:none; margin:0; padding:0; font:700 6.8cqi/1.3 var(--main); color:var(--encre); }
+/* Note de service (transaction — plus lisible et mieux équilibrée) */
+.mo{ position:relative; height:100%; box-sizing:border-box; padding:6.5cqi 7.5cqi; display:flex; flex-direction:column; font-family:var(--machine); color:#1d1915; }
+.mo-entete{ font-size:7.6cqi; letter-spacing:.09em; padding-bottom:1.8cqi; border-bottom:.75cqi solid #231e19; font-weight:700; }
+.mo-date{ font-size:7cqi; margin-top:2cqi; color:#4f443a; }
+.mo-equipes{ display:flex; align-items:center; justify-content:center; gap:4.5cqi; margin:5.5cqi 0 4.5cqi; }
+.mo-equipes img{ width:27cqi; height:27cqi; object-fit:contain; filter:drop-shadow(0 .6cqi .8cqi rgba(0,0,0,.18)); }
+.mo-equipes .fl{ font:400 13cqi var(--marqueur); color:#a12218; }
+.mo-titre{ font-size:7.6cqi; margin:5cqi 0 3cqi; }
+.mo-items{ list-style:none; margin:0; padding:0; font:700 8cqi/1.34 var(--main); color:#153162; }
 .mo-items li{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.mo-items small{ font:inherit; color:#6a5f55; }
-.mo-items .plus{ color:#6a5f55; }
+.mo-items small{ font:inherit; color:#4f443a; }
+.mo-items .plus{ color:#4f443a; }
 .mo-tampon{
-  position:absolute; right:5cqi; bottom:6cqi; rotate:-12deg; padding:.4cqi 3cqi; border:1.3cqi solid rgba(40,130,60,.7); border-radius:2.5cqi;
-  font:700 7.6cqi var(--machine); color:rgba(40,130,60,.85); mix-blend-mode:multiply;
+  position:absolute; right:5.5cqi; bottom:6cqi; rotate:-11deg; padding:.6cqi 3.4cqi;
+  border:1.4cqi double rgba(28,118,50,.82); border-radius:2.4cqi;
+  box-shadow:inset 0 0 0 .5cqi rgba(28,118,50,.22);
+  font:700 8.2cqi var(--machine); letter-spacing:.06em; color:rgba(24,108,44,.9); mix-blend-mode:multiply;
 }
 
 /* =========================================================================
@@ -498,18 +553,29 @@ body.zoom-ouvert{ overflow:hidden; }
 .bb-o-postit::after{ content:''; position:absolute; right:0; bottom:0; width:28%; height:28%; background:linear-gradient(135deg, transparent 50%, rgba(0,0,0,.13) 50%, rgba(255,255,255,.3)); }
 .bb-o-postit:hover, .bb-o-postit:focus-visible{ filter:none; scale:1.15; }
 
-/* Enseigne lumineuse « En direct » (LNHQ TV) */
+/* Enseigne lumineuse « En direct » (LNHQ TV — caisson acrylique rouge fumé + cadre laiton) */
 .bb-o-enseigne{
   display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:.25cqw;
-  border:.22cqw solid #6b4a1c; background:linear-gradient(#2b0b0b, #170505);
-  box-shadow:inset 0 0 .6cqw rgba(0,0,0,.8), 0 .2cqw .4cqw rgba(0,0,0,.5);
+  border:.22cqw solid #7a5622;
+  background:
+    linear-gradient(155deg, rgba(255,255,255,.16) 0 32%, transparent 33%),
+    radial-gradient(ellipse 80% 70% at 50% 45%, #461214, #1b0607 82%);
+  box-shadow:
+    inset 0 0 .5cqw rgba(0,0,0,.85),
+    inset 0 .06cqw 0 rgba(255,220,160,.25),
+    0 .28cqw .55cqw rgba(0,0,0,.65);
 }
-.bb-enseigne-texte{ font:900 .74cqw/1 'Arial Black', Impact, sans-serif; letter-spacing:.06em; color:rgba(170,45,45,.55); }
-.bb-enseigne-qui{ max-width:92%; margin-top:.15cqw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:700 .5cqw/1.2 system-ui, sans-serif; color:rgba(210,130,130,.5); }
-.bb-o-enseigne.is-allume{ background:radial-gradient(#ff3b3b, #b5121b 75%); box-shadow:0 0 1.4cqw .3cqw rgba(255,40,40,.55), inset 0 0 .5cqw rgba(255,255,255,.4); }
-.bb-o-enseigne.is-allume .bb-enseigne-texte{ color:#fff2f2; text-shadow:0 0 .4cqw #fff, 0 0 .9cqw #ff5a5a; animation:bb-respire 2.4s ease-in-out infinite; }
-.bb-o-enseigne.is-allume .bb-enseigne-qui{ color:#ffe3e3; }
-.bb-o-enseigne:hover, .bb-o-enseigne:focus-visible{ filter:brightness(1.3); }
+.bb-enseigne-texte{ font:900 .78cqw/1 'Arial Black', Impact, sans-serif; letter-spacing:.07em; color:rgba(225,105,95,.78); text-shadow:0 .04cqw .12cqw rgba(0,0,0,.75); }
+.bb-enseigne-qui{ max-width:92%; margin-top:.16cqw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:700 .52cqw/1.2 system-ui, sans-serif; color:rgba(230,175,165,.72); }
+.bb-o-enseigne.is-allume{
+  background:
+    linear-gradient(155deg, rgba(255,255,255,.26) 0 30%, transparent 31%),
+    radial-gradient(#ff4242, #b5121b 75%);
+  box-shadow:0 0 1.6cqw .35cqw rgba(255,40,40,.62), inset 0 0 .55cqw rgba(255,255,255,.45);
+}
+.bb-o-enseigne.is-allume .bb-enseigne-texte{ color:#fff4f4; text-shadow:0 0 .4cqw #fff, 0 0 .95cqw #ff5a5a; animation:bb-respire 2.4s ease-in-out infinite; }
+.bb-o-enseigne.is-allume .bb-enseigne-qui{ color:#ffe5e5; }
+.bb-o-enseigne:hover, .bb-o-enseigne:focus-visible{ filter:brightness(1.25); }
 @keyframes bb-respire{ 50%{ opacity:.8; } }
 
 /* Tableau à lettres (répertoire des DG) */
@@ -521,57 +587,72 @@ body.zoom-ouvert{ overflow:hidden; }
 .bb-o-lettres span:not(.bb-etiquette){ min-height:.62cqw; font:700 .62cqw/1 'Courier New', monospace; letter-spacing:.12em; color:#e9e7df; text-shadow:0 .05cqw 0 #000; }
 .bb-o-lettres:hover, .bb-o-lettres:focus-visible{ filter:brightness(1.35); }
 
-/* Livre des règlements (cuir rouge, titre en dorure) posé sur une petite tablette du pilier */
+/* Livre des règlements (cuir rouge, dorure nette et lisible) posé sur une petite tablette du pilier */
 .bb-o-livret{
   display:block; padding:0;
-  background:url("reglements-livre.webp?v=3") center / 100% 100% no-repeat; filter:brightness(.78) saturate(.9);
-  box-shadow:.12cqw .3cqw .45cqw rgba(0,0,0,.55);
+  background:url("reglements-livre.webp?v=3") center / 100% 100% no-repeat; filter:brightness(.92) saturate(.98);
+  box-shadow:.14cqw .38cqw .65cqw rgba(0,0,0,.7), -.06cqw .12cqw .2cqw rgba(0,0,0,.45);
 }
 .bb-o-livret b, .bb-o-livret span:not(.bb-etiquette), .bb-o-livret small, .bb-m-livret b, .bb-m-livret span:not(.bb-etiquette), .bb-m-livret small{
-  font-family:'Cinzel', Georgia, serif; font-weight:700; color:#e2bd62; text-shadow:0 .06cqw 0 rgba(60,10,5,.85), 0 -.03cqw 0 rgba(255,235,170,.5);
+  font-family:'Cinzel', Georgia, serif; font-weight:700; color:#f2cf78;
+  text-shadow:0 .07cqw .06cqw rgba(40,5,2,.92), 0 -.03cqw 0 rgba(255,245,195,.65);
 }
 /* Titre du petit livre (mesuré sur l'image) : LNHQ dans l'encadré creux du cuir (28,6 % / 20 %, 43 % × 20,5 %),
-   RÈGLEMENTS dessous sur la largeur de la couverture (entre les filets dorés, ~12 % à 88 %), la saison plus bas.
-   Centrage en flex : un texte trop long déborderait des deux côtés, jamais d'un seul. */
-.bb-o-livret span:not(.bb-etiquette), .bb-m-livret span:not(.bb-etiquette){ position:absolute; left:28.6%; width:43%; top:20.2%; height:20.5%; display:flex; align-items:center; justify-content:center; line-height:1; letter-spacing:.04em; }
-.bb-o-livret b, .bb-m-livret b{ position:absolute; left:14%; right:10%; top:50%; display:flex; justify-content:center; line-height:1; letter-spacing:.04em; white-space:nowrap; }
-.bb-o-livret small, .bb-m-livret small{ position:absolute; left:14%; right:10%; top:63%; display:flex; justify-content:center; line-height:1; letter-spacing:.06em; white-space:nowrap; }
-.bb-o-livret span:not(.bb-etiquette){ font-size:.55cqw; }
-.bb-o-livret b{ font-size:.44cqw; }
-.bb-o-livret small{ font-size:.3cqw; }/* La tablette de bois sous le livre, avec ses deux équerres de laiton */
+   RÈGLEMENTS dessous sur la largeur de la couverture (entre les filets dorés, ~12 % à 88 %), la saison plus bas. */
+.bb-o-livret span:not(.bb-etiquette), .bb-m-livret span:not(.bb-etiquette){ position:absolute; left:28.6%; width:43%; top:20.2%; height:20.5%; display:flex; align-items:center; justify-content:center; line-height:1; letter-spacing:.05em; }
+.bb-o-livret b, .bb-m-livret b{ position:absolute; left:11%; right:9%; top:49.5%; display:flex; justify-content:center; line-height:1; letter-spacing:.03em; white-space:nowrap; }
+.bb-o-livret small, .bb-m-livret small{ position:absolute; left:12%; right:10%; top:63.5%; display:flex; justify-content:center; line-height:1; letter-spacing:.06em; white-space:nowrap; }
+.bb-o-livret span:not(.bb-etiquette){ font-size:.62cqw; }
+.bb-o-livret b{ font-size:.55cqw; }
+.bb-o-livret small{ font-size:.39cqw; }/* La tablette de bois sous le livre, avec ses deux équerres de laiton */
 .bb-o-livret::after{
   content:''; position:absolute; left:-14%; right:-14%; bottom:-.55cqw; height:.55cqw; pointer-events:none;
-  background:linear-gradient(#6a3b1f, #3a1d0c); box-shadow:0 .25cqw .4cqw rgba(0,0,0,.6);
+  background:linear-gradient(#734123, #3a1d0c); box-shadow:0 .28cqw .48cqw rgba(0,0,0,.68), inset 0 .06cqw 0 rgba(255,215,165,.22);
 }
 .bb-o-livret::before{
   content:''; position:absolute; left:4%; right:4%; bottom:-1.25cqw; height:.75cqw; pointer-events:none;
-  background:linear-gradient(to bottom left, #b98a35 0 45%, transparent 46%) left / .7cqw 100% no-repeat,
-             linear-gradient(to bottom right, #b98a35 0 45%, transparent 46%) right / .7cqw 100% no-repeat;
+  background:linear-gradient(to bottom left, #c9993f 0 45%, transparent 46%) left / .7cqw 100% no-repeat,
+             linear-gradient(to bottom right, #c9993f 0 45%, transparent 46%) right / .7cqw 100% no-repeat;
 }
 .bb-livret-clou{ display:none; }
-.bb-o-livret:hover, .bb-o-livret:focus-visible{ filter:brightness(1); scale:1.06; }
-/* Note collée sur la vitre de la porte (inscription) */
+.bb-o-livret:hover, .bb-o-livret:focus-visible{ filter:brightness(1.06); scale:1.06; }
+/* Note collée sur la vitre de la porte (inscription) — perspective 3D alignée sur la porte ouverte + ruban déchiré */
 .bb-o-note{
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.1cqw; text-align:center; rotate:3deg;
-  font-family:var(--main); color:var(--encre); filter:brightness(.9) sepia(.12);
-  background:var(--fibre), linear-gradient(#fbf6ea, #ece0c8); box-shadow:.05cqw .2cqw .3cqw rgba(0,0,0,.35);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.12cqw; text-align:center;
+  transform:perspective(62cqw) rotateY(-21deg) rotateZ(2.5deg); transform-origin:50% 50%;
+  font-family:var(--main); color:#163466; filter:brightness(.94) sepia(.08);
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 45%, rgba(255,246,220,.45), transparent 72%),
+    var(--fibre), linear-gradient(170deg, #fcf7eb, #e8dac0);
+  box-shadow:inset 0 0 0 .05cqw rgba(120,85,45,.2), -.12cqw .24cqw .45cqw rgba(15,6,0,.42);
 }
-.bb-o-note::before, .bb-o-note::after{ content:''; position:absolute; top:-.3cqw; width:1.5cqw; height:.55cqw; background:rgba(238,232,205,.75); box-shadow:0 .03cqw .08cqw rgba(0,0,0,.2); }
-.bb-o-note::before{ left:-.4cqw; rotate:-30deg; } .bb-o-note::after{ right:-.4cqw; rotate:30deg; }
-.bb-o-note b{ font:400 .82cqw/1.1 var(--marqueur); color:var(--rouge); }
-.bb-o-note span{ font:700 .6cqw/1.2 var(--main); }
+.bb-o-note::before, .bb-o-note::after{
+  content:''; position:absolute; top:-.36cqw; width:1.75cqw; height:.6cqw;
+  background:linear-gradient(90deg, rgba(242,235,204,.62), rgba(248,242,216,.84) 50%, rgba(235,226,192,.6));
+  clip-path:polygon(0 8%, 7% 0, 93% 4%, 100% 18%, 94% 52%, 100% 88%, 91% 100%, 6% 96%, 0 82%, 5% 46%);
+  box-shadow:0 .05cqw .12cqw rgba(0,0,0,.28);
+}
+.bb-o-note::before{ left:-.48cqw; rotate:-32deg; } .bb-o-note::after{ right:-.48cqw; rotate:28deg; }
+.bb-o-note b{ font:400 .88cqw/1.08 var(--marqueur); color:#a32118; }
+.bb-o-note span{ font:700 .66cqw/1.18 var(--main); }
 .bb-o-note .fl{ text-decoration:underline; }
-.bb-o-note:hover, .bb-o-note:focus-visible{ filter:none; scale:1.12; }
+.bb-o-note:hover, .bb-o-note:focus-visible{ filter:brightness(1.04); scale:1.1; }
 
-/* Fente à lettres de laiton (soumettre un résultat) */
+/* Fente à lettres de laiton (soumettre un résultat) — perspective 3D alignée sur la porte + rivets */
 .bb-o-fente{
-  display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:.15cqw;
-  background:linear-gradient(180deg, #f2d78b, #b98a35 55%, #8a6420); filter:brightness(.85);
-  box-shadow:0 .1cqw .2cqw rgba(0,0,0,.6), inset 0 0 0 .06cqw rgba(80,55,15,.6);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:.16cqw;
+  transform:perspective(62cqw) rotateY(-21deg) skewY(1.2deg); transform-origin:50% 50%;
+  background:
+    radial-gradient(circle at 6% 50%, #5c3c0e 0 .14cqw, rgba(255,240,180,.6) .16cqw, transparent .24cqw),
+    radial-gradient(circle at 94% 50%, #5c3c0e 0 .14cqw, rgba(255,240,180,.6) .16cqw, transparent .24cqw),
+    repeating-linear-gradient(0deg, rgba(255,245,200,.06) 0 .04cqw, transparent .04cqw .12cqw),
+    linear-gradient(180deg, #ecd183, #b5852f 52%, #7d5718);
+  filter:brightness(.92);
+  box-shadow:0 .16cqw .32cqw rgba(0,0,0,.72), inset 0 .06cqw 0 rgba(255,245,200,.55), inset 0 0 0 .06cqw rgba(70,45,10,.7);
 }
-.bb-fente-trou{ display:block; width:78%; height:28%; border-radius:.2cqw; background:#1a0f06; box-shadow:inset 0 .08cqw .15cqw #000; }
-.bb-o-fente small{ margin-top:.08cqw; font:700 .36cqw 'Cinzel', Georgia, serif; letter-spacing:.08em; color:#4d3410; }
-.bb-o-fente:hover, .bb-o-fente:focus-visible{ filter:brightness(1.15); }
+.bb-fente-trou{ display:block; width:76%; height:26%; border-radius:.18cqw; background:linear-gradient(#090502, #1d1007); box-shadow:inset 0 .1cqw .18cqw #000, 0 .04cqw 0 rgba(255,235,170,.45); }
+.bb-o-fente small{ margin-top:.1cqw; font:700 .44cqw/1 'Cinzel', Georgia, serif; letter-spacing:.07em; color:#2b1904; text-shadow:0 .03cqw 0 rgba(255,240,185,.65); }
+.bb-o-fente:hover, .bb-o-fente:focus-visible{ filter:brightness(1.16); }
 
 /* Médaillons des 32 équipes (lambris) et leur plaque */
 .bb-medailles{ z-index:3; display:grid; grid-template-rows:repeat(2, 1fr); place-items:center; }
@@ -585,9 +666,15 @@ body.zoom-ouvert{ overflow:hidden; }
 .bb-medaille img{ width:62%; height:62%; object-fit:contain; }
 .bb-medaille:hover, .bb-medaille:focus-visible{ z-index:7; scale:1.25; filter:none; }
 .bb-plaque-equipes{
-  z-index:3; display:grid; place-items:center; font:700 .62cqw 'Cinzel', Georgia, serif; letter-spacing:.12em; color:#4d3410;
-  background:linear-gradient(135deg, #8a6a2a, #e6c470 32%, #a47f32 58%, #f0d58b 80%, #8a6a2a); border-radius:.1cqw; filter:brightness(.8);
-  box-shadow:0 .1cqw .25cqw rgba(0,0,0,.6); text-shadow:0 .05cqw 0 rgba(255,236,170,.7);
+  z-index:3; display:grid; place-items:center; font:700 .66cqw 'Cinzel', Georgia, serif; letter-spacing:.12em; color:#2a1804;
+  background:
+    radial-gradient(circle at 3.5% 50%, #5c3c0e 0 .14cqw, rgba(255,240,180,.7) .17cqw, transparent .24cqw),
+    radial-gradient(circle at 96.5% 50%, #5c3c0e 0 .14cqw, rgba(255,240,180,.7) .17cqw, transparent .24cqw),
+    repeating-linear-gradient(0deg, rgba(255,248,210,.06) 0 .04cqw, transparent .04cqw .12cqw),
+    linear-gradient(135deg, #8a6a2a, #ebca75 30%, #a88234 56%, #f2d88f 80%, #846324);
+  border-radius:.12cqw; filter:brightness(.92);
+  box-shadow:0 .16cqw .35cqw rgba(0,0,0,.7), inset 0 .05cqw 0 rgba(255,246,205,.65), inset 0 0 0 .06cqw rgba(70,45,10,.6);
+  text-shadow:0 .05cqw 0 rgba(255,242,188,.82);
 }
 
 /* ---------- Téléphone : les mêmes objets ---------- */
@@ -694,14 +781,16 @@ body.zoom-ouvert{ overflow:hidden; }
 .bb-equipes-eq:hover .bb-medaille, .bb-equipes-eq:focus-visible .bb-medaille{ scale:1.12; }
 
 /* =========================================================================
-   Recherche globale : loupe de laiton + fiche de recherche
+   Recherche globale : médaillon laiton brossé et verre fumé + fiche de recherche
    ========================================================================= */
 .bb-loupe{
-  position:fixed; top:10px; right:16px; z-index:120; width:46px; height:46px; display:grid; place-items:center; border:0; border-radius:50%; cursor:pointer; color:#3b2a0c;
-  background:radial-gradient(circle at 35% 30%, #fff6cf 0 12%, #e0b24a 40%, #8a6216 82%); box-shadow:3px 6px 10px rgba(0,0,0,.5);
+  position:fixed; top:10px; right:16px; z-index:120; width:44px; height:44px; display:grid; place-items:center; border:0; border-radius:50%; cursor:pointer; color:#f2cf78;
+  background:radial-gradient(circle at 35% 30%, #2c1e12, #120a05 76%);
+  box-shadow:inset 0 0 0 2.5px #b98a35, inset 0 1px 4px rgba(255,235,175,.35), 0 4px 12px rgba(0,0,0,.65);
+  transition:filter .18s, scale .18s, box-shadow .18s;
 }
-.bb-loupe svg{ width:24px; height:24px; }
-.bb-loupe:hover{ filter:brightness(1.1); }
+.bb-loupe svg{ width:21px; height:21px; filter:drop-shadow(0 1px 2px rgba(0,0,0,.7)); }
+.bb-loupe:hover{ filter:brightness(1.18); scale:1.05; box-shadow:inset 0 0 0 2.5px #f0cf78, 0 0 12px rgba(255,190,90,.35), 0 4px 12px rgba(0,0,0,.7); }
 .bb-loupe:focus-visible{ outline:3px solid #fff; outline-offset:3px; }
 body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
 .bb-cherche{ width:min(560px, calc(100vw - 24px)); max-height:calc(100dvh - 40px); padding:0; border:0; background:none; overflow:visible; margin-top:max(40px, 8vh); }
@@ -762,10 +851,11 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
   border-radius:0; box-sizing:border-box; align-items:stretch; gap:.8cqw;
   padding:max(3.4cqw, calc((56.25cqw - 100dvh) / 2 + 1.2cqw)) max(2.4cqw, calc((100cqw - 100vw) / 2 + 1.6cqw)) 2.6cqw;   /* le haut de la photo peut aussi dépasser (fenêtre plus large que 16:9) */
   background:
-    linear-gradient(180deg, rgba(0,0,0,.55), transparent 18%, transparent 82%, rgba(0,0,0,.6)),
-    repeating-linear-gradient(90deg, transparent 0 24.6cqw, rgba(0,0,0,.35) 24.6cqw 24.8cqw, rgba(255,220,180,.06) 24.8cqw 25cqw),
-    linear-gradient(90deg, #2b1309, #4a2414 30%, #3b1b0e 70%, #2a1208);
-  box-shadow:inset 0 -.5cqw .6cqw -.3cqw rgba(0,0,0,.6);
+    linear-gradient(180deg, rgba(0,0,0,.58), transparent 20%, transparent 80%, rgba(0,0,0,.72)),
+    repeating-linear-gradient(90deg, transparent 0 24.6cqw, rgba(0,0,0,.38) 24.6cqw 24.8cqw, rgba(255,215,170,.06) 24.8cqw 25cqw),
+    repeating-linear-gradient(90deg, rgba(255,200,140,.025) 0 .35cqw, transparent .35cqw .9cqw),
+    linear-gradient(90deg, #251007, #411f10 30%, #34170b 70%, #220e06);
+  box-shadow:inset 0 -.6cqw .7cqw -.3cqw rgba(0,0,0,.75), inset 0 -.12cqw 0 rgba(255,200,140,.14);
   text-shadow:none; font-size:0;
 }
 /* Bouton fixe à gauche de l'écran (tous les résultats) : un petit module DEL du même panneau — même grille de
@@ -871,12 +961,13 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
 .bb-ruban-del .bb-ruban-item.is-dispo{ color:#9ed49a; text-shadow:0 0 .25cqw rgba(120,220,120,.45); }
 .bb-ruban-del .bb-ruban-item.is-dispo b{ color:#c9f0b8; }
 
-/* Fiches du marché (les 4 feuilles du bas du babillard) */
+/* Fiches du marché (les 4 feuilles du bas du babillard — format discret conservé, tampons encre SVG nets) */
 .mc{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3cqi; height:100%; padding:10cqi 6cqi 6cqi; box-sizing:border-box; text-align:center; }
-.mc-surtitre{ font:400 7cqi var(--machine); letter-spacing:.14em; text-transform:uppercase; color:#7a6a5c; }
-.mc-ico{ font-size:20cqi; line-height:1; filter:saturate(.75) drop-shadow(0 .6cqi .4cqi rgba(0,0,0,.2)); }
-.mc-titre{ font:400 13cqi/1.05 var(--marqueur); color:var(--encre); }
-.mc-texte{ font:700 8.5cqi/1.25 var(--main); color:#5a5047; }
+.mc-surtitre{ font:400 7cqi var(--machine); letter-spacing:.14em; text-transform:uppercase; color:#6d5c4e; }
+.mc-ico{ width:24cqi; height:24cqi; display:grid; place-items:center; color:#23395d; opacity:.86; mix-blend-mode:multiply; }
+.mc-ico svg{ width:100%; height:100%; display:block; }
+.mc-titre{ font:400 13cqi/1.05 var(--marqueur); color:#183360; }
+.mc-texte{ font:700 8.5cqi/1.25 var(--main); color:#4f443b; }
 /* Logos dans le panneau DEL : un peu atténués, comme affichés par les diodes. */
 .bb-ruban-eq{ display:inline-flex; align-items:center; gap:.35em; }
 .bb-ruban-eq img{ height:1.35em; width:auto; filter:saturate(.85) brightness(.92) drop-shadow(0 0 .12em rgba(255,170,80,.35)); }
@@ -993,20 +1084,28 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
 .bb-m-recrute-nb{ flex-basis:auto; margin-right:4px; }
 .bb-m-recrute-eqs img{ width:22px; height:22px; }
 .bb-m-recrute-fl{ font-size:13.5px; }
-/* Avis de la ligue : feuille de papier collée au ruban adhésif sur la brique du pilier (titre et date du dernier avis). */
+/* Avis de la ligue : feuille de papier collée au ruban-cache déchiré sur la brique du pilier (éclairée par la lampe au-dessus). */
 .bb-o-avis{
-  display:flex; flex-direction:column; align-items:center; gap:.18cqw; padding:.55cqw .4cqw .4cqw; rotate:-1.6deg; text-align:center; overflow:visible;
-  background:var(--fibre, none), linear-gradient(172deg, #f7efdc, #e6d6b8); color:#2a2420;
-  box-shadow:.08cqw .25cqw .45cqw rgba(0,0,0,.55), inset 0 0 .6cqw rgba(120,90,50,.18);
-  border-top:.22cqw solid #b3261e;
+  display:flex; flex-direction:column; align-items:center; gap:.18cqw; padding:.55cqw .42cqw .42cqw; rotate:-1.6deg; text-align:center; overflow:visible;
+  background:
+    radial-gradient(ellipse 95% 42% at 50% 0, rgba(255,226,155,.42), transparent 72%),
+    var(--fibre, none), linear-gradient(172deg, #f8f0dc, #e3d1b0);
+  color:#1c1713;
+  box-shadow:inset 0 .06cqw 0 rgba(255,250,235,.65), .12cqw .34cqw .6cqw rgba(0,0,0,.68), inset 0 0 .6cqw rgba(120,90,50,.18);
+  border-top:.24cqw solid #a82018;
 }
-.bb-o-avis .bb-avis-ruban{ position:absolute; top:-.42cqw; width:2.1cqw; height:.75cqw; background:rgba(236,228,200,.78); box-shadow:0 .04cqw .1cqw rgba(0,0,0,.25); }
-.bb-o-avis .bb-avis-ruban.g{ left:-.55cqw; rotate:-32deg; }
-.bb-o-avis .bb-avis-ruban.d{ right:-.55cqw; rotate:28deg; }
-.bb-o-avis .bb-avis-tete{ font:900 1.05cqw/1 'Playfair Display', Georgia, serif; letter-spacing:.14em; color:#b3261e; }
-.bb-o-avis .bb-avis-sous{ margin-top:-.12cqw; padding-bottom:.25cqw; width:100%; border-bottom:.06cqw solid rgba(42,36,32,.55); font:italic 400 .52cqw/1 'Playfair Display', Georgia, serif; }
-.bb-o-avis .bb-avis-titre{ flex:1; display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden; padding-top:.2cqw; font:400 .74cqw/1.22 'Special Elite', 'Courier New', monospace; text-transform:uppercase; }
-.bb-o-avis .bb-avis-date{ font:700 .48cqw/1 system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#b3261e; }
+.bb-o-avis .bb-avis-ruban{
+  position:absolute; top:-.44cqw; width:2.2cqw; height:.78cqw;
+  background:linear-gradient(90deg, rgba(240,232,200,.62), rgba(248,242,216,.86) 50%, rgba(232,223,188,.6));
+  clip-path:polygon(0 10%, 7% 0, 93% 5%, 100% 20%, 94% 55%, 100% 88%, 92% 100%, 6% 95%, 0 80%, 5% 45%);
+  box-shadow:0 .05cqw .14cqw rgba(0,0,0,.32);
+}
+.bb-o-avis .bb-avis-ruban.g{ left:-.58cqw; rotate:-32deg; }
+.bb-o-avis .bb-avis-ruban.d{ right:-.58cqw; rotate:28deg; }
+.bb-o-avis .bb-avis-tete{ font:900 1.08cqw/1 'Playfair Display', Georgia, serif; letter-spacing:.14em; color:#a82018; }
+.bb-o-avis .bb-avis-sous{ margin-top:-.1cqw; padding-bottom:.25cqw; width:100%; border-bottom:.06cqw solid rgba(35,28,22,.6); font:italic 600 .55cqw/1 'Playfair Display', Georgia, serif; color:#3d332a; }
+.bb-o-avis .bb-avis-titre{ flex:1; display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden; padding-top:.22cqw; font:700 .78cqw/1.22 'Special Elite', 'Courier New', monospace; text-transform:uppercase; color:#1a1511; }
+.bb-o-avis .bb-avis-date{ font:800 .54cqw/1 system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#a82018; }
 .bb-o-avis:hover, .bb-o-avis:focus-visible{ rotate:0deg; scale:1.05; z-index:5; }
 /* Téléphone : feuille « Avis de la ligue » (annonces officielles), à part de la Gazette. */
 .bb-m-avis{

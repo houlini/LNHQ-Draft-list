@@ -317,16 +317,27 @@
   });
   pRes.then(res => remplir('classement', () => domClassement(R.classement(res, CODES), Object.keys(res).length)));
   pJours.then(jours => remplir('calendrier', () => domCalendrier(jours)));
-  // Fiches du marché : en-tête, pictogramme, ce qu'on y trouve.
-  const MARCHE = {
-    agents: ['🏒', 'Agents libres', 'Joueurs autonomes et leurs demandes'],
-    encheres: ['🔨', 'Enchères', 'Mises en cours et historique'],
-    repechage: ['📋', 'Repêchage', 'L’ordre, ronde par ronde'],
-    masse: ['💰', 'Masse salariale', 'Plafond, plancher, espace'],
+  // Fiches du marché : en-tête, tampon encre SVG discret (au lieu d'émojis), ce qu'on y trouve.
+  const MARCHE_SVG = {
+    // Bâtons croisés + rondelle
+    agents: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l14 19c1.2 1.6 3.5 1.8 5 .6"/><path d="M25 5L11 24c-1.2 1.6-3.5 1.8-5 .6"/><ellipse cx="16" cy="25.5" rx="3.4" ry="1.5" fill="currentColor" stroke="none"/></svg>',
+    // Marteau d'enchère + bloc
+    encheres: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6l7 7-3.5 3.5-7-7z"/><path d="M15.5 16.5L8 24"/><path d="M18 24h9"/><path d="M16 27h11"/></svg>',
+    // Planchette / liste de repêchage numérotée
+    repechage: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6" width="18" height="22" rx="2"/><path d="M12 6V4.5a1.5 1.5 0 0 1 1.5-1.5h5A1.5 1.5 0 0 1 20 4.5V6"/><path d="M11 13h10M11 18h10M11 23h6"/></svg>',
+    // Symbole monétaire encerclé (tampon masse salariale)
+    masse: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="11"/><path d="M16 9v14"/><path d="M19.5 12.5c0-1.4-1.5-2.3-3.5-2.3s-3.5.9-3.5 2.3 1.4 2.1 3.5 2.5 3.5 1.1 3.5 2.6-1.5 2.4-3.5 2.4-3.5-.9-3.5-2.3"/></svg>',
   };
-  Object.entries(MARCHE).forEach(([id, [ico, titre, texte]]) => remplir(id, () => {
-    const d = el('span', 'mc');
-    d.append(el('span', 'mc-surtitre', 'Le marché'), el('span', 'mc-ico', ico), el('b', 'mc-titre', titre), el('span', 'mc-texte', texte));
+  const MARCHE = {
+    agents: ['Agents libres', 'Joueurs autonomes et leurs demandes'],
+    encheres: ['Enchères', 'Mises en cours et historique'],
+    repechage: ['Repêchage', 'L’ordre, ronde par ronde'],
+    masse: ['Masse salariale', 'Plafond, plancher, espace'],
+  };
+  Object.entries(MARCHE).forEach(([id, [titre, texte]]) => remplir(id, () => {
+    const d = el('span', 'mc'), ic = el('span', 'mc-ico');
+    ic.innerHTML = MARCHE_SVG[id] || '';
+    d.append(el('span', 'mc-surtitre', 'Le marché'), ic, el('b', 'mc-titre', titre), el('span', 'mc-texte', texte));
     return d;
   }));
   pStats.then(stats => remplir('meneurs', () => domMeneurs(stats)));
