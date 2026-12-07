@@ -322,10 +322,10 @@
   }
 
   /* =========================================================================
-     CALENDRIER : calendrier mural à spirale (vue Périodes par défaut / Mois / Semaines),
+     CALENDRIER : calendrier mural à spirale (vue Semaines par défaut / Périodes / Mois),
      choix d'équipe, encadré du 2e gardien, soumission d'un résultat.
-     Adresse : #calendrier?equipe=MTL&vue=periodes&periode=5 | &vue=semaines&semaine=2026-12-07
-               | &vue=mois&mois=2026-12&jour=2026-12-05 (sans vue : semaine → Semaines, mois/jour → Mois)
+     Adresse : #calendrier?equipe=MTL&vue=semaines&semaine=2026-12-07 | &vue=periodes&periode=5
+               | &vue=mois&mois=2026-12&jour=2026-12-05 (sans vue : periode → Périodes, mois/jour → Mois)
      ========================================================================= */
   let calNettoyer = null, calGen = 0;
   const MOIS = B.MOIS;
@@ -366,9 +366,9 @@
     const pv = params.get('vue');
     const etat = {
       equipe: codeValide(params.get('equipe')),
-      // Vue par défaut : les périodes. Les anciens liens (semaine=…, mois=…, jour=…) gardent leur vue.
-      vue: ['periodes', 'mois', 'semaines'].includes(pv) ? pv
-        : params.has('semaine') ? 'semaines' : (params.has('mois') || params.has('jour')) ? 'mois' : 'periodes',
+      // Vue par défaut : les semaines. Les liens explicites (periode=…, mois=…, jour=…) gardent leur vue.
+      vue: ['semaines', 'periodes', 'mois'].includes(pv) ? pv
+        : params.has('periode') ? 'periodes' : (params.has('mois') || params.has('jour')) ? 'mois' : 'semaines',
       periode: /^\d+$/.test(params.get('periode') || '') ? Number(params.get('periode')) : 0,
       semaine: params.get('semaine') || '',
       mois: /^\d{4}-\d{2}$/.test(params.get('mois') || '') ? params.get('mois') : '',
@@ -393,7 +393,7 @@
     btnEq.setAttribute('aria-haspopup', 'dialog');
     const vues = el('div', 'bbsa-vues');
     vues.setAttribute('role', 'group'); vues.setAttribute('aria-label', 'Affichage du calendrier');
-    [['periodes', 'Périodes'], ['mois', 'Mois'], ['semaines', 'Semaines']].forEach(([k, l]) => vues.append(bouton('', l, 'vue-' + k, () => {
+    [['semaines', 'Semaines'], ['periodes', 'Périodes'], ['mois', 'Mois']].forEach(([k, l]) => vues.append(bouton('', l, 'vue-' + k, () => {
       if(etat.vue === k) return;
       etat.vue = k; maj();
     })));
