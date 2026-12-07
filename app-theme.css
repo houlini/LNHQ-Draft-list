@@ -26,14 +26,15 @@
   --app-texte:#e9ecef;
   --app-doux:#adb5bd;
   --app-pale:#868e96;              /* seulement pour les étiquettes, jamais pour un chiffre important */
-  /* Couleurs */
+  /* Couleurs — identité LNHQ nuit d'aréna + orange du logo */
   --app-accent:#f85000;            /* orange du logo LNHQ : onglet actif, bouton principal */
-  --app-accent-texte:#111;         /* texte posé sur l'orange (blanc sur #f85000 = 3,3:1, trop faible) */
-  --app-accent-doux:rgba(248,80,0,.14);
-  --app-lien:#74c0fc;
-  --app-vert:#8ce99a;  --app-vert-fond:rgba(64,192,87,.16);
+  --app-accent-fonce:#d94300;      /* orange soutenu (dégradés, survol) */
+  --app-accent-texte:#ffffff;      /* texte blanc net sur l'orange soutenu */
+  --app-accent-doux:rgba(248,80,0,.15);
+  --app-lien:#ff8547;              /* orange clair pour les liens sur fond sombre */
+  --app-vert:#69db7c;  --app-vert-fond:rgba(64,192,87,.16);
   --app-rouge:#ff8787; --app-rouge-fond:rgba(250,82,82,.16);
-  --app-jaune:#ffa66b;      /* orange pâle (titres secondaires, avertissements) : le logo est orange, pas jaune */
+  --app-jaune:#ff9c5a;             /* orange pâle (jamais jaune) */
   --app-equipe:var(--ce-couleur, var(--app-accent));   /* couleur de l'équipe du DG quand on la connaît */
   /* Typo — plus gros que le Dépistage (qui est en 10-13 px) */
   --app-titre:'Oswald', 'Arial Narrow', sans-serif;    /* titres : 500, MAJUSCULES */

@@ -705,13 +705,13 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .app:has(.bu-scene[hidden]) > .ce-bande .ce-seg button{ color:#fff; }
 .ce-chargement{ min-height:60vh; display:grid; place-items:center; font:600 18px 'Saira', system-ui, sans-serif; letter-spacing:.04em; color:#dbe4ef; }
 /* Choix d'équipe : même style que les écrans du bureau (carte claire, tuiles de logos). */
-.ce-modal{ background:#f4f7fb; color:#132032; border-radius:18px; box-shadow:0 0 0 10px #0b0f15, 0 0 0 11px #2b333e, 0 40px 90px rgba(0,0,0,.7); }
-.ce-modal::backdrop{ background:rgba(4,8,14,.6); backdrop-filter:blur(4px); }
-.ce-modal h2{ padding:22px 22px 4px; font:800 26px/1.1 'Saira Condensed', sans-serif; letter-spacing:.05em; color:#132032; }
-.ce-modal p{ padding:0 22px 12px; font:400 14px 'Saira', sans-serif; color:#5a6a7e; }
+.ce-modal{ background:#0b111a; color:#e9ecef; border:1px solid rgba(255,255,255,0.12); border-radius:18px; box-shadow:0 32px 80px rgba(0,0,0,.78); }
+.ce-modal::backdrop{ background:rgba(4,8,14,.72); backdrop-filter:blur(5px); }
+.ce-modal h2{ padding:22px 22px 4px; font:600 24px/1.1 'Oswald', sans-serif; text-transform:uppercase; letter-spacing:.04em; color:#f1f3f5; }
+.ce-modal p{ padding:0 22px 12px; font:400 14px 'IBM Plex Sans', sans-serif; color:#adb5bd; }
 .ce-modal-grille{ padding:8px 22px 24px; }
-.ce-modal-grille button{ border:0; border-radius:12px; background:#fff; box-shadow:0 0 0 1px #dde4ec; font:600 12.5px 'Saira', sans-serif; color:#132032; }
-.ce-modal-grille button:hover, .ce-modal-grille button:focus-visible{ background:#e6f0ff; box-shadow:0 0 0 2px #0b5fd6; transform:translateY(-2px); outline:none; }
+.ce-modal-grille button{ border:0; border-radius:12px; background:rgba(255,255,255,0.05); box-shadow:0 0 0 1px rgba(255,255,255,0.1); font:600 12.5px 'IBM Plex Sans', sans-serif; color:#e9ecef; }
+.ce-modal-grille button:hover, .ce-modal-grille button:focus-visible{ background:rgba(248,80,0,0.18); box-shadow:0 0 0 2px #f85000; transform:translateY(-2px); outline:none; }
 
 /* ---------- Zones : survol = l'objet s'illumine + étiquette ---------- */
 /* Pas de cadre : une copie de la photo, plus lumineuse et fondue sur les bords, se pose sur l'objet
@@ -869,7 +869,7 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .men-liste li b{ font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .men-liste li small{ grid-column:1; font-size:0.56cqw; color:#909aa5; }
 .men-liste li .pts{ grid-row:1 / span 2; grid-column:2; align-self:center; font:500 1.05cqw 'Orbitron', monospace; color:#ffb000; }
-.men-liste li:first-child .pts{ color:#ffd43b; text-shadow:0 0 0.4cqw rgba(255,212,59,0.6); }
+.men-liste li:first-child .pts{ color:#ff7a33; text-shadow:0 0 0.4cqw rgba(248,80,0,0.6); }
 .men-sous{ padding:0.35cqw 0.6cqw 0; font:700 0.55cqw 'IBM Plex Sans', sans-serif; letter-spacing:0.1em; text-transform:uppercase; color:#909aa5; }
 .men-liste li > img{ grid-row:1 / span 2; width:1.1cqw; height:1.1cqw; object-fit:contain; align-self:center; }
 .men-liste.logos li{ grid-template-columns:1.1cqw 1fr auto; }
@@ -905,11 +905,11 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .men-table td:nth-child(3){ width:15%; }
 .men-table td:last-child{ width:22%; padding-right:0.32cqw; }
 .men-rg{ display:inline-block; min-width:0.65cqw; margin-right:0.12cqw; font:700 0.45cqw 'IBM Plex Sans', sans-serif; color:#7e8b99; text-align:right; }
-.men-rg.is-1{ color:#ffd43b; }
+.men-rg.is-1{ color:#ff7a33; }
 .men-nm{ font-weight:600; color:#f1f5f9; }
 .men-table tr.is-top .men-nm{ color:#fff; }
-.men-table td.pts{ font:600 0.58cqw 'Orbitron', monospace; color:#ffb000; }
-.men-table tr.is-top td.pts{ color:#ffd43b; text-shadow:0 0 0.4cqw rgba(255,212,59,0.55); }
+.men-table td.pts{ font:600 0.58cqw 'Orbitron', monospace; color:#ff8547; }
+.men-table tr.is-top td.pts{ color:#ff6b22; text-shadow:0 0 0.4cqw rgba(248,80,0,0.55); }
 .men-table td img{ width:0.78cqw; height:0.78cqw; object-fit:contain; vertical-align:-0.16cqw; margin-right:0.16cqw; }
 .men-table tr.sep td{
   padding:0.2cqw 0.1cqw 0.16cqw; font:700 0.43cqw 'IBM Plex Sans', sans-serif; letter-spacing:0.07em; text-transform:uppercase;
@@ -1022,7 +1022,7 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
    l'écran (format de la vitre) est déformé en perspective par JS pour épouser ses 4 coins. */
 .bu-tablette .bu-ecran{ inset:auto; left:0; top:0; width:12cqw; height:7.4cqw; transform-origin:0 0; border-radius:0.2cqw; display:flex; flex-direction:column; }
 .bu-tablette .bu-ecran::after{ content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(112deg, rgba(255,255,255,0.1), rgba(255,255,255,0.02) 38%, transparent 38.5%); }
-.dep-tete{ display:flex; justify-content:space-between; align-items:baseline; padding:0.25cqw 0.5cqw; background:rgba(0,0,0,0.45); font:600 0.58cqw 'Oswald', sans-serif; letter-spacing:0.1em; text-transform:uppercase; color:#ffb000; }
+.dep-tete{ display:flex; justify-content:space-between; align-items:baseline; padding:0.25cqw 0.5cqw; background:rgba(0,0,0,0.45); font:600 0.58cqw 'Oswald', sans-serif; letter-spacing:0.1em; text-transform:uppercase; color:#ff6b22; }
 .dep-tete small{ font:500 0.5cqw 'IBM Plex Sans', sans-serif; letter-spacing:0; text-transform:none; color:#adb5bd; }
 .dep-adv{ display:grid; grid-template-columns:2.1cqw 1fr; gap:0 0.45cqw; align-items:center; padding:0.3cqw 0.5cqw 0.15cqw; }
 .dep-adv img{ grid-row:1 / span 2; width:2.1cqw; height:2.1cqw; object-fit:contain; filter:drop-shadow(0 0.1cqw 0.2cqw rgba(0,0,0,0.6)); }
@@ -1046,7 +1046,7 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .dep-pied{ flex:none; display:flex; justify-content:space-between; gap:0.3cqw; padding:0.12cqw 0.5cqw 0.3cqw; font:600 0.46cqw 'IBM Plex Sans', sans-serif; white-space:nowrap; overflow:hidden; }
 .dep-pied .force{ color:#8ce99a; } .dep-pied .faible{ color:#ff8787; }
 .pla-anneau{ flex:none; width:6.2cqw; height:6.2cqw; border-radius:50%; display:grid; place-items:center;
-  background:radial-gradient(closest-side, #0b1018 74%, transparent 75% 100%), conic-gradient(var(--c, #ffb000) calc(var(--p, 0) * 1%), rgba(255,255,255,0.12) 0); }
+  background:radial-gradient(closest-side, #0b1018 74%, transparent 75% 100%), conic-gradient(var(--c, #f85000) calc(var(--p, 0) * 1%), rgba(255,255,255,0.12) 0); }
 .pla-anneau span{ text-align:center; font:600 0.95cqw 'Oswald', sans-serif; line-height:1.05; }
 .pla-anneau small{ display:block; font:400 0.52cqw 'IBM Plex Sans', sans-serif; color:#adb5bd; }
 .pla-txt{ min-width:0; font-size:0.62cqw; line-height:1.4; color:#ced4da; }
@@ -1231,36 +1231,40 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .bu-zoom-objet.is-cellulaire{ width:min(430px, 96vw); background:linear-gradient(170deg, color-mix(in srgb, var(--ce-couleur) 45%, #0b0d12), #0b0d12 60%); color:#fff; border:12px solid #0b0c0e; border-radius:44px; }
 .bu-zoom-objet.is-cellulaire .bu-zoom-corps{ padding:26px 16px; }
 .bu-zoom-objet.is-cartable, .bu-zoom-objet.is-effectif{ background:linear-gradient(90deg, #f4f1e8 0 49.6%, #c9c3b5 49.6% 50.4%, #f4f1e8 50.4%); border:14px solid #1d2b4f; color:#1a2533; }
-.bu-zoom-objet.is-resultats, .bu-zoom-objet.is-meneurs, .bu-zoom-objet.is-depistage{ background:#060a10; color:#e9ecef; border:16px solid #0a0b0d; border-radius:12px; }
-.bu-zoom-objet.is-depistage{ border-width:22px; border-radius:30px; }
+.bu-zoom-objet.is-resultats, .bu-zoom-objet.is-meneurs, .bu-zoom-objet.is-depistage{ background:radial-gradient(110% 45% at 50% 0, rgba(248,80,0,0.11), transparent 65%), #060a10; color:#e9ecef; border:16px solid #0a0b0d; border-radius:14px; }
+.bu-zoom-objet.is-depistage{ border-width:18px; border-radius:26px; }
 .bu-zoom-objet.is-fiche{ width:min(640px, 96vw); background:var(--surface); color:var(--ink); }
-.bu-zoom-objet.is-resultats .ce-carte, .bu-zoom-objet.is-meneurs .ce-carte, .bu-zoom-objet.is-depistage .ce-carte{ background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.12); color:inherit; }
-/* Dépistage (zoom) : choix de l'adversaire, duel, comparaison nous / eux */
+.bu-zoom-objet.is-resultats .ce-carte, .bu-zoom-objet.is-meneurs .ce-carte, .bu-zoom-objet.is-depistage .ce-carte{ background:rgba(17,24,36,0.82); border:1px solid rgba(255,255,255,0.09); border-radius:14px; color:inherit; }
+/* Dépistage (zoom) : en-tête broadcast, choix de l'adversaire orange LNHQ, duel, comparaison nous / eux */
+.is-depistage .bu-zoom-titre, .is-meneurs .bu-zoom-titre, .is-resultats .bu-zoom-titre{
+  padding-bottom:12px; margin-bottom:14px; border-bottom:1px solid rgba(255,255,255,0.1);
+}
 .dep-choix{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
-.dep-choix button{ display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; border:1px solid rgba(255,255,255,0.2); background:transparent; color:inherit; font:600 13px 'IBM Plex Sans', sans-serif; cursor:pointer; }
+.dep-choix button{ display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; border:1px solid rgba(255,255,255,0.16); background:rgba(255,255,255,0.04); color:inherit; font:600 13px 'IBM Plex Sans', sans-serif; cursor:pointer; transition:background .15s, border-color .15s; }
+.dep-choix button:hover{ background:rgba(255,255,255,0.1); border-color:rgba(248,80,0,0.5); }
 .dep-choix button img{ width:22px; height:22px; object-fit:contain; }
-.dep-choix button.actif{ background:#ffb000; border-color:#ffb000; color:#111; }
-.dep-autre{ padding:6px 10px; border-radius:999px; border:1px solid rgba(255,255,255,0.2); background:#0d1117; color:inherit; font:600 13px 'IBM Plex Sans', sans-serif; cursor:pointer; max-width:220px; }
-.dep-autre.actif{ background:#ffb000; border-color:#ffb000; color:#111; }
+.dep-choix button.actif{ background:linear-gradient(135deg, #f85000, #d94300); border-color:#f85000; color:#fff; box-shadow:0 3px 12px rgba(248,80,0,0.38); }
+.dep-autre{ padding:6px 10px; border-radius:999px; border:1px solid rgba(255,255,255,0.18); background:#0d131d; color:inherit; font:600 13px 'IBM Plex Sans', sans-serif; cursor:pointer; max-width:220px; }
+.dep-autre.actif{ background:linear-gradient(135deg, #f85000, #d94300); border-color:#f85000; color:#fff; }
 .dep-duel{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:16px; margin-bottom:18px; text-align:center; }
 .dep-duel img{ width:84px; height:84px; object-fit:contain; }
 .dep-duel b{ display:block; font:500 22px 'Oswald', sans-serif; text-transform:uppercase; }
 .dep-duel small{ color:#adb5bd; }
-.dep-duel > span{ font:600 14px 'Oswald', sans-serif; letter-spacing:0.08em; text-transform:uppercase; color:#ffd43b; }
+.dep-duel > span{ font:600 14px 'Oswald', sans-serif; letter-spacing:0.08em; text-transform:uppercase; color:#ff6b22; }
 /* Rapport de dépistage : compact, en tableau de bord (stats | forces, clés, tendance ; matchups | plan ; joueurs). */
-.is-depistage .dep-choix{ margin-bottom:10px; }
-.is-depistage .dep-duel{ grid-template-columns:auto 1fr auto 1fr auto; gap:12px; margin-bottom:12px; padding:8px 14px; border-radius:10px; background:rgba(255,255,255,0.05); text-align:left; }
-.is-depistage .dep-duel img{ width:44px; height:44px; }
+.is-depistage .dep-choix{ margin-bottom:12px; }
+.is-depistage .dep-duel{ grid-template-columns:auto 1fr auto 1fr auto; gap:12px; margin-bottom:14px; padding:10px 16px; border-radius:14px; border:1px solid rgba(255,255,255,0.09); background:linear-gradient(90deg, color-mix(in srgb, var(--ce-couleur) 28%, #0d131d), rgba(15,21,31,0.92) 50%, rgba(248,80,0,0.14)); text-align:left; }
+.is-depistage .dep-duel img{ width:46px; height:46px; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.45)); }
 .is-depistage .dep-duel b{ font-size:18px; line-height:1.1; }
 .dep-duel-nom{ min-width:0; }
 .is-depistage .dep-duel-nom:last-of-type{ text-align:right; }
-.is-depistage .dep-duel > span{ text-align:center; font-size:12px; }
+.is-depistage .dep-duel > span{ text-align:center; font-size:12px; padding:3px 9px; border-radius:999px; background:rgba(248,80,0,0.16); border:1px solid rgba(248,80,0,0.35); color:#ff8547; }
 .dz-grille{ display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr); gap:12px; margin-bottom:12px; align-items:start; }
 .dz-grille-2{ grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); }
 .dz-grille-3{ grid-template-columns:minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); }
 .dz-cote{ display:grid; gap:12px; }
-.is-depistage .dz-carte{ padding:12px 14px; }
-.dz-carte h3{ display:flex; align-items:baseline; gap:8px; margin:0 0 8px; font-size:14px; }
+.is-depistage .dz-carte{ padding:14px 16px; }
+.dz-carte h3{ display:flex; align-items:baseline; gap:8px; margin:0 0 10px; padding-left:9px; border-left:3px solid #f85000; font-size:14px; letter-spacing:0.04em; text-transform:uppercase; }
 .dz-carte h3 small{ margin-left:auto; font:400 11px 'IBM Plex Sans', sans-serif; letter-spacing:0; text-transform:none; color:#868e96; }
 .dz-carte .ce-vide{ margin:0; font-size:13px; }
 .dz-carte .z-table{ font-size:12.5px; }
@@ -1340,7 +1344,7 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .z-table th:first-child, .z-table td:first-child{ text-align:left; }
 .z-table td:first-child{ display:flex; align-items:center; gap:8px; }
 .z-table img{ width:24px; height:24px; object-fit:contain; }
-.z-table td.fort{ font-family:'Orbitron', monospace; color:#ffb000; }
+.z-table td.fort{ font-family:'Orbitron', monospace; color:#ff7a33; }
 .z-table tr.moi td{ background:color-mix(in srgb, var(--ce-couleur) 35%, transparent); }
 .z-defile{ overflow-x:auto; }
 .z-lien{ display:inline-block; margin-top:14px; font-weight:700; color:inherit; }
@@ -1520,7 +1524,7 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 /* Console (zoom) : menu de jeu */
 .jeu-tuiles{ display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:14px; }
 .jeu-tuile{ position:relative; display:flex; flex-direction:column; gap:8px; padding:14px; border-radius:14px; border:2px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.06); color:#fff; text-align:left; cursor:pointer; font:inherit; transition:transform .15s, border-color .15s; }
-.jeu-tuile:hover, .jeu-tuile:focus-visible{ transform:scale(1.04); border-color:#4dabf7; box-shadow:0 0 24px rgba(77,171,247,0.45); outline:none; }
+.jeu-tuile:hover, .jeu-tuile:focus-visible{ transform:scale(1.04); border-color:#f85000; box-shadow:0 0 24px rgba(248,80,0,0.45); outline:none; }
 .jeu-tuile .logos{ display:flex; align-items:center; gap:8px; font:500 18px 'Oswald', sans-serif; }
 .jeu-tuile img{ width:42px; height:42px; object-fit:contain; }
 .jeu-tuile small{ opacity:0.75; }

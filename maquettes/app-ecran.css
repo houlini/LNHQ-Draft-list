@@ -643,9 +643,11 @@ body:where(.theme-app){ color:var(--app-texte); }
 .theme-app .bbl-tv-carte-detail{ font-size:14px; }
 .theme-app .bbl-tv-badge{ font-size:12px; }
 
-/* ---------- 3. Chrome de la page ---------- */
-/* Plus de décor du bureau : fond nuit uni, pas de photo floue, de lampes ni d'ombre de cadre. */
-.theme-app .bb-zoom, .theme-app.dans-cadre .bb-zoom{ border:0; background:var(--app-fond); color:var(--app-texte); font:400 var(--app-t-base)/1.45 var(--app-ui); }
+/* ---------- 3. Chrome de la page (en-tête unifié nuit d'aréna + orange LNHQ) ---------- */
+.theme-app .bb-zoom, .theme-app.dans-cadre .bb-zoom{
+  border:0; color:var(--app-texte); font:400 var(--app-t-base)/1.45 var(--app-ui);
+  background:radial-gradient(ellipse 90% 320px at 50% 0, rgba(248,80,0,.11), transparent 70%) local, var(--app-fond);
+}
 .theme-app .bb-zoom-ombre, .theme-app .bb-zoom-lampes{ display:none; }
 /* Ordre de lecture de l'app : titre, onglets des sections, liens voisins, contenu. */
 .theme-app .bb-zoom:not([hidden]){ display:flex; flex-direction:column; }
@@ -655,40 +657,44 @@ body:where(.theme-app){ color:var(--app-texte); }
 .theme-app .bb-zoom > .bb-zoom-liens{ order:3; }
 .theme-app .bb-zoom > .bb-zoom-corps{ order:4; }
 
-/* Bande de nuit sous les boutons fixes : le contenu qui défile passe dessous sans se mêler aux boutons. */
-/* (aussi dans le cadre du bureau : la loupe et le ✕ du bureau occupent la même rangée) */
+/* Bande de nuit dépolie sous les boutons fixes : sépare proprement l'en-tête du contenu qui défile. */
 .theme-app .bb-zoom::before{
-  content:''; order:0; position:sticky; top:0; z-index:20; flex:none; height:60px; margin-bottom:-60px; pointer-events:none;
-  background:linear-gradient(var(--app-fond) 72%, rgba(6,10,16,0));
+  content:''; order:0; position:sticky; top:0; z-index:20; flex:none; height:58px; margin-bottom:-58px; pointer-events:none;
+  background:linear-gradient(rgba(6,10,16,.95) 68%, rgba(6,10,16,0));
 }
 
-/* Titre de la section : comme .app-h1 (Oswald 26 px, MAJUSCULES), aligné à gauche. */
+/* Titre de la section : bandeau broadcast avec filet vertical orange LNHQ, bien calé sur grand écran. */
 .theme-app .bb-zoom .bb-zoom-barre{
-  position:static; z-index:auto; justify-content:flex-start; padding:62px var(--app-marge) 10px; pointer-events:auto;
+  position:static; z-index:auto; justify-content:flex-start;
+  width:100%; max-width:1180px; box-sizing:border-box; margin:0 auto;
+  padding:20px clamp(18px, 3vw, 36px) 8px; pointer-events:auto;
 }
+.theme-app:not(.dans-cadre) .bb-zoom .bb-zoom-barre{ padding-top:60px; }
 .theme-app .bb-zoom .bb-zoom-barre .bb-ruban{
-  display:block; padding:0; border-radius:0; background:none; box-shadow:none; white-space:normal; overflow-wrap:anywhere;
-  font:500 var(--app-t-h1)/1.1 var(--app-titre); letter-spacing:.02em; text-transform:uppercase; color:var(--app-texte);
+  display:block; padding:0 0 0 12px; border-left:4px solid var(--app-accent); border-radius:0; background:none; box-shadow:none; white-space:normal; overflow-wrap:anywhere;
+  font:500 var(--app-t-h1)/1.1 var(--app-titre); letter-spacing:.03em; text-transform:uppercase; color:var(--app-texte);
 }
 
 /* Le calendrier et les résultats n'ont pas de titre à eux : on garde celui de la section. */
-.theme-app .bb-zoom:has(> .bb-zoom-corps > :is(.bbsa-cal, .bbsa-res)) .bb-zoom-barre .bb-ruban[hidden]{ display:block !important; }   /* site.css : [hidden]{display:none !important} */
+.theme-app .bb-zoom:has(> .bb-zoom-corps > :is(.bbsa-cal, .bbsa-res)) .bb-zoom-barre .bb-ruban[hidden]{ display:block !important; }
 
-/* Onglets des sections : pilules (actif = ambre), défilables à l'horizontale. */
+/* Onglets des sections : barre d'onglets orange LNHQ alignée avec le contenu. */
 .theme-app .bb-zoom .bb-sommaire{
-  margin:0; padding:2px var(--app-marge) 10px; gap:8px; overflow-x:auto; scrollbar-width:none;
-  scroll-padding-inline:var(--app-marge);
+  width:100%; max-width:1180px; box-sizing:border-box; margin:0 auto;
+  padding:6px clamp(18px, 3vw, 36px) 12px; gap:8px; overflow-x:auto; scrollbar-width:none;
+  scroll-padding-inline:var(--app-marge); border-bottom:1px solid var(--app-ligne-douce);
 }
+.theme-app .bb-zoom .bb-sommaire:empty{ display:none; }
 .theme-app .bb-zoom .bb-sommaire a{
   flex:none; display:inline-flex; align-items:center; min-height:38px; padding:0 16px; margin:0; box-sizing:border-box;
-  border-radius:var(--app-pilule); background:transparent; box-shadow:inset 0 0 0 1px var(--app-ligne);
-  font:600 14px var(--app-ui); letter-spacing:0; color:var(--app-texte);
+  border-radius:var(--app-pilule); background:rgba(255,255,255,.04); box-shadow:inset 0 0 0 1px var(--app-ligne);
+  font:600 14px var(--app-ui); letter-spacing:0; color:var(--app-texte); transition:background .15s, border-color .15s, box-shadow .15s;
 }
-.theme-app .bb-zoom .bb-sommaire a:hover{ background:var(--app-verre); color:var(--app-texte); }
+.theme-app .bb-zoom .bb-sommaire a:hover{ background:var(--app-verre); color:#fff; box-shadow:inset 0 0 0 1px rgba(248,80,0,.45); }
 .theme-app .bb-zoom .bb-sommaire a:focus-visible{ outline:2px solid var(--app-accent); outline-offset:2px; box-shadow:inset 0 0 0 1px var(--app-ligne); }
-.theme-app .bb-zoom .bb-sommaire a[aria-current]{ background:var(--app-accent); color:var(--app-accent-texte); box-shadow:none; }
+.theme-app .bb-zoom .bb-sommaire a[aria-current]{ background:linear-gradient(135deg, var(--app-accent), var(--app-accent-fonce, #d94300)); color:var(--app-accent-texte); box-shadow:0 3px 12px rgba(248,80,0,.35); }
 @media (min-width:900px){
-  .theme-app .bb-zoom .bb-sommaire{ flex-wrap:wrap; overflow:visible; }
+  .theme-app .bb-zoom .bb-sommaire{ flex-wrap:wrap; overflow:visible; padding-right:120px; }
 }
 
 /* Liens vers les sections voisines (anciens post-its) : pilules. */
@@ -721,8 +727,8 @@ body:where(.theme-app){ color:var(--app-texte); }
   font:600 14px/1 var(--app-ui); letter-spacing:0; color:var(--app-texte); text-shadow:none;
 }
 
-/* Le contenu : plus de dalle d'écran, les cartes sont posées directement sur la nuit. */
-.theme-app .bb-zoom .bb-zoom-corps{ padding:8px var(--app-marge) 48px; }
+/* Le contenu : centré sur grand écran, cartes translucides posées sur la nuit d'aréna. */
+.theme-app .bb-zoom .bb-zoom-corps{ width:100%; max-width:1180px; box-sizing:border-box; margin:0 auto; padding:16px clamp(16px, 3vw, 36px) 48px; }
 .theme-app .bb-zoom .bb-grand, .theme-app .bb-zoom .bb-grand.bbs-listing{
   margin:0 auto; padding:0; border:0; border-radius:0; background:none; box-shadow:none; color:var(--app-texte);
 }
@@ -750,27 +756,27 @@ body:where(.theme-app){ color:var(--app-texte); }
   font:600 14px var(--app-ui); color:var(--app-texte);
 }
 .theme-app :is(.bbs-seg, .bbsa-cl-vues, .bbsa-vues) button[aria-pressed="true"],
-.theme-app .bbn-onglet[aria-selected="true"]{ background:var(--app-accent); color:var(--app-accent-texte); box-shadow:none; }
+.theme-app .bbn-onglet[aria-selected="true"]{ background:linear-gradient(135deg, var(--app-accent), var(--app-accent-fonce, #d94300)); color:var(--app-accent-texte); box-shadow:0 3px 10px rgba(248,80,0,.35); }
 .theme-app .bbn-onglet[aria-selected="true"]::before{ background:none; box-shadow:none; }
 .theme-app :is(.bbs-onglet, .bbe-onglet){ color:var(--app-texte); background:transparent; box-shadow:inset 0 0 0 1px var(--app-ligne); font-family:var(--app-ui); }
 .theme-app :is(.bbs-onglet, .bbe-onglet):hover{ background:var(--app-verre); color:var(--app-texte); }
-.theme-app :is(.bbs-onglet, .bbe-onglet):is([aria-selected="true"], [aria-pressed="true"]){ color:var(--app-accent-texte); background:var(--app-accent); box-shadow:none; }
+.theme-app :is(.bbs-onglet, .bbe-onglet):is([aria-selected="true"], [aria-pressed="true"]){ color:var(--app-accent-texte); background:linear-gradient(135deg, var(--app-accent), var(--app-accent-fonce, #d94300)); box-shadow:0 3px 10px rgba(248,80,0,.35); }
 .theme-app .bbs-onglet.is-lien{ background:var(--app-verre); color:var(--app-lien); box-shadow:inset 0 0 0 1px var(--app-ligne); }
 .theme-app .bbs-onglet.is-lien::after{ color:var(--app-lien); }
-.theme-app .bbs-sous button[aria-selected="true"]{ background:var(--app-accent); }
+.theme-app .bbs-sous button[aria-selected="true"]{ background:var(--app-accent); color:var(--app-accent-texte); }
 
 /* Cartes : verre translucide, bordure fine, rayon 14 px. */
 .theme-app :is(.bbs-bloc, .bbsa-cl-carte){ border-radius:var(--app-rayon); background:var(--app-verre); box-shadow:inset 0 0 0 1px var(--app-ligne); }
 
-/* Titres de section : Oswald en MAJUSCULES, sans le gras 800 des écrans. */
+/* Titres de section : Oswald en MAJUSCULES, filet orange discret sur les titres principaux. */
 .theme-app .bb-zoom-corps :is(.bbs-titre, .cz-titre, .bbs-bloc-titre, .bbsa-cl-conf, .bbsa-cl-titre, .bbs-reg-tete h2, .bbs-rap-tete h2, .bbs-entete b, .bbs-fiche-tete h3){ font-weight:500; }
-.theme-app .bb-zoom-corps :is(.bbs-titre, .bbsa-cl .cz-titre){ font-size:var(--app-t-h1); letter-spacing:.02em; }
+.theme-app .bb-zoom-corps :is(.bbs-titre, .bbsa-cl .cz-titre){ font-size:var(--app-t-h1); letter-spacing:.03em; }
 
 /* Positif / négatif */
 .theme-app .bbsa-cl .bbsa-cl-table tr.tete td{ background:var(--app-accent-doux); }
 
-/* Couleurs des cahiers de la Gazette : version claire, lisible sur la nuit. */
-.theme-app{ --cat-annonce:#ffa94d; --cat-nouvelle:var(--app-vert); --cat-transaction:var(--app-lien); }
+/* Couleurs des cahiers de la Gazette : version harmonisée sur la nuit. */
+.theme-app{ --cat-annonce:#f85000; --cat-nouvelle:var(--app-vert); --cat-transaction:#ff8547; --cat-rumeur:#ff6b22; }
 
 /* Calendrier : l'étiquette « Final » d'un match (fond --e-texte, devenu clair) → pastille sombre. */
 .theme-app a.bbsa-m-h{ color:var(--app-texte); background:var(--app-carte-2); box-shadow:inset 0 0 0 1px var(--app-ligne); }
@@ -859,6 +865,7 @@ body:where(.theme-app){ color:var(--app-texte); }
 @media (max-width:600px){
   /* Onglets de section : sur leur propre rangée, pleine largeur, sous la rangée des boutons (‹ · loupe · ✕) —
      à côté des boutons il ne reste que ~220 px, trop peu pour 3 ou 4 onglets. Règle finale (remplace les précédentes). */
-  .theme-app #zoomSommaire{ position:static !important; margin:52px 12px 0 !important; min-height:0 !important; padding:0 0 6px !important; justify-content:flex-start; }
+  .theme-app #zoomSommaire{ position:static !important; margin:52px 12px 0 !important; min-height:0 !important; padding:0 0 8px !important; justify-content:flex-start; border-bottom:1px solid var(--app-ligne-douce); }
   .theme-app.dans-cadre #zoomSommaire{ margin:52px 12px 0 !important; }
+  .theme-app .bb-zoom .bb-zoom-corps{ padding:10px var(--app-marge) 48px; }
 }

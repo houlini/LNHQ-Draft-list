@@ -13,12 +13,14 @@
   --del:'Orbitron', 'Saira Condensed', sans-serif;
   --main:var(--ui); --machine:var(--ui); --marqueur:var(--ui-titre); --journal:var(--ui-titre); --gothique:var(--ui-titre);
   --fibre:none; --grain:none; --liege:none;
-  /* Couleurs */
-  --e-fond:#f4f7fb; --e-carte:#ffffff; --e-ligne:#dde4ec; --e-ligne-forte:#c3cdd8;
-  --e-texte:#132032; --e-doux:#5a6a7e; --e-accent:#0b5fd6; --e-accent-doux:#e6f0ff; --e-accent-fonce:#0847a3;
-  --e-rouge:#d42c2c; --e-vert:#14874a; --e-surligne:#fff3c4;
-  --e-sur-accent:#fff;           /* texte blanc sur une couleur vive (accent, vert…) */
-  --e-accent-rgb:11,95,214;      /* l'accent en composantes, pour ses voiles : rgba(var(--e-accent-rgb),.3) */
+  /* Couleurs — accent orange LNHQ (unifié avec le logo et l'espace DG) */
+  --e-fond:#f6f7f9; --e-carte:#ffffff; --e-ligne:#e2e5ea; --e-ligne-forte:#c9ced6;
+  --e-texte:#12171f; --e-doux:#5a6270; --e-accent:#e04600; --e-accent-doux:#fff0e8; --e-accent-fonce:#b83700;
+  --e-rouge:#d42c2c; --e-vert:#14874a; --e-surligne:#fff2e6;
+  --e-sur-accent:#fff;
+  --e-accent-rgb:248,80,0;
+  --e-halo-rgb:248,80,0;
+  --e-accent-voile:#fff4ee; --e-accent-clair:#ff8547; --e-accent-trait:#f85000;
   --e-rouge-fond:#fdecec;
   /* Teintes repeintes par le thème app (app-ecran.css) : NON définies ici. Chaque emploi porte
      sa valeur écran en repli, p. ex. var(--e-carte-2, #f7f9fc) ; le thème app les définit.
@@ -35,7 +37,7 @@
 .theme-ecran .bb-zoom{
   border:0;
   background:
-    radial-gradient(ellipse 80% 60% at 50% 0, rgba(60,120,220,.18), transparent 70%),
+    radial-gradient(ellipse 80% 60% at 50% 0, rgba(248,80,0,.15), transparent 70%),
     linear-gradient(rgba(6,9,13,.72), rgba(6,9,13,.9)),
     url("bureau-dg-fond.webp?v=5") center / cover fixed, #06090d;
 }
@@ -141,7 +143,7 @@
 /* Vedette : carte de joueur de diffusion */
 .theme-ecran .bbs-polaroid{
   margin:4px 0 2px; padding:0; overflow:hidden; border-radius:12px;
-  background:radial-gradient(120% 80% at 50% 0, #2a4d86, #0f1d33 75%); box-shadow:0 6px 16px rgba(10,30,60,.25);
+  background:radial-gradient(120% 80% at 50% 0, rgba(248,80,0,.36), #11161f 72%); box-shadow:0 6px 16px rgba(0,0,0,.32);
 }
 .theme-ecran .bbs-polaroid::before{ content:none; }
 .theme-ecran .bbs-photo{ background:transparent; }

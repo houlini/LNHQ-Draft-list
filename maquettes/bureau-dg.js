@@ -2771,8 +2771,8 @@
     const dock = el('nav', 'mb-dock'); dock.setAttribute('aria-label', 'Raccourcis');
     const res = app('i:soumettre', 'Résultat', '#f85000', b => page(b, ...feuilleMatch()));
     res.classList.add('resultat'); if(ret.length){ res.classList.add('urgent'); res.pastille(ret.length); }
-    dock.append(app(iconeCalendrier(), 'Calendrier', '', b => page(b, 'Calendrier', APP('calendrier'))), app('i:depistage', 'Dépistage', '#f59f00', b => depister(b)),
-      res, app('i:alignement', 'Alignement', '#1c7ed6', versAlignement), app('i:classement', 'Classement', '#f59f00', b => page(b, 'Classement', APP('classement'))));
+    dock.append(app(iconeCalendrier(), 'Calendrier', '', b => page(b, 'Calendrier', APP('calendrier'))), app('i:depistage', 'Dépistage', '#f85000', b => depister(b)),
+      res, app('i:alignement', 'Alignement', '#1c7ed6', versAlignement), app('i:classement', 'Classement', '#f85000', b => page(b, 'Classement', APP('classement'))));
     blocs.push(dock);
 
     // Les alertes : notifications et pastilles des apps.
