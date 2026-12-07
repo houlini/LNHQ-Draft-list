@@ -86,8 +86,10 @@
 .theme-ecran .bbn-zone[aria-labelledby="bbn-onglet-rumeurs"]{ --cat:var(--cat-rumeur); --cat-nom:'Rumeur'; }
 .theme-ecran .bbn-rum{ color:var(--e-texte); padding-top:4px; }
 .theme-ecran .bbn-rum-une, .theme-ecran .bbn-rum-eq{ padding:16px; border:0; border-radius:14px; background:var(--e-carte); box-shadow:0 0 0 1px var(--e-ligne); }
-.theme-ecran .bbn-rum-photo{ border:0; border-radius:10px; background:var(--e-voile, #e8edf3); }
-.theme-ecran .bbn-rum-photo img{ filter:none; }
+.theme-ecran .bbn-rum-photo{ padding:0; margin:0; border:0; border-radius:10px; background:var(--e-voile, #e8edf3); box-shadow:none; rotate:0deg; overflow:hidden; }
+.theme-ecran .bbn-rum-photo:hover{ rotate:0deg; box-shadow:none; }
+.theme-ecran .bbn-rum-photo::before{ content:none; }
+.theme-ecran .bbn-rum-photo img{ filter:none; background:transparent; }
 .theme-ecran .bbn-rum-corps h2, .theme-ecran .bbn-rum-sec, .theme-ecran .bbn-rum-breve h4{ color:var(--e-texte); font-family:var(--ui-titre); }
 .theme-ecran .bbn-rum-chapeau, .theme-ecran .bbn-rum-breve p, .theme-ecran .bbn-rum-mariage, .theme-ecran .bbn-rum-eq li{ color:var(--e-texte); font-family:var(--ui); }
 .theme-ecran .bbn-rum-sec{ border-bottom-color:var(--e-ligne); }
