@@ -23,7 +23,7 @@
 <script src="alignement.js?v=7"></script>
 <script src="encheres-donnees.js?v=6"></script>
 <link rel="stylesheet" href="alignement.css?v=5">
-<link rel="stylesheet" href="maquettes/babillard.css?v=61">
+<link rel="stylesheet" href="maquettes/babillard.css?v=63">
 <link rel="stylesheet" href="maquettes/babillard-nouvelles.css?v=3">
 <link rel="stylesheet" href="maquettes/babillard-saison.css?v=6">
 <link rel="stylesheet" href="maquettes/babillard-stats.css?v=3">
@@ -65,7 +65,7 @@
   </div>
   <!-- Téléphone : l'Espace DG est une app (le site DG sur téléphone a l'allure d'un cellulaire) ; raccourci toujours visible. -->
   <nav class="bb-dock" aria-label="Espace des DG">
-    <a class="bb-dock-res" href="https://dg.lnhq.ca/resultat.html"><span class="bb-dock-ico" aria-hidden="true">📷</span><span>Soumettre<br>un résultat</span></a>
+    <a class="bb-dock-res" href="https://dg.lnhq.ca/resultat.html"><span class="bb-dock-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.8-2.2A1.5 1.5 0 0 1 10 5h4a1.5 1.5 0 0 1 1.2.8L17 8h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><circle cx="12" cy="13.5" r="3.5"/></svg></span><span>Soumettre<br>un résultat</span></a>
     <a class="bb-dock-app" href="https://dg.lnhq.ca/"><img src="logo-lnhq.png" alt="" width="40" height="40"><span><b>Espace DG</b><small>Ouvrir l’app des DG</small></span><span class="bb-dock-fl" aria-hidden="true">›</span></a>
   </nav>
 </div>
@@ -96,7 +96,7 @@
     var h = location.hash.slice(1), n = /^n-/.test(h) ? h.slice(2) : '';
     history.replaceState(null, '', '/' + (f === 'annonces' ? '#annonces' + (n ? '?n=' + n : '') : '#journal?fil=' + f + (n ? '&n=' + n : '')));
   })();
-</script><script src="maquettes/babillard.js?v=38"></script>
+</script><script src="maquettes/babillard.js?v=39"></script>
 <script src="maquettes/babillard-nouvelles.js?v=4"></script>
 <script src="maquettes/babillard-saison.js?v=5"></script>
 <script src="maquettes/babillard-stats.js?v=2"></script>

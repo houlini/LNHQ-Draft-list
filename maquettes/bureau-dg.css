@@ -1544,7 +1544,7 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .mb-match-duel span{ font:600 22px 'Oswald', sans-serif; opacity:0.85; }
 .mb-match-quand{ display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px; }
 .mb-match-quand b{ font:600 17px 'Oswald', sans-serif; text-transform:uppercase; }
-.mb-match-quand em{ font-style:normal; padding:5px 11px; border-radius:999px; background:rgba(255,255,255,0.2); font-weight:700; font-size:12.5px; }
+.mb-match-quand em{ display:inline-flex; align-items:center; gap:5px; font-style:normal; padding:5px 11px; border-radius:999px; background:rgba(255,255,255,0.2); font-weight:700; font-size:12.5px; }
 .mb-grand{ margin-top:auto; font:600 34px/1 'Oswald', sans-serif; }
 .mb-grand.v{ color:#8ce99a; } .mb-grand.d{ color:#ff8787; } .mb-grand.p{ color:#ffc078; }
 .mb-widget .forme{ justify-content:flex-start; margin-top:8px; }
@@ -1566,10 +1566,10 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .mb-app > i.mb-ico img{ width:100%; height:100%; border-radius:inherit; display:block; }
 .mb-app > span{ max-width:100%; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
 .mb-app:active > i{ transform:scale(0.92); }
-/* L'icône Calendrier montre le jour, comme sur un téléphone. */
-.mb-app .mb-cal{ display:flex; flex-direction:column; justify-content:flex-start; background:#fff; color:#12181F; overflow:hidden; }
-.mb-cal small{ width:100%; padding:3px 0 1px; background:#e03131; color:#fff; font:700 9.5px 'IBM Plex Sans', sans-serif; text-transform:uppercase; }
-.mb-cal b{ font:600 28px/1.15 'Oswald', sans-serif; }
+/* L'icône Calendrier montre le jour, harmonisée au thème sombre + orange LNHQ du dock. */
+.mb-app .mb-cal{ display:flex; flex-direction:column; justify-content:flex-start; background:linear-gradient(180deg, #1b2636, #0f1622); color:#f1f3f5; border:1px solid rgba(255,255,255,0.13); box-shadow:inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 10px rgba(0,0,0,0.45); overflow:hidden; box-sizing:border-box; }
+.mb-cal small{ width:100%; padding:3px 0 2px; background:linear-gradient(180deg, #f85000, #d9480f); color:#fff; font:800 9px 'IBM Plex Sans', sans-serif; letter-spacing:0.06em; text-transform:uppercase; }
+.mb-cal b{ font:600 25px/1.2 'Oswald', sans-serif; color:#fff; }
 .mb-pastille{ position:absolute; top:-6px; right:-6px; min-width:22px; height:22px; padding:0 6px; border-radius:11px; background:#fa5252; color:#fff; font:700 12.5px/22px 'IBM Plex Sans', sans-serif; font-style:normal; box-shadow:0 0 0 2px var(--fond-ecran); }
 /* Dock : collé au bas de l'écran, pleine largeur (barre d'onglets classique, pas de pastille flottante) ;
    les 5 raccourcis restent centrés sur 500 px au plus. */
@@ -1578,9 +1578,11 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
   border-top:1px solid rgba(255,255,255,0.1); box-shadow:0 -6px 20px rgba(0,0,0,0.35); }
 .mb-dock .mb-app > i{ width:52px; height:52px; border-radius:15px; font-size:25px; }
 .mb-dock .mb-app{ font-size:10.5px; color:rgba(241,243,245,0.85); }
-/* Au centre du dock : Soumettre un résultat, plus gros et surélevé (rouge s'il y a un match en retard). */
-.mb-dock .mb-app.resultat > i{ width:60px; height:60px; margin-top:-18px; border-radius:50%; font-size:27px; background:linear-gradient(135deg, #f76707, #d9480f); box-shadow:0 6px 16px rgba(232,89,12,0.5), 0 0 0 4px rgba(24,28,36,0.92); }
-.mb-dock .mb-app.resultat.urgent > i{ background:linear-gradient(135deg, #f03e3e, #c92a2a); box-shadow:0 6px 16px rgba(201,42,42,0.55), 0 0 0 4px rgba(24,28,36,0.92); }
+/* Au centre du dock : Soumettre un résultat (icône soumettre.webp), plus gros et surélevé (anneau rouge si retard). */
+.mb-dock .mb-app.resultat > i{ width:60px; height:60px; margin-top:-18px; border-radius:50%; font-size:27px; background:linear-gradient(135deg, #f76707, #d9480f); box-shadow:0 6px 16px rgba(232,89,12,0.5), 0 0 0 2.5px #f76707, 0 0 0 5px rgba(20,24,31,0.95); }
+.mb-dock .mb-app.resultat > i.mb-ico{ background:#141b26; }
+.mb-dock .mb-app.resultat > i.mb-ico img{ border-radius:50%; object-fit:cover; }
+.mb-dock .mb-app.resultat.urgent > i{ box-shadow:0 6px 16px rgba(201,42,42,0.55), 0 0 0 2.5px #fa5252, 0 0 0 5px rgba(20,24,31,0.95); }
 .mb-dock .mb-app.resultat{ color:#fff; font-weight:700; }
 @media (max-width:600px){ .bu-zoom-objet.is-effectif{ background:#f4f1e8; } .bu-zoom{ padding:0; } .bu-zoom-objet{ width:100vw !important; max-height:100vh; height:100vh; max-height:100dvh; height:100dvh; border-radius:0 !important; } .bmail{ grid-template-columns:1fr; } .bu-zoom-corps{ padding:16px; } }
 /* Mobile : toute la page défile (l'en-tête du site et la bande de l'équipe partent vers le haut au lieu de
@@ -1701,8 +1703,11 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .mb-widget .forme i{ width:16px; height:16px; border-radius:5px; font-size:8.5px; }
 .mb-widget-sous{ font-size:11.5px; margin-top:2px; }
 .mb-widget-logo{ right:-10px; top:-8px; width:64px; height:64px; }
-.mb-une{ min-height:110px; }
-.mb-une > small:first-child{ top:10px; left:10px; padding:2px 8px; }
+.mb-une{ min-height:0; padding:11px 14px; justify-content:flex-start; gap:4px; background:linear-gradient(135deg, #1b2432, #121720); border:1px solid rgba(255,255,255,0.08); }
+.mb-une:not(.a-photo)::before{ display:none; }
+.mb-une:not(.a-photo) > small:first-child{ position:static; align-self:flex-start; padding:2px 8px; margin-bottom:2px; }
+.mb-une.a-photo{ min-height:142px; justify-content:flex-end; background-color:#1a1f27; background-position:center; background-size:cover; background-repeat:no-repeat; border:none; }
+.mb-une.a-photo > small:first-child{ position:absolute; top:10px; left:10px; padding:2px 8px; }
 .mb-une b{ font-size:16px; }
 
 /* Admin : la tuile clignote (rouge) quand quelque chose attend un admin. */
@@ -1710,9 +1715,11 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .mb-app.admin-attente > i, .os-app.admin-attente .os-icone{ animation:admin-clignote 1.2s ease-in-out infinite; border-radius:16px; }
 @media (prefers-reduced-motion: reduce){ .mb-app.admin-attente > i, .os-app.admin-attente .os-icone{ animation:none; box-shadow:0 0 0 3px #fa5252; } }
 
-/* « Soumettre un résultat » plus mince sur téléphone (il annonce aussi les matchs en retard). */
-.mb-soumettre{ min-height:50px; padding:7px 14px; gap:10px; border-radius:16px; }
-.mb-soumettre > i{ width:32px; height:32px; border-radius:10px; font-size:18px; }
-.mb-soumettre b{ font-size:16px; }
+/* Barre d'alerte urgente « matchs en retard » en tête de l'écran mobile (icône soumettre.webp). */
+.mb-soumettre{ min-height:48px; padding:7px 12px; gap:10px; border-radius:16px; }
+.mb-soumettre > i{ width:34px; height:34px; border-radius:10px; font-size:18px; flex:none; }
+.mb-soumettre > i.mb-ico{ background:none; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.35); }
+.mb-soumettre > i.mb-ico img{ width:100%; height:100%; object-fit:cover; display:block; }
+.mb-soumettre b{ font-size:15.5px; }
 .mb-soumettre small{ font-size:12px; }
 .mb-soumettre .mb-fleche{ font-size:22px; }

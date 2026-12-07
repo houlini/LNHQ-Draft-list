@@ -2651,18 +2651,21 @@
     const depister = (b, adv) => { advDepistage = adv || ''; ouvrirZoom('depistage', b); };
     const versAlignement = b => estDG() ? page(b, 'Alignement', DG + 'alignement.html') : page(b, 'Alignement', APP('equipe', { team: slug, vue: 'alignement' }));
 
-    // 1. Soumettre un résultat (en tête, et au centre du dock) : rouge s'il y a un match en retard.
-    const ret = estDG() ? retards() : [], prochain = prochainMatch();
-    const sb = el('button', 'mb-soumettre' + (ret.length ? ' urgent' : '')); sb.type = 'button';
-    const st = el('span'); st.append(el('b', null, 'Soumettre un résultat'),
-      el('small', null, ret.length ? ret.length + ' match' + (ret.length > 1 ? 's' : '') + ' en retard · ' + (ret[0].v === equipe ? '@ ' : 'vs ') + adversaireDe(ret[0]) + ' (' + fMois.format(parse(ret[0].date)) + ')'
-        : prochain ? (prochain.date === AUJ ? 'Ce soir' : fCourt.format(parse(prochain.date))) + ' · ' + (prochain.v === equipe ? '@ ' : 'vs ') + nom(adversaireDe(prochain)) : 'Photo de l’écran de fin de match'));
-    sb.append(el('i', null, '📷'), st, el('i', 'mb-fleche', '›'));
-    sb.addEventListener('click', () => page(sb, ...feuilleMatch()));
-    if(estDG()) blocs.push(sb);   // bureau d'une autre équipe : pas de bouton (ses retards ne te concernent pas)
+    // 1. Alerte urgente en tête seulement s'il y a au moins un match en retard (sinon le bouton central du dock suffit).
+    const ret = estDG() ? retards() : [];
+    if(estDG() && ret.length){
+      const sb = el('button', 'mb-soumettre urgent'); sb.type = 'button';
+      const st = el('span');
+      st.append(el('b', null, ret.length + ' match' + (ret.length > 1 ? 's' : '') + ' en retard'),
+        el('small', null, 'Soumettre · ' + (ret[0].v === equipe ? '@ ' : 'vs ') + adversaireDe(ret[0]) + ' (' + fMois.format(parse(ret[0].date)) + ')'));
+      sb.append(icoImg('soumettre'), st, el('i', 'mb-fleche', '›'));
+      sb.addEventListener('click', () => page(sb, ...feuilleMatch()));
+      blocs.push(sb);
+    }
 
-    // 2. Notifications : ce qui attend le DG (remplies quand les alertes arrivent) ; en public, la connexion.
+    // 2. Notifications : ce qui attend le DG (cachées tant qu'il n'y a aucune alerte, zéro flash « On vérifie… ») ; en public, la connexion.
     const notifs = el('div', 'mb-notifs');
+    let titreNotifs = null;
     const notif = (icone, couleur, titreN, texte, quand, action, urgent) => {
       const b = el('button', 'mb-notif' + (urgent ? ' urgent' : '')); b.type = 'button';
       const i = el('i', null, icone); i.style.setProperty('--c', couleur);
@@ -2678,7 +2681,7 @@
       b.addEventListener('click', () => action(b));
       return b;
     };
-    if(estDG()){ blocs.push(titre('Notifications'), notifs); notifs.append(el('p', 'mb-ok', 'On vérifie…')); }
+    if(estDG()){ titreNotifs = titre('Notifications'); titreNotifs.hidden = true; notifs.hidden = true; blocs.push(titreNotifs, notifs); }
     else{ notifs.append(notif('🔒', '#495057', 'Connexion des DG', 'Alignement, transactions, enchères, 2e gardien…', '', () => { location.href = DG; })); blocs.push(notifs); }
 
     // 3. Widgets.
@@ -2691,7 +2694,9 @@
       duel.append(cote(equipe), el('span', null, pm.v === equipe ? '@' : 'vs'), cote(adv));
       const quand = el('div', 'mb-match-quand'), q = el('span');
       q.append(el('b', null, pm.date === AUJ ? 'Ce soir' : fCourt.format(parse(pm.date))), document.createTextNode(' · ' + serieContre(adv)));
-      quand.append(q, el('em', null, '🔎 Dépistage'));
+      const depBtn = el('em');
+      depBtn.innerHTML = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg>Dépistage';
+      quand.append(q, depBtn);
       w.append(el('small', null, pm.date < AUJ ? '⚠ Match en retard' : 'Prochain match'), duel, quand);
       w.addEventListener('click', () => depister(w, adv));
       widgets.append(w);
@@ -2719,10 +2724,11 @@
     widgets.append(une);
     blocs.push(titre('En bref'), widgets);
 
-    // 4. Les apps : outils du DG, puis la ligue.
+    // 4. Les apps : outils du DG (8 icônes : 2×4), puis la ligue (8 icônes : 2×4).
     const pastilles = {};
     if(estDG()){
       const g = el('div', 'mb-apps');
+      g.append(app('i:mon-equipe', 'Mon équipe', '#2f9e44', bt => page(bt, nom(equipe), APP('equipe', { team: slug }))));
       APPS_MOBILE_DG.forEach(([p, icone, nomApp, couleur]) => { const b = app(icone, nomApp, couleur, bt => page(bt, nomApp, DG + p)); b.dataset.app = p; pastilles[p] = b; g.append(b); });
       requestAnimationFrame(majAdmin);
       blocs.push(titre('Mes outils'), g);
@@ -2730,14 +2736,15 @@
     const ligue = el('div', 'mb-apps');
     // Calendrier (avec ses résultats) et Classement sont dans le dock : pas répétés ici.
     [['i:stats', 'Stats', '#4263eb', APP('stats')], ['i:annonces', 'Annonces', '#fa5252', APP('annonces')], ['i:nouvelles', 'Nouvelles', '#339af0', APP('journal', { fil: 'nouvelles' })],
-      ['i:echanges', 'Mur des échanges', '#845ef7', APP('transactions')], ['i:gazette', 'Rumeurs', '#8a5a2b', 'journal'], ['i:mon-equipe', 'Mon équipe', '#2f9e44', APP('equipe', { team: slug })],
-      ...(estDG() ? [] : [['i:encheres', 'Enchères', '#2f9e44', APP('encheres')]]), ['i:masse', 'Masse', '#37b24d', APP('masse')], ['i:reglements', 'Règlements', '#a0522d', APP('reglements')], ['i:tv', 'LNHQ TV', '#4263eb', APP('tv')],
+      ['i:echanges', 'Mur des échanges', '#845ef7', APP('transactions')], ['i:gazette', 'Rumeurs', '#8a5a2b', 'journal'],
+      ...(estDG() ? [] : [['i:mon-equipe', 'Mon équipe', '#2f9e44', APP('equipe', { team: slug })], ['i:encheres', 'Enchères', '#2f9e44', APP('encheres')]]),
+      ['i:masse', 'Masse', '#37b24d', APP('masse')], ['i:reglements', 'Règlements', '#a0522d', APP('reglements')], ['i:tv', 'LNHQ TV', '#4263eb', APP('tv')],
     ].forEach(([icone, nomApp, couleur, url]) => ligue.append(app(icone, nomApp, couleur, b => url === 'journal' ? ouvrirZoom('journal', b) : page(b, nomApp, url))));
     blocs.push(titre('La ligue'), ligue);
 
     // 5. Dock : Soumettre un résultat au centre, entouré des 4 raccourcis les plus utiles, toujours à portée du pouce.
     const dock = el('nav', 'mb-dock'); dock.setAttribute('aria-label', 'Raccourcis');
-    const res = app('📷', 'Résultat', '', b => page(b, ...feuilleMatch()));
+    const res = app('i:soumettre', 'Résultat', '#f85000', b => page(b, ...feuilleMatch()));
     res.classList.add('resultat'); if(ret.length){ res.classList.add('urgent'); res.pastille(ret.length); }
     dock.append(app(iconeCalendrier(), 'Calendrier', '', b => page(b, 'Calendrier', APP('calendrier'))), app('i:depistage', 'Dépistage', '#f59f00', b => depister(b)),
       res, app('i:alignement', 'Alignement', '#1c7ed6', versAlignement), app('i:classement', 'Classement', '#f59f00', b => page(b, 'Classement', APP('classement'))));
@@ -2746,11 +2753,9 @@
     // Les alertes : notifications et pastilles des apps.
     if(estDG()) alertesDG().then(l => {
       notifs.replaceChildren(); notifs.classList.add('is-carres');
-      // Les matchs en retard sont déjà annoncés par le bouton « Soumettre un résultat » (en rouge) : pas de tuile en double.
+      // Les matchs en retard sont déjà annoncés par la barre rouge en haut et la pastille du dock.
       const autres = l.filter(a => a.objet !== 'console');
-      // Rien d'autre : la section Notifications disparaît (titre compris) pour garder le haut compact.
-      const titreN = notifs.previousElementSibling;
-      notifs.hidden = !autres.length; if(titreN && titreN.classList.contains('mb-titre')) titreN.hidden = !autres.length;
+      notifs.hidden = !autres.length; if(titreNotifs) titreNotifs.hidden = !autres.length;
       const compte = {};
       autres.forEach(a => {
         const [p, couleur] = ALERTE_VERS[a.objet] || ['', '#495057'];
@@ -2762,10 +2767,11 @@
     filLigue().then(fil => {
       const x = fil.find(y => y.type === 'annonce') || fil.find(y => y.type === 'nouvelle');
       if(!x) return;
+      une.classList.remove('a-photo'); une.style.backgroundImage = '';
       une.replaceChildren(el('small', null, x.type === 'annonce' ? 'Annonce' : 'Nouvelle'), el('b', null, x.titre), el('span', 'mb-widget-sous', x.date ? fMois.format(x.date) : ''));
       if(x.photos && x.photos[0]){
         const i = new Image();
-        i.onload = () => { une.style.backgroundImage = `url("${i.src}")`; };
+        i.onload = () => { une.style.backgroundImage = `url("${i.src}")`; une.classList.add('a-photo'); };
         i.src = 'https://lh3.googleusercontent.com/d/' + x.photos[0] + '=w800';
       }
       une.hidden = false;

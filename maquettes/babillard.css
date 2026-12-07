@@ -843,7 +843,11 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
 .bb-ch-t b{ font:700 17px var(--main); color:var(--encre); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .bb-ch-t small{ font:12.5px var(--machine); color:#6a5f55; }
 .bb-ch-aide{ margin:12px 4px; font:700 15px var(--main); color:#7a6f65; }
-@media (max-width:899px), (max-height:500px){ .bb-loupe{ top:8px; right:12px; width:42px; height:42px; } body.zoom-ouvert .bb-loupe{ right:68px; } }
+@media (max-width:899px), (max-height:500px){
+  /* Loupe ancrée en haut à droite à côté de la plaque titre (ne flotte plus par-dessus les feuilles au défilement). */
+  .bb-loupe{ position:absolute; top:11px; right:14px; width:40px; height:40px; }
+  body.zoom-ouvert .bb-loupe{ position:fixed; top:10px; right:68px; }
+}
 
 /* Enseigne « En direct » : clignote comme un néon tant qu'un match LNHQ est diffusé (sinon éteinte). */
 @keyframes bb-neon{ 0%, 46%, 54%, 100%{ filter:none; } 50%{ filter:brightness(.45) saturate(.6); } }
@@ -1003,16 +1007,42 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
    ========================================================================= */
 .bb-dock{ display:none; }
 @media (max-width:899px), (max-height:500px){
-  .bb-colonne{ display:grid; grid-template-columns:1fr 1fr; gap:26px 14px; padding:58px 14px 120px; }
+  .bb-colonne{ display:grid; grid-template-columns:1fr 1fr; gap:20px 12px; padding:16px 14px 112px; }
   .bb-colonne > *{ grid-column:1 / -1; }
   .bb-titre-mobile{ justify-self:center; }
-  /* Les feuilles deux par deux ; la Gazette en pleine largeur. */
-  .bb-colonne > .bb-carte:not([data-zone="journal"]){ grid-column:auto; }
-  .bb-colonne > .bb-carte:not([data-zone="journal"]) .bb-ruban{ font-size:13.5px; padding:2px 10px; }
+  /* Ordre visiteur : Gazette, Classement, Meneurs, Équipes (pour voir les clubs/disponibles), Calendrier, Marché (2×2), Règlements. */
+  .bb-colonne > .bb-titre-mobile{ order:1; }
+  .bb-colonne > .bb-ruban-del.is-mobile{ order:2; margin-bottom:0; }
+  .bb-colonne > .bb-m-alertes{ order:3; }
+  .bb-colonne > .bb-m-avis{ order:4; }
+  .bb-colonne > .bb-carte[data-zone="journal"]{ order:5; }
+  .bb-colonne > .bb-carte[data-zone="classement"]{ order:6; }
+  .bb-colonne > .bb-carte[data-zone="meneurs"]{ order:7; }
+  .bb-colonne > .bb-m-equipes{ order:8; }
+  .bb-colonne > .bb-carte[data-zone="calendrier"]{ order:9; }
+  .bb-colonne > .bb-carte:is([data-zone="agents"], [data-zone="encheres"], [data-zone="repechage"], [data-zone="masse"]){ order:10; grid-column:auto; }
+  .bb-colonne > .bb-m-regl-carte{ order:11; }
+  /* Plus de rubans jaunes en double sur les feuilles qui portent déjà leur titre. */
+  .bb-colonne > .bb-carte .bb-ruban,
+  .bb-colonne > .bb-m-regl-carte .bb-ruban{ display:none; }
   .bb-carte[data-zone="transactions"] .bb-feuille{ flex:0 0 80%; }
-  /* Fiches du marché : moins hautes qu'une fiche cartonnée, pour tenir deux par rangée. */
-  .bb-carte:is([data-zone="agents"], [data-zone="encheres"], [data-zone="repechage"], [data-zone="masse"]) .bb-feuille{ aspect-ratio:1.05; }
-  .bb-carte:is([data-zone="agents"], [data-zone="encheres"], [data-zone="repechage"], [data-zone="masse"]) .mc{ padding-top:7cqi; gap:2cqi; }
+  /* Fiches du marché : 2 × 2 compactes, sans répéter « LE MARCHÉ » et avec assez de dégagement sous la punaise. */
+  .bb-carte:is([data-zone="agents"], [data-zone="encheres"], [data-zone="repechage"], [data-zone="masse"]) .bb-feuille{ aspect-ratio:1.18; }
+  .bb-carte:is([data-zone="agents"], [data-zone="encheres"], [data-zone="repechage"], [data-zone="masse"]) .mc{ padding:17cqi 6cqi 7cqi; gap:2.4cqi; }
+  .bb-carte:is([data-zone="agents"], [data-zone="encheres"], [data-zone="repechage"], [data-zone="masse"]) .mc-surtitre{ display:none; }
+  .bb-carte:is([data-zone="agents"], [data-zone="encheres"], [data-zone="repechage"], [data-zone="masse"]) .mc-ico{ width:19cqi; height:19cqi; }
+  .bb-carte:is([data-zone="agents"], [data-zone="encheres"], [data-zone="repechage"], [data-zone="masse"]) .mc-titre{ font-size:11.5cqi; }
+  .bb-carte:is([data-zone="agents"], [data-zone="encheres"], [data-zone="repechage"], [data-zone="masse"]) .mc-texte{ font-size:8cqi; }
+  /* Les équipes : plaque de laiton gravée + présentoir bois sombre + médaillons émail/laiton nets. */
+  .bb-m-equipes{ gap:8px; }
+  .bb-m-plaque-eq{
+    padding:5px 14px 4px; border-radius:2px; font:700 12px/1 'Cinzel', Georgia, serif; letter-spacing:.12em; text-transform:uppercase; color:#3d2608;
+    text-shadow:0 1px 0 rgba(255,236,170,.75);
+    background:linear-gradient(135deg, #8a6a2a, #e6c470 32%, #a47f32 58%, #f0d58b 80%, #8a6a2a);
+    box-shadow:0 3px 8px rgba(0,0,0,.45), inset 0 0 0 1px rgba(80,55,15,.55);
+  }
+  .bb-m-bois{ padding:12px 10px; gap:7px; }
+  .bb-m-bois .bb-medaille{ box-shadow:inset 0 1px 1px rgba(255,248,210,.78), inset 0 -1px 2px rgba(58,34,6,.75), 0 3px 6px rgba(10,4,0,.65); }
   /* La ligue : TV, répertoire, règlements et l'affiche d'inscription sur la brique (2 × 2). */
   .bb-m-brique{ grid-template-columns:repeat(2, 1fr); gap:16px; }
   .bb-m-brique .bb-m-note{ rotate:2deg; min-height:110px; }
@@ -1027,7 +1057,7 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
   .bb-dock a{ display:flex; align-items:center; gap:10px; border-radius:14px; text-decoration:none; }
   .bb-dock a:focus-visible{ outline:3px solid #ffd43b; outline-offset:2px; }
   .bb-dock-res{ flex:0 0 auto; padding:8px 12px; font:700 12.5px/1.15 system-ui, sans-serif; color:#fff; background:linear-gradient(#e8590c, #c2410c); box-shadow:0 4px 10px rgba(0,0,0,.4); }
-  .bb-dock-ico{ font-size:20px; }
+  .bb-dock-ico{ display:grid; place-items:center; flex:none; }
   .bb-dock-app{ flex:1; min-width:0; padding:7px 12px 7px 8px; color:#132032; background:linear-gradient(#ffffff, #e9eef5); box-shadow:0 4px 12px rgba(0,0,0,.45); }
   .bb-dock-app img{ width:40px; height:40px; border-radius:10px; padding:3px; box-sizing:border-box; background:#0b1a2e; box-shadow:0 2px 6px rgba(0,0,0,.35); }
   .bb-dock-app > span:not(.bb-dock-fl){ display:flex; flex-direction:column; min-width:0; }
@@ -1148,19 +1178,16 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
 .bb-m-avis-item b{ font:700 15px/1.2 'Playfair Display', Georgia, serif; }
 .bb-m-avis-vide{ padding:8px 0; font:400 14px var(--main); color:#6a5d50; }
 .bb-m-reg-ico{ flex:none; font-size:38px; line-height:1; }
-/* Téléphone : transactions retirées (la Gazette a son cahier) ; les règlements prennent leur place, en demi-feuille. */
+.bb-m-reg-img{ flex:none; width:46px; height:auto; aspect-ratio:714 / 952; border-radius:3px; box-shadow:0 3px 8px rgba(0,0,0,.35); display:block; }
+/* Téléphone : transactions retirées (la Gazette a son cahier) ; règlements en bandeau pleine largeur avec couverture du livre. */
 @media (max-width:899px), (max-height:500px){
   .bb-colonne > .bb-carte[data-zone="transactions"]{ display:none; }
-  .bb-colonne > .bb-m-regl-carte{ grid-column:auto; display:flex; flex-direction:column; align-items:center; gap:10px; }
-  .bb-colonne > .bb-m-regl-carte .bb-ruban{ font-size:13.5px; padding:2px 10px; }
-  .bb-colonne > .bb-m-regl-carte{ align-self:start; }
-  .bb-m-regl-carte .bb-m-reglements{ width:100%; aspect-ratio:196 / 153; flex-direction:column; justify-content:center; gap:4px; padding:14px 8px 8px; text-align:center; }
-  .bb-m-regl-carte .bb-m-reg-ico{ font-size:26px; }
-  .bb-m-regl-carte .bb-m-reg-txt{ gap:2px; }
+  .bb-colonne > .bb-m-regl-carte{ grid-column:1 / -1; display:flex; flex-direction:column; align-items:stretch; gap:8px; }
+  .bb-m-regl-carte .bb-m-reglements{ width:100%; box-sizing:border-box; flex-direction:row; align-items:center; justify-content:flex-start; gap:14px; padding:14px 16px 12px; text-align:left; rotate:.3deg; }
+  .bb-m-regl-carte .bb-m-reg-txt{ flex:1; gap:2px; align-items:flex-start; }
+  .bb-m-regl-carte .bb-m-reg-txt b{ font-size:19px; }
+  .bb-m-regl-carte .bb-m-reg-txt span{ font-size:13px; }
   .bb-m-regl-carte .bb-m-reg-txt .bb-m-reg-fl{ margin-top:2px; }
-  .bb-m-regl-carte .bb-m-reg-txt{ align-items:center; }
-  .bb-m-regl-carte .bb-m-reg-txt b{ font-size:17px; }
-  .bb-m-regl-carte .bb-m-reg-txt span{ font-size:12.5px; }
 }
 .bb-zoom-barre .bb-ruban[hidden]{ display:none; }
 /* Téléphone : pas de bords de cadre sur les côtés en plein écran ; chaque feuille est centrée de la même façon d'une section à l'autre. */
@@ -1172,8 +1199,8 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
 /* Téléphone : « Babillard LNHQ » en plaque de laiton gravée, tout en haut (plutôt qu'en gros sur une feuille blanche). */
 @media (max-width:899px), (max-height:500px){
   .bb-colonne > .bb-titre-mobile{
-    order:-1; justify-self:center; margin:-10px 0 0; padding:7px 18px 6px; rotate:none; border-radius:3px;
-    font:700 15px/1 'Cinzel', Georgia, serif; letter-spacing:.16em; text-transform:uppercase; color:#4d3410;
+    order:1; justify-self:center; margin:0; padding:8px 18px 7px; rotate:none; border-radius:3px;
+    font:700 15px/1 'Cinzel', Georgia, serif; letter-spacing:.15em; text-transform:uppercase; color:#4d3410;
     text-shadow:0 1px 0 rgba(255,236,170,.75), 0 -1px 0 rgba(0,0,0,.3);
     background:linear-gradient(135deg, #8a6a2a, #e6c470 32%, #a47f32 58%, #f0d58b 80%, #8a6a2a);
     box-shadow:0 4px 10px rgba(0,0,0,.45), inset 0 0 0 1px rgba(80,55,15,.55);

@@ -1114,11 +1114,13 @@
     const regl = el('a', 'bb-m-reglements'); regl.href = lien('reglements');
     const txt = el('span', 'bb-m-reg-txt');
     txt.append(el('b', null, 'Le livre officiel'), el('span', null, 'Saison ' + saison()), el('span', 'bb-m-reg-fl', 'Ouvrir →'));
-    regl.append(el('i', 'bb-punaise haut'), el('span', 'bb-m-reg-ico', '📒'), txt);    // Les équipes : médaillons sur bois.
-    const eqs = el('section', 'bb-m-groupe');
+    const regImg = el('img', 'bb-m-reg-img'); regImg.src = 'maquettes/reglements-livre.webp?v=3'; regImg.alt = ''; regImg.decoding = 'async';
+    regl.append(el('i', 'bb-punaise haut'), regImg, txt);
+    // Les équipes : médaillons sur bois.
+    const eqs = el('section', 'bb-m-groupe bb-m-equipes');
     const bois = el('div', 'bb-m-bois');
     codesTries.forEach(c => { const a = el('a', 'bb-medaille'); a.href = lienEquipe(c); a.setAttribute('aria-label', nomEq(c)); a.append(logo(c)); bois.append(a); });
-    eqs.append(el('span', 'bb-ruban', 'Les équipes'), bois);
+    eqs.append(el('span', 'bb-m-plaque-eq', 'Les équipes de la ligue'), bois);
     // Le marché a maintenant ses 4 fiches (zones) : plus de groupe de post-its.
     // Règlements : une demi-feuille à la place des transactions (retirées du téléphone), à côté des meneurs.
     const reglCarte = el('section', 'bb-m-regl-carte');
