@@ -2664,7 +2664,6 @@
     };
     const iconeCalendrier = () => { const i = el('i', 'mb-cal'), d = new Date(); i.append(el('small', null, d.toLocaleDateString('fr-CA', { weekday: 'short' }).replace('.', '')), el('b', null, String(d.getDate()))); return i; };
     const depister = (b, adv) => { advDepistage = adv || ''; ouvrirZoom('depistage', b); };
-    const versAlignement = b => estDG() ? page(b, 'Alignement', DG + 'alignement.html') : page(b, 'Alignement', APP('equipe', { team: slug, vue: 'alignement' }));
 
     // 0. Fond mobile : chandail de légende détouré sans cadrage, centré dans l'écran (jamais coupé, même en visiteur).
     const fondCh = el('div', 'mb-fond-chandail'); fondCh.id = 'mbChandail'; fondCh.setAttribute('aria-hidden', 'true');
@@ -2727,14 +2726,19 @@
       el('span', 'mb-widget-sous', (t ? t.pts : 0) + ' pts' + (rangDiv ? ' · ' + ordinal(rangDiv) + ' ' + div.nom.replace('Division ', '') : '')), forme());
     we.addEventListener('click', () => page(we, nom(equipe), APP('equipe', { team: slug })));
     widgets.append(we);
-    // Dernier match : résultat en gros, l'adversaire en filigrane.
+    // Dernier match : résultat en gros, l'adversaire en filigrane, et raccourci direct vers tous les résultats de l'équipe.
     const dernier = mesMatchs().filter(x => x.joue).sort((a, b) => b.date.localeCompare(a.date) || Number(b.num) - Number(a.num))[0];
     if(dernier){
       const r = resultatPour(dernier), pour = dernier.v === equipe ? dernier.bv : dernier.bd, contre = dernier.v === equipe ? dernier.bd : dernier.bv, adv = adversaireDe(dernier);
-      const wd = el('button', 'mb-widget'); wd.type = 'button';
-      wd.append(el('small', null, 'Dernier match'), logo(adv, 'mb-widget-logo'), el('span', 'mb-grand ' + r, (r === 'v' ? 'V ' : r === 'p' ? 'DP ' : 'D ') + pour + '-' + contre),
-        el('span', 'mb-widget-sous', (dernier.v === equipe ? '@ ' : 'vs ') + nom(adv) + ' · ' + fMois.format(parse(dernier.date))), el('span', 'mb-widget-sous', 'Stats et photo ›'));
-      wd.addEventListener('click', () => ouvrirMatch(dernier.num, wd));
+      const wd = el('div', 'mb-widget mb-dernier');
+      const wdMatch = el('button', 'mb-dernier-corps'); wdMatch.type = 'button';
+      wdMatch.append(el('small', null, 'Dernier match'), logo(adv, 'mb-widget-logo'), el('span', 'mb-grand ' + r, (r === 'v' ? 'V ' : r === 'p' ? 'DP ' : 'D ') + pour + '-' + contre),
+        el('span', 'mb-widget-sous', (dernier.v === equipe ? '@ ' : 'vs ') + nom(adv) + ' · ' + fMois.format(parse(dernier.date))));
+      wdMatch.addEventListener('click', () => ouvrirMatch(dernier.num, wd));
+      const wdTous = el('button', 'mb-dernier-tous'); wdTous.type = 'button';
+      wdTous.append(el('span', null, estDG() ? 'Tous nos résultats' : 'Résultats · ' + equipe), el('i', null, '›'));
+      wdTous.addEventListener('click', () => page(wdTous, 'Résultats · ' + nom(equipe), APP('resultats', { equipe })));
+      wd.append(wdMatch, wdTous);
       widgets.append(wd);
     }
     // À la une : la dernière annonce, avec sa photo (remplie quand le fil arrive).
@@ -2767,12 +2771,17 @@
     blocs.push(zoneApps);
     sansErreur(peindreChandailMobile(equipe, fondCh));
 
-    // 5. Dock : Soumettre un résultat au centre, entouré des 4 raccourcis les plus utiles, toujours à portée du pouce.
+    // 5. Dock : Soumettre un résultat au centre, entouré de Calendrier, Dépistage, Résultats et Classement.
     const dock = el('nav', 'mb-dock'); dock.setAttribute('aria-label', 'Raccourcis');
-    const res = app('i:soumettre', 'Résultat', '#f85000', b => page(b, ...feuilleMatch()));
+    const res = app('i:soumettre', 'Soumettre', '#f85000', b => page(b, ...feuilleMatch()));
     res.classList.add('resultat'); if(ret.length){ res.classList.add('urgent'); res.pastille(ret.length); }
-    dock.append(app(iconeCalendrier(), 'Calendrier', '', b => page(b, 'Calendrier', APP('calendrier'))), app('i:depistage', 'Dépistage', '#f85000', b => depister(b)),
-      res, app('i:alignement', 'Alignement', '#1c7ed6', versAlignement), app('i:classement', 'Classement', '#f85000', b => page(b, 'Classement', APP('classement'))));
+    dock.append(
+      app(iconeCalendrier(), 'Calendrier', '', b => page(b, 'Calendrier', APP('calendrier'))),
+      app('i:depistage', 'Dépistage', '#f85000', b => depister(b)),
+      res,
+      app('i:resultats', 'Résultats', '#f85000', b => page(b, 'Résultats', APP('resultats'))),
+      app('i:classement', 'Classement', '#f85000', b => page(b, 'Classement', APP('classement'))),
+    );
     blocs.push(dock);
 
     // Les alertes : notifications et pastilles des apps.

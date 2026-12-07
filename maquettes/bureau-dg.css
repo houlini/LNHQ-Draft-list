@@ -1782,6 +1782,21 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .mb-widget .forme i{ width:16px; height:16px; border-radius:5px; font-size:8.5px; }
 .mb-widget-sous{ font-size:11.5px; margin-top:2px; }
 .mb-widget-logo{ right:-10px; top:-8px; width:64px; height:64px; }
+/* Widget « Dernier match » : haut = fiche du match, pied = raccourci vers tous les résultats de l'équipe. */
+.mb-widget.mb-dernier{ padding:0; cursor:default; }
+.mb-dernier-corps{
+  position:relative; flex:1; display:flex; flex-direction:column; width:100%; padding:10px 12px 8px;
+  border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer;
+}
+.mb-dernier-corps > small:first-child{ font:700 10px 'IBM Plex Sans', sans-serif; letter-spacing:0.08em; text-transform:uppercase; color:rgba(241,243,245,0.62); }
+.mb-dernier-tous{
+  display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%; padding:7px 12px;
+  border:0; border-top:1px solid rgba(255,255,255,0.08); background:rgba(248,80,0,0.12);
+  color:#ff8547; font:700 11.5px/1.2 'IBM Plex Sans', sans-serif; text-align:left; cursor:pointer;
+  transition:background .15s, color .15s;
+}
+.mb-dernier-tous i{ font-style:normal; font-size:15px; line-height:1; }
+.mb-dernier-tous:hover, .mb-dernier-tous:active{ background:rgba(248,80,0,0.22); color:#fff; }
 .mb-une{ min-height:0; padding:11px 14px; justify-content:flex-start; gap:4px; background:linear-gradient(135deg, #1b2432, #121720); border:1px solid rgba(255,255,255,0.08); }
 .mb-une:not(.a-photo)::before{ display:none; }
 .mb-une:not(.a-photo) > small:first-child{ position:static; align-self:flex-start; padding:2px 8px; margin-bottom:2px; }
