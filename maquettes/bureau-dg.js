@@ -2045,58 +2045,89 @@
   async function apercuMeneurs(box){
     const tete = el('div', 'ecr-tete'), titre = el('span', null, 'Stats'), points = el('span', 'points');
     let aller = () => {};
-    tete.append(titre, boutonPage('‹', 'Page précédente', () => aller(-1)), points, boutonPage('›', 'Page suivante', () => aller(1)));    box.replaceChildren(tete);
+    tete.append(titre, boutonPage('‹', 'Page précédente', () => aller(-1)), points, boutonPage('›', 'Page suivante', () => aller(1)));
+    box.replaceChildren(tete);
     const { stats } = await chargerStats();
     const tous = [...stats.values()];
     const diapo = (nomDiapo, ...enfants) => { const d = el('div', 'diapo'); d.dataset.titre = nomDiapo; d.append(...enfants); return d; };
     const parPoints = (a, b) => nombre(b.p) - nombre(a.p) || nombre(b.b) - nombre(a.b);
-    // Tableau compact : patineurs (B A PTS) puis gardiens (V MOY %ARR) dans les mêmes colonnes.
+    // Tableau compact : patineurs (B A PTS) puis gardiens (V MOY %ARR). Si une section est vide, pas d'en-tête orphelin.
     const tableauStats = (patineurs, gardiens, avecLogo) => {
+      const wrap = el('div', 'men-corps');
+      const nomJ = (j, rang) => {
+        const td = el('td');
+        td.append(el('span', 'men-rg' + (rang === 1 ? ' is-1' : ''), String(rang)));
+        if(avecLogo) td.append(logo(j.equipe));
+        td.append(el('span', 'men-nm', nomCourt(j.nom)));
+        return td;
+      };
       const t = el('table', 'men-table');
-      const nomJ = j => { const td = el('td'); if(avecLogo) td.append(logo(j.equipe)); td.append(document.createTextNode(nomCourt(j.nom))); return td; };
-      const th = el('tr'); ['Patineur', 'B', 'A', 'PTS'].forEach(c => th.append(el('th', null, c))); t.append(th);
-      patineurs.forEach(j => { const tr = el('tr'); tr.append(nomJ(j), el('td', null, j.b || '0'), el('td', null, j.a || '0'), el('td', 'pts', j.p || '0')); t.append(tr); });
-      if(gardiens.length){
-        const sep = el('tr', 'sep'); ['Gardien', 'V', 'MOY', '%ARR'].forEach((c, k) => { const td = el('td', null, c); if(k) td.style.textAlign = 'right'; sep.append(td); }); t.append(sep);
-        gardiens.forEach(j => { const tr = el('tr'); tr.append(nomJ(j), el('td', null, j.v || '0'), el('td', null, j.moy || '–'), el('td', 'pts', j.parr || '–')); t.append(tr); });
+      if(patineurs.length){
+        const th = el('tr', 'sep is-first');
+        ['Patineurs', 'B', 'A', 'PTS'].forEach((c, k) => { const td = el('td', null, c); if(k) td.style.textAlign = 'right'; th.append(td); });
+        t.append(th);
+        patineurs.forEach((j, idx) => {
+          const tr = el('tr', idx === 0 ? 'is-top' : '');
+          tr.append(nomJ(j, idx + 1), el('td', null, j.b || '0'), el('td', null, j.a || '0'), el('td', 'pts', j.p || '0'));
+          t.append(tr);
+        });
       }
-      return t;
+      if(gardiens.length){
+        const sep = el('tr', 'sep' + (!patineurs.length ? ' is-first' : ''));
+        ['Gardiens', 'V', 'MOY', '%ARR'].forEach((c, k) => { const td = el('td', null, c); if(k) td.style.textAlign = 'right'; sep.append(td); });
+        t.append(sep);
+        gardiens.forEach((j, idx) => {
+          const tr = el('tr', idx === 0 ? 'is-top' : '');
+          tr.append(nomJ(j, idx + 1), el('td', null, j.v || '0'), el('td', null, j.moy || '–'), el('td', 'pts', j.parr || '–'));
+          t.append(tr);
+        });
+      }
+      if(patineurs.length || gardiens.length) wrap.append(t);
+      if(!patineurs.length){
+        const note = el('div', 'men-vide-bloc');
+        note.append(el('strong', null, 'Patineurs · en attente'), el('span', null, 'Aucune stat de patineur importée.'));
+        wrap.append(note);
+      }
+      return wrap;
     };
 
     // 1. Ligue : meneurs (10 patineurs) et meilleurs gardiens (au moins 3 PJ)
     const glig = tous.filter(j => j.gardien && nombre(j.pj) >= 3).sort((a, b) => nombre(b.parr) - nombre(a.parr)).slice(0, 2);
-    const d1 = diapo('Ligue · meneurs', tableauStats(tous.filter(j => !j.gardien).sort(parPoints).slice(0, 10), glig, true));
+    const d1 = diapo('Top Ligue', tableauStats(tous.filter(j => !j.gardien).sort(parPoints).slice(0, 10), glig, true));
 
     // 2. Équipe : meneurs et gardiens
     const { patineurs, gardiens } = await statsEquipe();
-    const d2 = diapo(EQUIPES.get(equipe) ? equipe + ' · meneurs' : 'Meneurs', tableauStats(patineurs.slice(0, 10), gardiens.slice(0, 2), false));
-    if(!patineurs.length) d2.append(el('div', 'men-sous', 'Pas encore de stats'));
+    const d2 = diapo(EQUIPES.get(equipe) ? 'Top ' + equipe : 'Meneurs', tableauStats(patineurs.slice(0, 10), gardiens.slice(0, 2), false));
 
     // 3. Ligue : équipes en tête de chaque catégorie
     const se = R.statsEquipes(resultats, [...EQUIPES.keys()]);
     const cats = el('ul', 'men-cats');
     const tetePts = classement[0];
-    if(tetePts){ const li = el('li'); li.append(el('span', null, 'Points'), logo(tetePts.code), el('b', null, String(tetePts.pts))); cats.append(li); }
+    if(tetePts){ const li = el('li', 'is-top'); li.append(el('span', null, 'Points'), logo(tetePts.code), el('b', null, String(tetePts.pts))); cats.append(li); }
     CATS_EQUIPE.forEach(([lib, cle, sens, f]) => {
       const t = classerCat(se, cle, sens)[0];
       if(!t) return;
       const li = el('li'); li.append(el('span', null, lib), logo(t.code), el('b', null, f(t[cle]))); cats.append(li);
     });
-    const d3 = diapo('Ligue · équipes', cats);
+    const d3 = diapo('Top Équipes', cats);
 
     // 4. Mon équipe : fiche, rang et rang dans chaque catégorie
     const moi = classement.find(x => x.code === equipe);
     const div = divisionDe(equipe), rangDiv = div ? rangDe(R.classement(resultats, div.equipes), equipe) : 0;
     const f = el('div', 'men-fiche');
-    f.append(el('b', null, fiche(moi)), el('small', null, (moi ? moi.pts : 0) + ' pts · ' + (rangDiv ? ordinal(rangDiv) + ' ' + div.nom : '') + ' · ' + ordinal(rangDe(classement, equipe) || classement.length) + ' ligue'), forme());
+    if(equipe) f.append(logo(equipe));
+    f.append(el('b', null, fiche(moi)), el('small', null, (moi ? moi.pts : 0) + ' pts · ' + (rangDiv ? ordinal(rangDiv) + ' ' + div.nom.replace(/^Division\s+/i, '') : '') + ' · ' + ordinal(rangDe(classement, equipe) || classement.length) + ' ligue'), forme());
     const rangs = el('ul', 'men-cats rangs');
     const mes = se.find(s => s.code === equipe);
     CATS_EQUIPE.forEach(([lib, cle, sens, fmt]) => {
       if(!mes || mes[cle] == null) return;
-      const li = el('li'); li.append(el('span', null, lib), el('b', null, fmt(mes[cle])), el('em', null, ordinal(rangDe(classerCat(se, cle, sens), equipe))));
+      const rg = rangDe(classerCat(se, cle, sens), equipe);
+      const li = el('li');
+      const em = el('em', rg <= 5 ? 'is-haut' : rg >= 28 ? 'is-bas' : '', ordinal(rg));
+      li.append(el('span', null, lib), el('b', null, fmt(mes[cle])), em);
       rangs.append(li);
     });
-    const d4 = diapo(EQUIPES.get(equipe) ? equipe + ' · équipe' : 'Équipe', f, rangs);
+    const d4 = diapo(EQUIPES.get(equipe) ? 'Bilan ' + equipe : 'Équipe', f, rangs);
 
     box.append(d1, d2, d3, d4);
     aller = boucler(box, 10000, (i, n) => {
@@ -3150,7 +3181,6 @@
       cartable: estDG() ? ['Alignement', DG + 'alignement.html'] : ['Alignement', PAPIER('equipe', { team: slug(equipe), vue: 'alignement' })],
       effectif: ['Masse salariale', PAPIER('masse')],
       reglements: ['Règlements', PAPIER('reglements')],
-      ordinateur: ['Espace DG', DG],
       cellulaire: ['Enchères', ECRAN('encheres')],
       console: feuilleMatch(),
       enveloppe: estDG() ? feuilleMatch() : null,
@@ -3446,7 +3476,8 @@
     const caseMatch = ev.target.closest('.bu-calendrier [data-num], .gcal [data-num]');
     if(caseMatch){ ouvrirMatch(caseMatch.dataset.num, caseMatch); return; }
     const o = ev.target.closest('[data-objet]');
-    if(o && o.dataset.objet !== 'fenetre' && !ev.target.closest('#zoom')){
+    // L'ordinateur ouvre chaque outil par ses propres boutons : un clic dans son fond noir ne doit pas rouvrir le bureau en double.
+    if(o && o.dataset.objet !== 'fenetre' && o.dataset.objet !== 'ordinateur' && !ev.target.closest('#zoom')){
       if(o.dataset.objet === 'depistage') advDepistage = '';   // la tablette ouvre toujours sur le prochain adversaire
       ouvrirZoom(o.dataset.objet, o, pageObjet(o.dataset.objet, ev.target));
     }
@@ -3475,8 +3506,8 @@
   $('zoomFond').addEventListener('click', fermerZoom);
   document.addEventListener('keydown', ev => {
     if(ev.key === 'Escape' && zoomActuel) fermerParBouton();
-    // Le calendrier mural est un div (il contient ses boutons de mois) : Entrée l'ouvre comme les autres objets.
-    if(ev.key === 'Enter' && ev.target.matches('div[data-objet]')) ouvrirZoom(ev.target.dataset.objet, ev.target, pageObjet(ev.target.dataset.objet, ev.target));
+    // Le calendrier mural et l'écran vertical sont des divs (boutons internes) : Entrée les ouvre comme les autres objets (pas le fond de l'ordinateur).
+    if(ev.key === 'Enter' && ev.target.matches('div[data-objet]') && ev.target.dataset.objet !== 'ordinateur') ouvrirZoom(ev.target.dataset.objet, ev.target, pageObjet(ev.target.dataset.objet, ev.target));
   });
 
   // Fichier ouvert directement (aperçu, double-clic) : les scripts du site ne peuvent pas se charger.
