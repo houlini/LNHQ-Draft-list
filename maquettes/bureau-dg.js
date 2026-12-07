@@ -2520,7 +2520,7 @@
       const b = el('button', 'os-app'); b.type = 'button'; b.title = titre; b.dataset.app = page;
       const p = el('i', 'os-pastille'); p.hidden = true; pastilles[page] = p;
       b.append(el('span', 'os-icone', icone), el('b', null, titre), p);
-      b.addEventListener('click', ev => { ev.stopPropagation(); ouvrirZoom('ordinateur', b, [titre, DG + page]); });
+      b.addEventListener('click', ev => { ev.stopPropagation(); page === 'profil.html' ? ouvrirZoom('fiche', b) : ouvrirZoom('ordinateur', b, [titre, DG + page]); });
       grille.append(b);
     });
     os.append(barre, grille);
@@ -3113,42 +3113,68 @@
     return [titreZoom('Règlements', 'dates importantes et paramètres de la ligue'), grille];
   }
 
+  const ERREURS_PROFIL = {
+    acces: 'Ta session n’est plus valide. Recharge la page.',
+    inconnu: 'Ton compte n’est pas dans la liste d’accès de la ligue.',
+    pas_ton_equipe: 'Seul le DG de l’équipe peut modifier cette fiche.',
+    equipe: 'Choisis une équipe.',
+    introuvable: 'Cette équipe n’est pas dans l’onglet DGs du classeur.',
+    nom: 'Le nom est obligatoire.',
+    champ: 'Un champ est trop long ou commence par =, + ou -.',
+    twitch: 'Nom de chaîne Twitch invalide (3 à 25 lettres, chiffres ou _).',
+  };
   function zoomFiche(){
     const t = classement.find(x => x.code === equipe) || { v: 0, d: 0, dp: 0, pts: 0 };
+    const eq = EQUIPES.get(equipe) || {};
     const tete = el('div', 'fiche-tete'); const txt = el('div');
     txt.append(el('b', null, nom(equipe)), el('small', null, `${t.v}-${t.d}-${t.dp} · ${t.pts} pts`));
     tete.append(logo(equipe), txt);
-    const infos = el('dl', 'fiche-infos'); infos.append(el('dd', null, 'Chargement…'));
-    unefois('dgs', () => gvizTable('sheet=DGs')).then(tab => {
-      const c = cellules(tab).find(l => String(l[2] || '').trim().toUpperCase() === equipe) || [];
-      infos.replaceChildren();
-      [['DG', c[4]], ['Gamertag', c[6]], ['Discord', c[7]], ['Twitch', c[8]]].forEach(([k, v]) => infos.append(el('dt', null, k), el('dd', null, v || '—')));
-    }).catch(() => infos.replaceChildren(el('dd', null, 'Fiche indisponible pour le moment.')));
-    const liens = el('div', 'ce-actions');
-    const eq = EQUIPES.get(equipe) || {};
-    liens.append(Object.assign(el('a', 'ce-bouton', 'Page de l’équipe'), { href: ECRAN('equipe', { team: eq.slug || '' }) }));
-    if(estDG()){
-      const mod = Object.assign(el('button', 'ce-bouton is-principal', 'Modifier mes infos DG'), { type: 'button' });
-      mod.addEventListener('click', () => ouvrirZoom('ordinateur', mod, ['Ma fiche DG', DG + 'profil.html']));
-      liens.append(mod);
+    const lienEquipe = Object.assign(el('a', 'ce-bouton', 'Page de l’équipe'), { href: ECRAN('equipe', { team: eq.slug || '' }) });
+
+    // Bureau d'une autre équipe : lecture seule (infos du DG + chandail retiré).
+    if(!estDG()){
+      const infos = el('dl', 'fiche-infos'); infos.append(el('dd', null, 'Chargement…'));
+      unefois('dgs', () => gvizTable('sheet=DGs')).then(tab => {
+        const c = cellules(tab).find(l => String(l[2] || '').trim().toUpperCase() === equipe) || [];
+        infos.replaceChildren();
+        [['DG', c[4]], ['Gamertag', c[6]], ['Discord', c[7]], ['Twitch', c[8]]].forEach(([k, v]) => infos.append(el('dt', null, k), el('dd', null, v || '—')));
+      }).catch(() => infos.replaceChildren(el('dd', null, 'Fiche indisponible pour le moment.')));
+      const ch = chandailDe(equipe), cardCh = el('section', 'ce-carte fiche-chandail');
+      cardCh.append(el('h3', null, 'Chandail retiré'), apercuChandailEl(ch));
+      const liens = el('div', 'ce-actions'); liens.append(lienEquipe);
+      return [titreZoom('Fiche', 'l’équipe et son DG'), tete, infos, cardCh, liens];
     }
-    return [titreZoom('Fiche', 'l’équipe et son DG'), tete, infos, carteChandail(), liens];
-  }
-  // Chandail du cadre : le DG choisit le chandail retiré (couleurs de l'époque, non modifiables) ; les autres voient son choix.
-  function carteChandail(){
-    const ch = chandailDe(equipe), c = el('section', 'ce-carte fiche-chandail');
-    c.append(el('h3', null, 'Chandail retiré'));
-    const apercu = el('div', 'fc-apercu');
-    apercu.style.setProperty('--corps', ch.corps); apercu.style.setProperty('--bandes', ch.bandes); apercu.style.setProperty('--ligne', ch.ligne);
-    const etiquette = el('span'); etiquette.append(document.createTextNode(ch.joueur || 'Aucun chandail retiré'));
-    if(ch.joueur) etiquette.append(el('small', null, ch.annee >= ANNEE_ACTUELLE ? 'Chandail actuel' : 'Chandail de ' + (ch.annee - 1) + '-' + ch.annee));
-    const logoEp = Object.assign(el('img', 'fc-logo'), { src: logoEpoque(equipe, ch.annee, false), alt: '' });   // fiche sur fond clair
-    apercu.append(el('b', null, ch.numero || '–'), etiquette, logoEp);
-    c.append(apercu);
-    if(!estDG()) return c;
-    const f = el('form', 'fc-form');
-    const champ = (lib, input, cls) => { const l = el('label', cls); l.append(el('span', null, lib), input); return l; };
-    // Joueur retiré de l'équipe (son chandail d'époque), ou un autre joueur : nom, numéro et époque libres.
+
+    // Ton bureau : une seule fenêtre unifiée pour modifier les infos du DG ET le chandail retiré.
+    const carte = el('section', 'ce-carte fiche-unifiee');
+    const form = el('form', 'fiche-form'); form.noValidate = true;
+    const champ = (lib, input, cls) => { const l = el('label', cls || ''); l.append(el('span', null, lib), input); return l; };
+
+    // 1. Infos du DG
+    const secDG = el('div', 'fiche-sec');
+    secDG.append(el('h3', null, 'Infos du DG'));
+    const grilleDG = el('div', 'fiche-dg-grille');
+    const inNom = Object.assign(el('input'), { type: 'text', maxLength: 60, autocomplete: 'name', required: true, placeholder: 'Ton nom' });
+    const inGamertag = Object.assign(el('input'), { type: 'text', maxLength: 40, autocomplete: 'off', spellcheck: false, placeholder: 'PSN / Xbox' });
+    const inTwitch = Object.assign(el('input'), { type: 'text', maxLength: 60, autocomplete: 'off', spellcheck: false, placeholder: '@ma_chaine' });
+    const valDiscord = el('span', 'fiche-discord-val', 'Chargement…');
+    const rowDiscord = el('div', 'fiche-discord');
+    rowDiscord.append(el('small', null, 'Discord · géré par la ligue'), valDiscord);
+    grilleDG.append(
+      champ('Nom', inNom, 'fiche-plein'),
+      champ('Gamertag', inGamertag),
+      champ('Twitch', inTwitch),
+      rowDiscord,
+    );
+    secDG.append(grilleDG);
+
+    // 2. Chandail retiré (dans la même fenêtre)
+    const secCh = el('div', 'fiche-sec');
+    secCh.append(el('h3', null, 'Chandail retiré'));
+    const ch = chandailDe(equipe);
+    const boxApercu = el('div', 'fc-apercu-wrap');
+    boxApercu.append(apercuChandailEl(ch));
+    const grilleCh = el('div', 'fc-form');
     const liste = RETIRES[equipe] || [];
     const choix = el('select');
     liste.forEach((r, k) => { const o = el('option', null, `${r[0]} · nº ${r[1]} · ${r[2]}-${r[3]}`); o.value = k; choix.append(o); });
@@ -3160,45 +3186,116 @@
     epoquesDe(equipe).forEach(([a, lib]) => { const o = el('option', null, lib); o.value = a; epoque.append(o); });
     epoque.value = String(ch.retire >= 0 ? ANNEE_ACTUELLE : [...epoque.options].map(o => Number(o.value)).filter(a => a <= ch.annee).pop() || ANNEE_ACTUELLE);
     const libres = [champ('Joueur', joueur, 'fc-libre'), champ('Numéro', numero, 'fc-libre'), champ('Époque du chandail', epoque, 'fc-libre')];
-    // Vue dans le cadre : de face (logo de l'époque) ou de dos (nom et numéro).
     const vue = el('select');
     [['dos', 'De dos : nom et numéro'], ['face', 'De face : logo']].forEach(([v, lib]) => { const o = el('option', null, lib); o.value = v; vue.append(o); });
     vue.value = ch.vue;
-    f.append(champ('Chandail retiré', choix, 'fc-choix'), ...libres, champ('Vue dans le cadre', vue, 'fc-choix'));
-    // Les couleurs ne se choisissent pas : c'est toujours le vrai chandail de l'époque.
-    const majChoix = () => { libres.forEach(l => { l.hidden = choix.value !== '-1'; }); };
-    choix.addEventListener('change', majChoix);
-    majChoix();
-    const enr = Object.assign(el('button', 'ce-bouton is-principal', 'Enregistrer'), { type: 'submit' });
-    const defaut = Object.assign(el('button', 'ce-bouton', 'Par défaut'), { type: 'button' });
-    const actions = el('div', 'fc-actions'); actions.append(enr, defaut, el('small', null, 'Visible par toute la ligue.'));
-    f.append(actions);
-    const appliquer = () => {
-      ['o-ecusson', 'o-tasse'].forEach(id => sansErreur(peindreSurface(id, equipe)));
-      if($('mbChandail')) sansErreur(peindreSurface('o-ecusson', equipe, $('mbChandail')));
-      remplirZoom('fiche');
-    };
-    f.addEventListener('submit', ev => {
-      ev.preventDefault();
+    grilleCh.append(champ('Chandail retiré', choix, 'fc-choix'), ...libres, champ('Vue dans le cadre', vue, 'fc-choix'));
+    secCh.append(boxApercu, grilleCh);
+
+    const lireChandail = () => {
       const retire = Number(choix.value), n = numero.value.replace(/\D/g, '').slice(0, 2);
       const v = retire >= 0 ? { retire } : { retire, joueur: joueur.value.trim(), numero: n, annee: Number(epoque.value) };
       v.vue = vue.value;
-      sauverChandail(v);
+      return v;
+    };
+    const majApercuLive = () => {
+      const v = lireChandail(), r = v.retire >= 0 ? liste[v.retire] : null;
+      const annee = r ? milieuCarriere(r) : Number(v.annee) || ANNEE_ACTUELLE;
+      const chLive = Object.assign(chandailEpoque(equipe, annee), { joueur: r ? r[0] : v.joueur || '', numero: r ? r[1] : v.numero || '', annee });
+      boxApercu.replaceChildren(apercuChandailEl(chLive));
+    };
+    const majChoix = () => { libres.forEach(l => { l.hidden = choix.value !== '-1'; }); majApercuLive(); };
+    choix.addEventListener('change', majChoix);
+    [joueur, numero, epoque].forEach(elI => elI.addEventListener('input', majApercuLive));
+    epoque.addEventListener('change', majApercuLive);
+    majChoix();
+
+    // 3. Un seul bouton Enregistrer pour toute la fiche + Par défaut (chandail) + Page de l'équipe.
+    const pied = el('div', 'fiche-pied');
+    const enr = Object.assign(el('button', 'ce-bouton is-principal', 'Enregistrer'), { type: 'submit' });
+    const defaut = Object.assign(el('button', 'ce-bouton', 'Chandail par défaut'), { type: 'button' });
+    pied.append(enr, defaut, lienEquipe);
+    form.append(secDG, el('hr', 'fiche-sep'), secCh, pied);
+    carte.append(form);
+
+    // Chargement des valeurs du profil DG (/api/profil en priorité, repli sur l'onglet DGs).
+    let profilInitial = null;
+    let chandailInitial = JSON.stringify(lireChandail());
+    const lireProfil = () => JSON.stringify([inNom.value.trim(), inGamertag.value.trim(), inTwitch.value.trim()]);
+    const remplirProfil = (dg, gt, tw, dc) => {
+      inNom.value = dg || ''; inGamertag.value = gt || ''; inTwitch.value = tw || '';
+      valDiscord.textContent = dc || '—';
+      profilInitial = lireProfil();
+    };
+    fetch('/api/profil?equipe=' + encodeURIComponent(equipe), { cache: 'no-store' })
+      .then(r => r.ok ? r.json() : null)
+      .then(r => {
+        if(r && r.ok){ remplirProfil(r.dg, r.gamertag, r.twitch, r.discord); return; }
+        return unefois('dgs', () => gvizTable('sheet=DGs')).then(tab => {
+          const c = cellules(tab).find(l => String(l[2] || '').trim().toUpperCase() === equipe) || [];
+          remplirProfil(c[4], c[6], c[8], c[7]);
+        });
+      })
+      .catch(() => unefois('dgs', () => gvizTable('sheet=DGs')).then(tab => {
+        const c = cellules(tab).find(l => String(l[2] || '').trim().toUpperCase() === equipe) || [];
+        remplirProfil(c[4], c[6], c[8], c[7]);
+      }).catch(() => { valDiscord.textContent = '—'; profilInitial = lireProfil(); }));
+
+    const repeindreChandail = () => {
+      ['o-ecusson', 'o-tasse'].forEach(id => sansErreur(peindreSurface(id, equipe)));
+      if($('mbChandail')) sansErreur(peindreSurface('o-ecusson', equipe, $('mbChandail')));
+    };
+
+    form.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const pMod = profilInitial !== null && lireProfil() !== profilInitial;
+      const vCh = lireChandail(), cMod = JSON.stringify(vCh) !== chandailInitial;
+      if(!pMod && !cMod){ toast('Aucun changement à enregistrer.'); return; }
+      if(pMod && !inNom.value.trim()){ toast(ERREURS_PROFIL.nom); inNom.focus(); return; }
+      enr.disabled = defaut.disabled = true;
+      const reqs = [];
+      if(pMod) reqs.push(fetch('/api/profil', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: equipe, dg: inNom.value, gamertag: inGamertag.value, twitch: inTwitch.value }) })
+        .then(r => r.json()).catch(() => ({ ok: false })).then(r => ['profil', r]));
+      if(cMod) reqs.push(fetch('/api/chandail/sauver', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ equipe, choix: vCh }) })
+        .then(r => r.json()).catch(() => ({ ok: false })).then(r => ['chandail', r]));
+      const res = await Promise.all(reqs);
+      enr.disabled = defaut.disabled = false;
+      const errs = [];
+      let okP = false, okC = false;
+      for(const [quoi, r] of res){
+        if(!r || !r.ok){ errs.push(ERREURS_PROFIL[r && r.erreur] || (quoi === 'profil' ? 'Impossible d’enregistrer les infos du DG.' : 'Impossible d’enregistrer le chandail.')); continue; }
+        if(quoi === 'profil'){ okP = true; profilInitial = lireProfil(); delete memo.dgs; if($('o-ecriteau')) apercuEcriteau($('o-ecriteau')); }
+        if(quoi === 'chandail'){ okC = true; chandailsLigue.set(equipe, vCh); chandailInitial = JSON.stringify(vCh); repeindreChandail(); }
+      }
+      if(errs.length){ toast(errs[0]); return; }
+      toast(okP && okC ? 'Fiche DG et chandail enregistrés !' : okP ? 'Infos du DG enregistrées !' : 'Chandail retiré enregistré : toute la ligue le voit.');
     });
-    defaut.addEventListener('click', () => sauverChandail(null));
-    // Enregistré dans le Sheet (onglet CHANDAILS) par l'Espace DG : seul le DG de l'équipe (ou un dirigeant) le peut.
-    async function sauverChandail(v){
+
+    defaut.addEventListener('click', async () => {
       enr.disabled = defaut.disabled = true;
       let r;
-      try{ r = await (await fetch('/api/chandail/sauver', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ equipe, choix: v }) })).json(); }
+      try{ r = await (await fetch('/api/chandail/sauver', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ equipe, choix: null }) })).json(); }
       catch(e){ r = { ok: false }; }
       enr.disabled = defaut.disabled = false;
-      if(!r || !r.ok){ toast(r && r.erreur === 'pas_ton_equipe' ? 'Seul le DG de l’équipe peut changer son chandail.' : 'Enregistrement impossible pour le moment : réessaie.'); return; }
-      if(v) chandailsLigue.set(equipe, v); else chandailsLigue.delete(equipe);
-      toast(v ? 'Chandail retiré enregistré : toute la ligue le voit.' : 'Chandail par défaut remis.'); appliquer();
-    }
-    c.append(f);
-    return c;
+      if(!r || !r.ok){ toast(ERREURS_PROFIL[r && r.erreur] || 'Enregistrement impossible pour le moment : réessaie.'); return; }
+      chandailsLigue.delete(equipe);
+      repeindreChandail();
+      toast('Chandail par défaut remis.');
+      remplirZoom('fiche');
+    });
+
+    return [titreZoom('Ma fiche DG', `${nom(equipe)} · ${t.v}-${t.d}-${t.dp} (${t.pts} pts)`), carte];
+  }
+  function apercuChandailEl(ch){
+    const apercu = el('div', 'fc-apercu');
+    apercu.style.setProperty('--corps', ch.corps); apercu.style.setProperty('--bandes', ch.bandes); apercu.style.setProperty('--ligne', ch.ligne);
+    const etiquette = el('span'); etiquette.append(document.createTextNode(ch.joueur || 'Aucun chandail retiré'));
+    if(ch.joueur) etiquette.append(el('small', null, ch.annee >= ANNEE_ACTUELLE ? 'Chandail actuel' : 'Chandail de ' + (ch.annee - 1) + '-' + ch.annee));
+    const logoEp = Object.assign(el('img', 'fc-logo'), { src: logoEpoque(equipe, ch.annee, false), alt: '' });
+    apercu.append(el('b', null, ch.numero || '–'), etiquette, logoEp);
+    return apercu;
   }
 
   /* ---------- Zoom : l'objet ouvert en plein écran ---------- */

@@ -1356,6 +1356,25 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .fc-form input[type=text]{ min-width:0; padding:8px 10px; border:1px solid var(--line, #ced4da); border-radius:8px; font:inherit; background:var(--surface, #fff); color:inherit; }
 .fc-actions{ grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
 .fc-actions small{ color:var(--ink-muted); }
+/* Fiche DG unifiée : infos du DG + chandail retiré dans une seule carte et un seul bouton Enregistrer. */
+.fiche-unifiee{ margin-bottom:12px; }
+.fiche-form{ display:flex; flex-direction:column; gap:14px; }
+.fiche-sec h3{ margin:0 0 10px; }
+.fiche-dg-grille{ display:grid; grid-template-columns:1fr 1fr; align-items:end; gap:10px; }
+.fiche-dg-grille label{ display:grid; gap:4px; min-width:0; }
+.fiche-dg-grille label.fiche-plein{ grid-column:1 / -1; }
+.fiche-dg-grille label span{ font-size:11.5px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:var(--ink-muted); }
+.fiche-dg-grille input[type=text]{ min-width:0; width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid var(--line, #ced4da); border-radius:8px; font:inherit; background:var(--surface, #fff); color:inherit; }
+.fiche-discord{ grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 10px; border-radius:8px; background:rgba(255,255,255,0.04); border:1px solid var(--line, rgba(255,255,255,0.08)); }
+.fiche-discord small{ font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-muted); }
+.fiche-discord-val{ font-weight:700; font-size:13.5px; white-space:nowrap; }
+.fiche-sep{ border:0; border-top:1px solid var(--line, rgba(255,255,255,0.1)); margin:2px 0; }
+.fiche-pied{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding-top:4px; }
+@media (max-width:600px){
+  .fiche-tete{ gap:12px; margin-bottom:12px; }
+  .fiche-tete img{ width:56px; height:56px; }
+  .fiche-tete b{ font-size:22px; }
+}
 .bu-zoom-objet.is-calendrier{ background:#fbfaf6; color:#1a2533; width:min(1000px, 96vw); }
 .bu-zoom-objet.is-tele{ background:#060a10; color:#e9ecef; border:16px solid #0a0b0d; border-radius:12px; }
 .bu-zoom-objet.is-postit{ width:min(560px, 96vw); background:linear-gradient(180deg, #fff6a8, #ffe873); color:#1a2533; border-radius:4px; }
