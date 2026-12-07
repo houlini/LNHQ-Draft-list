@@ -21,7 +21,8 @@
   };
   const FILS = {
     annonces: { onglet: 'ANNONCES', nom: 'annonce', titre: 'Annonces', cahier: 'A', vide: "Aucune annonce pour l'instant." },
-    nouvelles: { onglet: 'NOUVELLES', nom: 'nouvelle', titre: 'Nouvelles', cahier: 'B', vide: "Aucune nouvelle pour l'instant." },
+    nouvelles: { onglet: 'NOUVELLES', nom: 'nouvelle', titre: 'Nouvelles', cahier: 'A', vide: "Aucune nouvelle pour l'instant." },
+    rumeurs: { onglet: null, nom: 'rumeur', titre: 'Rumeurs', cahier: 'B', vide: 'Aucune rumeur pour l’instant : le marché des échanges est calme.' },
     transactions: { onglet: 'TRANSACTIONS', nom: 'transaction', titre: 'Transactions', cahier: 'C', vide: "Aucune transaction pour l'instant." },
   };
   const ORDRE_FILS = ['annonces', 'nouvelles', 'transactions'];
@@ -409,6 +410,96 @@
     completerCartes(E.liste);
   }
 
+  function afficherRumeurs(d){
+    const E = J.els, M = window.LNHQ_MARCHE;
+    const rum = (d && d.rumeurs) || [], mar = (d && d.mariages) || [], marche = (d && d.marche) || new Map(), parId = (d && d.parId) || new Map();
+    const box = el('div', 'bbn-rum');
+    const lienLogo = c => {
+      const a = el('a', 'bbn-rum-logo'); a.href = BB.lien('equipe', { team: BB.slugEq(c) }); a.title = BB.nomEq(c); a.setAttribute('aria-label', BB.nomEq(c));
+      a.append(BB.logo(c)); return a;
+    };
+    if(rum[0]){
+      const une = el('section', 'bbn-rum-une'), fig = el('figure', 'bbn-rum-photo'), txt = el('div', 'bbn-rum-corps');
+      const img = el('img', 'is-logo'); img.src = 'Logos/' + rum[0].equipes[0] + '.png'; img.alt = '';
+      fig.append(img);
+      if(rum[0].joueur && !rum[0].joueur.choix){
+        idsLnh().then(ids => {
+          const id = ids.get(rum[0].joueur.id);
+          if(!id || !img.isConnected) return;
+          const p = el('img'); p.src = `https://assets.nhle.com/mugs/nhl/latest/${id}.png`; p.alt = '';
+          p.onload = () => fig.replaceChildren(p);
+        }).catch(() => {});
+      }
+      const logos = el('div', 'bbn-rum-logos'); rum[0].equipes.forEach(c => logos.append(lienLogo(c)));
+      txt.append(el('span', 'bbn-rum-kicker', 'Rumeur du jour'), el('h2', null, rum[0].titre), el('p', 'bbn-rum-chapeau', rum[0].texte), logos);
+      une.append(fig, txt);
+      box.append(une);
+    }
+    if(rum.length > 1){
+      const col = el('section', 'bbn-rum-coulisses');
+      col.append(el('h3', 'bbn-rum-sec', 'Dans les coulisses'));
+      const g = el('div', 'bbn-rum-cols');
+      rum.slice(1, 9).forEach(r => { const a = el('article', 'bbn-rum-breve'); a.append(el('h4', null, r.titre), el('p', null, r.texte)); g.append(a); });
+      col.append(g);
+      box.append(col);
+    }
+    if(mar.length && M){
+      const s = el('section', 'bbn-rum-mariages');
+      s.append(el('h3', 'bbn-rum-sec', 'Mariages possibles'));
+      mar.slice(0, 6).forEach(x => {
+        const l = el('div', 'bbn-rum-mariage');
+        l.append(lienLogo(x.vendeur), el('span', 'bbn-rum-fl', '→'), lienLogo(x.acheteur));
+        const t = el('span');
+        t.append(el('b', null, x.joueur.choix ? x.joueur.nom : x.joueur.nom + ' (' + M.poCourt(x.joueur.po) + ', ' + x.joueur.ov + ')'),
+          document.createTextNode(` · ${BB.nomEq(x.acheteur)} cherche : ${M.decrire(x.recherche, true)}`));
+        l.append(t); s.append(l);
+      });
+      box.append(s);
+    }
+    if(marche.size && M){
+      const sec = el('section', 'bbn-rum-marche');
+      sec.append(el('h3', 'bbn-rum-sec', 'Le marché des échanges'));
+      const grille = el('div', 'bbn-rum-equipes');
+      [...marche.values()].sort((a, b) => BB.nomEq(a.code).localeCompare(BB.nomEq(b.code), 'fr')).forEach(e => {
+        const c = el('div', 'bbn-rum-eq');
+        const h = el('h4');
+        const eqLien = el('a', 'bbn-rum-eq-lien'); eqLien.href = BB.lien('equipe', { team: BB.slugEq(e.code) });
+        eqLien.append(BB.logo(e.code), el('span', null, BB.nomEq(e.code)));
+        h.append(eqLien);
+        if(e.posture) h.append(el('em', 'bbn-rum-posture is-' + e.posture, M.libelle('posture', e.posture)));
+        c.append(h);
+        if(e.note) c.append(el('p', 'bbn-rum-note', '« ' + e.note + ' »'));
+        if(e.disponibles.length){
+          const ul = el('ul');
+          e.disponibles.forEach(x => {
+            const j = parId.get(x.j);
+            if(!j || j.equipe !== e.code) return;
+            const li = el('li');
+            li.append(el('b', null, j.nom), el('small', null, j.choix ? 'Choix de repêchage' : [M.poCourt(j.po), j.ov + ' OV', j.age + ' ans', M.millions(j.salaire), j.ans ? j.ans + ' an' + (j.ans > 1 ? 's' : '') : ''].filter(Boolean).join(' · ')));
+            if(x.n) li.append(el('i', null, x.n));
+            ul.append(li);
+          });
+          if(ul.children.length) c.append(el('span', 'bbn-rum-etq', 'Disponibles'), ul);
+        }
+        if(e.recherches.length){
+          const ul = el('ul');
+          e.recherches.forEach(r => { const li = el('li'); li.append(el('b', null, M.decrire(r))); if(r.n) li.append(el('i', null, r.n)); ul.append(li); });
+          c.append(el('span', 'bbn-rum-etq', 'Recherche'), ul);
+        }
+        grille.append(c);
+      });
+      sec.append(grille);
+      box.append(sec);
+    }
+    const aContenu = rum.length > 0 || marche.size > 0;
+    E.liste.replaceChildren(box);
+    E.liste.hidden = !aContenu;
+    E.vide.hidden = aContenu;
+    E.charge.hidden = true; E.erreur.hidden = true;
+    E.compte.textContent = rum.length ? rum.length + ' rumeur' + (rum.length > 1 ? 's' : '') : '';
+    E.maj.textContent = 'Mis à jour à ' + heureFmt.format(new Date());
+  }
+
   function ouvrirFil(){
     const etat = J, E = etat.els, f = FILS[etat.fil], moi = ++etat.charge;
     E.onglets.forEach(b => {
@@ -418,6 +509,18 @@
     });
     E.zone.setAttribute('aria-labelledby', 'bbn-onglet-' + etat.fil);
     E.vide.textContent = f.vide;
+    if(etat.fil === 'rumeurs'){
+      E.charge.hidden = false; E.erreur.hidden = true; E.liste.hidden = true; E.vide.hidden = true;
+      E.compte.textContent = ''; E.maj.textContent = '';
+      Promise.resolve(BB.donnees && BB.donnees.rumeurs).then(d => {
+        if(J !== etat || etat.charge !== moi) return;
+        afficherRumeurs(d);
+      }).catch(() => {
+        if(J !== etat || etat.charge !== moi) return;
+        E.charge.hidden = true; E.erreur.hidden = false; E.liste.hidden = true; E.vide.hidden = true;
+      });
+      return;
+    }
     suivreFil(f.onglet, r => {
       if(J !== etat || etat.charge !== moi) return;   // fil quitté entre-temps
       if(r.etat === 'chargement'){
@@ -445,8 +548,8 @@
     ouvrirFil();
   }
 
-  // Les annonces (avis officiels de la ligue) sont à part : la Gazette n'a plus que les nouvelles et les transactions.
-  const FILS_GAZETTE = ['nouvelles', 'transactions'];
+  // Les annonces sont à part et les transactions ont déjà leur propre section : la Gazette rassemble Nouvelles et Rumeurs.
+  const FILS_GAZETTE = ['nouvelles', 'rumeurs'];
   function construireGazette(){
     const solo = J.fil === 'annonces';
     const FILS_VUS = solo ? [] : FILS_GAZETTE;

@@ -7,7 +7,7 @@
    - noyau : l'ancien journal (.jz-une, .jz-colonnes…) et l'ancien mur de mémos (.mo-*). */
 
 /* Couleurs des catégories (texte blanc ≥ 4,5:1 sur chacune). */
-.theme-ecran{ --cat-annonce:#c2410c; --cat-nouvelle:#0f7a43; --cat-transaction:#155fa8; }
+.theme-ecran{ --cat-annonce:#c2410c; --cat-nouvelle:#0f7a43; --cat-transaction:#155fa8; --cat-rumeur:#9c3d12; }
 /* Couleur du type sur les cartes d'articles : dans le module, le défaut de .bbn-art (déclaré après)
    écrase .bbn-t-* ; on la rétablit ici (spécificité plus forte). */
 .theme-ecran .bbn-t-transaction{ --bbn-c:#1971C2; }
@@ -48,6 +48,7 @@
 .theme-ecran .bbn-onglet[data-fil="annonces"]{ --cat:var(--cat-annonce); }
 .theme-ecran .bbn-onglet[data-fil="nouvelles"]{ --cat:var(--cat-nouvelle); }
 .theme-ecran .bbn-onglet[data-fil="transactions"]{ --cat:var(--cat-transaction); }
+.theme-ecran .bbn-onglet[data-fil="rumeurs"]{ --cat:var(--cat-rumeur); }
 .theme-ecran .bbn-onglet small{ display:none; }   /* « Cahier A/B/C » : propre au journal papier */
 .theme-ecran .bbn-onglet::before{ content:''; width:8px; height:8px; flex:none; border-radius:50%; background:var(--cat); }
 .theme-ecran .bbn-onglet:hover{ color:var(--e-texte); background:var(--e-voile, rgba(255,255,255,.7)); }
@@ -82,6 +83,15 @@
 .theme-ecran .bbn-zone[aria-labelledby="bbn-onglet-annonces"]{ --cat:var(--cat-annonce); --cat-nom:'Annonce'; }
 .theme-ecran .bbn-zone[aria-labelledby="bbn-onglet-nouvelles"]{ --cat:var(--cat-nouvelle); --cat-nom:'Nouvelle'; }
 .theme-ecran .bbn-zone[aria-labelledby="bbn-onglet-transactions"]{ --cat:var(--cat-transaction); --cat-nom:'Transaction'; }
+.theme-ecran .bbn-zone[aria-labelledby="bbn-onglet-rumeurs"]{ --cat:var(--cat-rumeur); --cat-nom:'Rumeur'; }
+.theme-ecran .bbn-rum{ color:var(--e-texte); padding-top:4px; }
+.theme-ecran .bbn-rum-une, .theme-ecran .bbn-rum-eq{ padding:16px; border:0; border-radius:14px; background:var(--e-carte); box-shadow:0 0 0 1px var(--e-ligne); }
+.theme-ecran .bbn-rum-photo{ border:0; border-radius:10px; background:var(--e-voile, #e8edf3); }
+.theme-ecran .bbn-rum-photo img{ filter:none; }
+.theme-ecran .bbn-rum-corps h2, .theme-ecran .bbn-rum-sec, .theme-ecran .bbn-rum-breve h4{ color:var(--e-texte); font-family:var(--ui-titre); }
+.theme-ecran .bbn-rum-chapeau, .theme-ecran .bbn-rum-breve p, .theme-ecran .bbn-rum-mariage, .theme-ecran .bbn-rum-eq li{ color:var(--e-texte); font-family:var(--ui); }
+.theme-ecran .bbn-rum-sec{ border-bottom-color:var(--e-ligne); }
+.theme-ecran .bbn-rum-note, .theme-ecran .bbn-rum-etq, .theme-ecran .bbn-rum-eq li small{ color:var(--e-doux); }
 .theme-ecran .bbn-fil{ display:flex; flex-direction:column; gap:16px; }
 .theme-ecran .bbn-fil[hidden]{ display:none; }
 .theme-ecran .bbn-art{

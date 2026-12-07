@@ -182,17 +182,25 @@
      Aperçus (une feuille du babillard)
      ========================================================================= */
   const typeArticle = a => a.fil === 'annonce' ? 'Annonce' : (a.type && a.type !== 'Général' ? a.type : 'Nouvelle');
-  function domJournal(arts){
+  function domJournal(arts, rums){
     const j = el('div', 'jr');
     const ed = el('div', 'jr-edition');
     ed.append(el('span', null, cap(fEdition.format(new Date()))), el('span', null, 'Saison ' + saison()));
     j.append(el('div', 'jr-tete', 'La Gazette LNHQ'), ed);
     const corps = el('div', 'jr-corps');
-    if(!arts.length){ corps.append(el('p', 'jr-breve', 'Aucune nouvelle pour l’instant.')); j.append(corps); return j; }
+    if(!arts.length && !(rums && rums.length)){ corps.append(el('p', 'jr-breve', 'Aucune nouvelle pour l’instant.')); j.append(corps); return j; }
     const une = el('div', 'jr-une');
-    une.append(photo(arts[0], 640, 'jr-photo'), el('h3', null, arts[0].titre));
+    if(arts.length) une.append(photo(arts[0], 640, 'jr-photo'), el('h3', null, arts[0].titre));
+    else une.append(logo(rums[0].equipes[0]), el('h3', null, rums[0].titre));
     const br = el('div', 'jr-breves');
-    arts.slice(1, 4).forEach(a => { const d = el('div', 'jr-breve'); d.append(el('small', null, typeArticle(a)), el('b', null, a.titre)); br.append(d); });
+    // Si des rumeurs du marché sont actives, la rumeur du jour apparaît en tête des brèves de la Gazette.
+    const aRumeur = rums && rums.length > 0;
+    if(aRumeur){
+      const d = el('div', 'jr-breve is-rumeur');
+      d.append(el('small', null, 'Rumeur'), el('b', null, rums[0].titre));
+      br.append(d);
+    }
+    arts.slice(1, aRumeur ? 3 : 4).forEach(a => { const d = el('div', 'jr-breve'); d.append(el('small', null, typeArticle(a)), el('b', null, a.titre)); br.append(d); });
     corps.append(une, br);
     j.append(corps);
     return j;
@@ -320,9 +328,22 @@
     return d;
   }
 
+  /* ---------- Rumeurs du marché (partagées entre la une du babillard et le cahier Rumeurs de la Gazette) ---------- */
+  const pRumeurs = (window.LNHQ_MARCHE ? Promise.all([LNHQ_MARCHE.chargerMarche(), LNHQ_MARCHE.chargerJoueurs(), pRes.catch(() => ({}))]).then(([marche, joueurs, res]) => {
+    const parId = new Map(joueurs.filter(j => EQUIPES.has(j.equipe)).map(j => [j.id, j]));
+    const cl = R.classement(res, CODES);
+    const rumeurs = marche.size ? LNHQ_MARCHE.rumeurs(marche, parId, { nom: nomEq, jour: AUJ, classement: cl }) : [];
+    const mariages = marche.size ? LNHQ_MARCHE.mariages(marche, parId) : [];
+    return { marche, parId, rumeurs, mariages };
+  }) : Promise.resolve({ marche: new Map(), parId: new Map(), rumeurs: [], mariages: [] })).catch(() => ({ marche: new Map(), parId: new Map(), rumeurs: [], mariages: [] }));
+
   /* ---------- Remplissage au fil des chargements ---------- */
+  let artsJournal = null, rumsJournal = null;
+  const majApercuJournal = () => { if(artsJournal) remplir('journal', () => domJournal(artsJournal, rumsJournal)); };
+  pRumeurs.then(d => { rumsJournal = d.rumeurs; majApercuJournal(); });
   pFils.then(f => {
-    remplir('journal', () => domJournal(f.articles));
+    artsJournal = f.articles;
+    majApercuJournal();
     remplir('transactions', () => f.transactions[0] ? domMemo(f.transactions[0]) : el('span', 'bb-attente', 'Aucune transaction.'));
     // Avis papier collé sur la brique du pilier : le titre et la date de la dernière annonce.
     const a = f.annonces[0];
@@ -914,7 +935,7 @@
     el, logo, cap, nombre, nomCourt, prenomNom, famille, iso, parse, AUJ, MOIS, fCourt, fLong, fEdition, dateCourte, dateGviz, saison, heureTexte,
     texteSimple, paragraphes, extrait, photoUrl, photo, gvizTable, lireFil,
     EQUIPES, CODES, nomEq, slugEq: c => (EQUIPES.get(c) || {}).slug || '', codeDeSlug: s => ([...EQUIPES.values()].find(t => t.slug === s) || {}).code || '',
-    donnees: { resultats: pRes, calendrier: pCal, fils: pFils, stats: pStats, liste: pListe, jours: pJours },
+    donnees: { resultats: pRes, calendrier: pCal, fils: pFils, stats: pStats, liste: pListe, jours: pJours, rumeurs: pRumeurs },
     grand, postits, epinglee, domFiche, domMemo, typeArticle,
     section, lien, ouvrir, majParams, remplacer, fermer,
     get ouvert(){ return ouvert; },

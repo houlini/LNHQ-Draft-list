@@ -261,6 +261,54 @@ a.bbn-equipe:hover{ text-decoration:underline; text-underline-offset:3px; }
 }
 .bbn-tx-plus:hover, .bbn-tx-plus:focus-visible{ rotate:0deg; }
 
+/* =========================================================================
+   Cahier Rumeurs de La Gazette LNHQ (style journal papier)
+   ========================================================================= */
+.bbn-rum{ display:flex; flex-direction:column; gap:20px; padding-top:16px; color:#1d1813; }
+.bbn-rum-une{ display:grid; grid-template-columns:minmax(180px, 240px) minmax(0, 1fr); gap:18px 24px; align-items:start; padding-bottom:18px; border-bottom:2px solid #2b241d; }
+.bbn-rum-photo{ margin:0; aspect-ratio:4/3; display:grid; place-items:center; background:#d6cdba; border:1px solid #2b241d; overflow:hidden; }
+.bbn-rum-photo img{ width:100%; height:100%; object-fit:cover; object-position:top center; filter:sepia(.14) saturate(.85) contrast(1.05); }
+.bbn-rum-photo img.is-logo{ width:64%; height:64%; object-fit:contain; filter:none; }
+.bbn-rum-kicker{ display:inline-block; padding:2px 8px; background:var(--rouge); color:#fff; font:700 11px/1.4 system-ui, sans-serif; letter-spacing:.1em; text-transform:uppercase; }
+.bbn-rum-corps h2{ margin:8px 0 10px; font:900 clamp(24px, 2.4vw + 14px, 38px)/1.08 var(--journal); color:#14100c; }
+.bbn-rum-chapeau{ margin:0; font:16.5px/1.6 Georgia, 'Times New Roman', serif; color:#231d17; text-align:justify; hyphens:auto; }
+.bbn-rum-chapeau::first-letter{ float:left; margin:4px 8px 0 0; font:900 3.2em/.8 var(--journal); }
+.bbn-rum-logos{ display:flex; gap:8px; margin-top:12px; }
+.bbn-rum-logo{ display:inline-flex; transition:scale .15s; }
+.bbn-rum-logo:hover{ scale:1.12; }
+.bbn-rum-logo img{ width:34px; height:34px; object-fit:contain; }
+.bbn-rum-sec{ margin:0 0 12px; padding-bottom:4px; border-bottom:2px solid #2b241d; font:900 15px var(--journal); letter-spacing:.12em; text-transform:uppercase; color:#14100c; }
+.bbn-rum-cols{ column-count:2; column-gap:26px; column-rule:1px solid rgba(43,36,29,.35); }
+.bbn-rum-breve{ break-inside:avoid; margin-bottom:14px; }
+.bbn-rum-breve h4{ margin:0 0 4px; font:700 17px/1.2 var(--journal); color:#14100c; }
+.bbn-rum-breve p{ margin:0; font:14.5px/1.55 Georgia, serif; color:#2b241d; text-align:justify; hyphens:auto; }
+.bbn-rum-mariage{ display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px dotted rgba(43,36,29,.4); font:15px/1.4 Georgia, serif; }
+.bbn-rum-mariage:last-child{ border-bottom:0; }
+.bbn-rum-mariage .bbn-rum-logo img{ width:28px; height:28px; }
+.bbn-rum-fl{ font:700 16px system-ui, sans-serif; color:var(--rouge); }
+.bbn-rum-equipes{ display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:14px; }
+.bbn-rum-eq{ padding:12px 14px; border:1px solid rgba(43,36,29,.45); background:rgba(255,255,255,.32); }
+.bbn-rum-eq h4{ display:flex; align-items:center; gap:8px; margin:0 0 6px; font:700 17px/1.15 var(--journal); }
+.bbn-rum-eq-lien{ display:inline-flex; align-items:center; gap:7px; color:inherit; text-decoration:none; }
+.bbn-rum-eq-lien:hover{ text-decoration:underline; }
+.bbn-rum-eq-lien img{ width:26px; height:26px; object-fit:contain; }
+.bbn-rum-posture{ margin-left:auto; padding:2px 7px; border-radius:2px; font:700 10.5px system-ui, sans-serif; font-style:normal; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:#495057; }
+.bbn-rum-posture.is-acheteur{ background:#2f9e44; }
+.bbn-rum-posture.is-vendeur{ background:#c92a2a; }
+.bbn-rum-posture.is-neutre{ background:#d9480f; }
+.bbn-rum-note{ margin:0 0 6px; font:italic 14px/1.4 Georgia, serif; color:#4a4036; }
+.bbn-rum-etq{ display:block; margin-top:8px; font:700 10.5px system-ui, sans-serif; letter-spacing:.12em; text-transform:uppercase; color:#6b6152; }
+.bbn-rum-eq ul{ margin:3px 0 0; padding:0; list-style:none; }
+.bbn-rum-eq li{ padding:4px 0; border-bottom:1px dotted rgba(43,36,29,.3); font:14.5px/1.35 Georgia, serif; }
+.bbn-rum-eq li:last-child{ border-bottom:0; }
+.bbn-rum-eq li b{ display:block; }
+.bbn-rum-eq li small{ display:block; font:12px 'IBM Plex Mono', monospace; color:#5a5047; }
+.bbn-rum-eq li i{ display:block; font-size:13px; color:#8f2418; }
+@media (max-width:680px){
+  .bbn-rum-une{ grid-template-columns:1fr; }
+  .bbn-rum-cols{ column-count:1; }
+}
+
 /* ---------- Téléphone ---------- */
 @media (max-width:600px){
   .bbn-bandeau{ gap:10px; }
