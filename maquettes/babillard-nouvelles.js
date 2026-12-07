@@ -320,13 +320,14 @@
     J = null;
   }
 
-  // Hauteur du texte replié. Grand format avec la photo à gauche : le texte s'arrête pour que
-  // « Lire la suite » tombe au bas de la photo (pas de vide sous la photo).
+  // Hauteur du texte replié. Grand format avec le Polaroid épinglé à gauche : le texte s'arrête
+  // pour que « Lire la suite » tombe au bas de la photo (hauteur identique avant ouverture et après « Réduire »).
   function hauteurRepli(art, texte){
     const couv = art.querySelector(':scope > .bbn-couverture');
     if(!couv) return HAUTEUR_REPLI;
     const c = couv.getBoundingClientRect(), t = texte.getBoundingClientRect();
-    if(c.right > t.left + 1) return HAUTEUR_REPLI;   // photo au-dessus (téléphone)
+    const aCote = getComputedStyle(couv).float === 'left' || c.right <= t.left + 1;
+    if(!aCote) return HAUTEUR_REPLI;   // photo au-dessus (téléphone ou écran sombre)
     const basPhoto = c.top + Math.min(c.height, PHOTO_MAX);
     return Math.max(120, Math.round(basPhoto - BOUTON_SUITE - t.top));
   }
