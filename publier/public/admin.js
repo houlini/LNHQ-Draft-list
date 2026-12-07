@@ -148,6 +148,7 @@
     }
     m.className = 'adm-etat is-ok';
     m.textContent = `${c.equipe} : demande ${decision === 'approuver' ? 'approuvée' : 'refusée'}.`;
+    chargerResume();
     await charger();
   }
 
@@ -174,6 +175,7 @@
     }
     m.className = 'adm-etat is-ok';
     m.textContent = `Accès de ${qui(c)} supprimé.` + (r.ficheVidee ? ` Fiche DG de ${c.equipe} vidée.` : '');
+    chargerResume();
     await charger();
   }
 
@@ -183,11 +185,15 @@
     a.classList.toggle('is-actif', n > 0);
   }
 
-  // Compteurs « À faire » et dates des données : chargés à part, la page s'affiche sans eux.
+  // Compteurs « À faire » et dates des données : chargés en parallèle dès l'ouverture
+  // (et mis en cache côté Worker) pour afficher les alertes en haut quasi instantanément.
   async function chargerResume(){
     let r;
     try{ r = await (await fetch('/api/admin/resume', { cache: 'no-store' })).json(); }catch(e){ r = { ok: false }; }
     if(!r.ok) return;
+    $('qui').textContent = 'Administration';
+    $('afaire').hidden = false;
+    $('outils').hidden = false;
     compteur('cDemandes', r.demandes);
     compteur('cTransactions', r.transactions);
     compteur('cTirages', r.tirages);
@@ -197,8 +203,9 @@
     }
     if(r.ratings){
       const d = new Date(r.ratings);
-      $('dateRatings').textContent = 'Mise à jour : ' + (isNaN(d) ? r.ratings : d.toLocaleString('fr-CA', { dateStyle: 'medium', timeStyle: 'short' }))
-        + ' · envoi : pwsh publier/ratings-envoyer.ps1';
+      const elR = $('dateRatings');
+      elR.textContent = 'Mise à jour : ' + (isNaN(d) ? r.ratings : d.toLocaleString('fr-CA', { dateStyle: 'medium', timeStyle: 'short' }));
+      elR.title = 'Envoi depuis l’ordinateur : pwsh publier/ratings-envoyer.ps1';
     }
   }
 
@@ -218,8 +225,9 @@
 
   $('nonLies').addEventListener('change', afficher);
   if($('triComptes')) $('triComptes').addEventListener('change', afficher);
-  charger().then(chargerResume);
+  chargerResume();
+  charger();
   // Retour arrière : le navigateur réaffiche la page gardée en mémoire, avec les compteurs
   // d'avant (ex. une publication renvoyée à Discord entre-temps) ; on les relit.
-  window.addEventListener('pageshow', e => { if(e.persisted) charger().then(chargerResume); });
+  window.addEventListener('pageshow', e => { if(e.persisted){ chargerResume(); charger(); } });
 })();

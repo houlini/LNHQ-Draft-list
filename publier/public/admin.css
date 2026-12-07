@@ -122,10 +122,10 @@ html.app-dg main .adm-tri select, .adm-tri select{ min-height:36px; height:36px;
 .adm-tuile:hover, .adm-tuile:focus-visible{ border-color:var(--accent); background:rgba(248,80,0,0.08); transform:translateY(-1px); outline:none; }
 .adm-tuile.is-info{ grid-template-columns:44px minmax(0, 1fr); }
 .adm-tuile.is-info:hover{ transform:none; background:var(--surface); }
-.adm-tuile .adm-icone{ grid-row:1 / span 2; display:grid; place-items:center; width:44px; height:44px; border-radius:11px; overflow:hidden; font-size:24px; line-height:1; box-shadow:0 3px 10px rgba(0,0,0,0.42); }
+.adm-tuile .adm-icone{ grid-column:1; grid-row:1 / span 2; display:grid; place-items:center; width:44px; height:44px; border-radius:11px; overflow:hidden; font-size:24px; line-height:1; box-shadow:0 3px 10px rgba(0,0,0,0.42); }
 .adm-tuile .adm-icone img{ width:100%; height:100%; object-fit:cover; display:block; }
-.adm-tuile b{ font-size:14.5px; line-height:1.2; align-self:end; }
-.adm-tuile small{ font-size:12px; line-height:1.3; color:var(--ink-muted); align-self:start; }
+.adm-tuile b{ grid-column:2; grid-row:1; min-width:0; font-size:14.5px; line-height:1.2; align-self:end; }
+.adm-tuile small{ grid-column:2; grid-row:2; min-width:0; font-size:12px; line-height:1.3; color:var(--ink-muted); align-self:start; }
 .adm-chev{ grid-column:3; grid-row:1 / span 2; font-size:20px; line-height:1; color:var(--ink-muted); opacity:0.65; }
 .adm-tuile:hover .adm-chev{ color:var(--accent); opacity:1; }
 .adm-tuile.is-vedette{ border-color:var(--accent); background:var(--accent-soft); }
@@ -144,11 +144,13 @@ html.app-dg main .adm-tri select, .adm-tri select{ min-height:36px; height:36px;
   /* Outils sur mobile : listes groupées compactes façon réglages d'app (économie de ~45 % de hauteur). */
   html.app-dg .adm-tuiles, .adm-tuiles{ grid-template-columns:1fr; gap:0; border:1px solid var(--line); border-radius:14px; overflow:hidden; background:var(--surface); }
   html.app-dg .adm-tuile, .adm-tuile{ grid-template-columns:38px minmax(0, 1fr) auto; column-gap:11px; padding:10px 12px; min-height:54px; border:0; border-radius:0; border-bottom:1px solid var(--line); background:transparent; }
+  html.app-dg .adm-tuile.is-info, .adm-tuile.is-info{ grid-template-columns:38px minmax(0, 1fr); }
   html.app-dg .adm-tuile:last-child, .adm-tuile:last-child{ border-bottom:0; }
   html.app-dg .adm-tuile:hover, .adm-tuile:hover{ transform:none; }
   html.app-dg .adm-tuile .adm-icone, .adm-tuile .adm-icone{ width:38px; height:38px; border-radius:10px; }
   html.app-dg .adm-tuile b, .adm-tuile b{ font-size:14.5px; }
   html.app-dg .adm-tuile small, .adm-tuile small{ font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  html.app-dg .adm-tuile.is-info small, .adm-tuile.is-info small{ white-space:normal; overflow:visible; text-overflow:clip; }
   .adm-carte{ padding:12px; }
   .adm-controles{ width:100%; justify-content:space-between; }
   /* Tableau Comptes des DG : zéro défilement horizontal sur 375 px (Discord passe sous l'équipe). */

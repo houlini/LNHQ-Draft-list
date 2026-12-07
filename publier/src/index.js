@@ -100,19 +100,39 @@ export default {
       return appelerScript(env, 'modifierProfil', courriel, await request.text());
     }
     if (url.pathname === '/api/admin/resume' && request.method === 'GET') {
-      const r = await scriptJson(env, 'resumeAdmin', courriel);
-      // Date de la base des ratings (métadonnée KV, sans lire la base elle-même).
-      if (r.ok) {
-        const { value, metadata } = await env.RATINGS.getWithMetadata('joueurs', { type: 'stream' });
-        if (value) await value.cancel();
-        r.ratings = metadata?.misAJour || '';
+      const cleAdmin = 'admin:ok:' + courriel;
+      const [estAdminCache, resumeCache] = env.LECTURES
+        ? await Promise.all([env.LECTURES.get(cleAdmin), env.LECTURES.get('admin:resume', 'json')])
+        : [null, null];
+      const lireFrais = async () => {
+        const r = await scriptJson(env, 'resumeAdmin', courriel);
+        if (r.ok) {
+          const { value, metadata } = await env.RATINGS.getWithMetadata('joueurs', { type: 'stream' });
+          if (value) await value.cancel();
+          r.ratings = metadata?.misAJour || '';
+          if (env.LECTURES) {
+            await Promise.all([
+              env.LECTURES.put(cleAdmin, '1', { expirationTtl: 1800 }),
+              env.LECTURES.put('admin:resume', JSON.stringify(r), { expirationTtl: 90 }),
+            ]).catch(() => {});
+          }
+        }
+        return r;
+      };
+      // Cache chaud pour un admin déjà vérifié : réponse quasi instantanée + rafraîchissement en arrière-plan.
+      if (estAdminCache && resumeCache && resumeCache.ok) {
+        if (ctx && ctx.waitUntil) ctx.waitUntil(lireFrais().catch(() => {}));
+        return json(resumeCache, 200);
       }
+      const r = await lireFrais();
       return json(r, r.ok ? 200 : 400);
     }
     if (url.pathname === '/api/admin/acces' && request.method === 'POST') {
+      if (env.LECTURES && ctx && ctx.waitUntil) ctx.waitUntil(env.LECTURES.delete('admin:resume').catch(() => {}));
       return appelerScript(env, 'deciderAcces', courriel, await request.text());
     }
     if (url.pathname === '/api/admin/acces/supprimer' && request.method === 'POST') {
+      if (env.LECTURES && ctx && ctx.waitUntil) ctx.waitUntil(env.LECTURES.delete('admin:resume').catch(() => {}));
       return appelerScript(env, 'supprimerAcces', courriel, await request.text());
     }
     if (url.pathname === '/api/article' && request.method === 'GET') {
@@ -122,6 +142,7 @@ export default {
       return appelerScript(env, 'recentes', courriel);
     }
     if (url.pathname === '/api/reessayer' && request.method === 'POST') {
+      if (env.LECTURES && ctx && ctx.waitUntil) ctx.waitUntil(env.LECTURES.delete('admin:resume').catch(() => {}));
       return reessayerDiscord(env, courriel);
     }
     if (url.pathname === '/api/alignement/sauver' && request.method === 'POST') {
@@ -147,11 +168,15 @@ export default {
     }
     const enchere = { '/api/encheres/lancer': 'lancerEnchere', '/api/encheres/miser': 'miserEnchere', '/api/encheres/tirage': 'tirerAuSort', '/api/encheres/programmer': 'programmerTirage' }[url.pathname];
     if (enchere && request.method === 'POST') {
+      if ((enchere === 'tirerAuSort' || enchere === 'programmerTirage') && env.LECTURES && ctx && ctx.waitUntil) {
+        ctx.waitUntil(env.LECTURES.delete('admin:resume').catch(() => {}));
+      }
       return actionEnchere(env, enchere, courriel, await request.text());
     }
     if (url.pathname === '/api/stats/importer' && request.method === 'POST') {
       const taille = Number(request.headers.get('Content-Length') || 0);
       if (!taille || taille > 2 * 1024 * 1024) return json({ ok: false, erreur: 'taille' }, 413);
+      if (env.LECTURES && ctx && ctx.waitUntil) ctx.waitUntil(env.LECTURES.delete('admin:resume').catch(() => {}));
       return appelerScript(env, 'importerStats', courriel, await request.text());
     }
     // Base des ratings NHL 27 : privée, servie seulement aux membres connectés par Access.
@@ -173,6 +198,7 @@ export default {
     // Approbation : la transaction est publiée dans les nouvelles, comme une publication.
     const execution = { '/api/transactions/decider': 'deciderTransaction', '/api/transactions/enregistrer': 'enregistrerTransaction' }[url.pathname];
     if (execution && request.method === 'POST') {
+      if (env.LECTURES && ctx && ctx.waitUntil) ctx.waitUntil(env.LECTURES.delete('admin:resume').catch(() => {}));
       return publier(env, execution, courriel, await request.text());
     }
     const action = { '/api/publier': 'publier', '/api/modifier': 'modifier', '/api/photo': 'photo' }[url.pathname];
