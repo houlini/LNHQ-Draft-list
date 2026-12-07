@@ -2745,6 +2745,16 @@
       ['i:masse', 'Masse', '#37b24d', APP('masse')], ['i:reglements', 'Règlements', '#a0522d', APP('reglements')], ['i:tv', 'LNHQ TV', '#4263eb', APP('tv')],
     ].forEach(([icone, nomApp, couleur, url]) => ligue.append(app(icone, nomApp, couleur, b => url === 'journal' ? ouvrirZoom('journal', b) : page(b, nomApp, url))));
     zoneApps.append(titre('La ligue'), ligue);
+    // Plaque discrète sous le chandail : affiche la légende et permet au DG de changer son chandail sur mobile.
+    const plaqueCh = el('button', 'mb-plaque-chandail'); plaqueCh.type = 'button'; plaqueCh.id = 'mbPlaqueChandail';
+    const majPlaqueMobile = () => {
+      const ch = chandailDe(equipe);
+      const lib = ch.joueur ? (ch.numero ? '#' + ch.numero + ' ' : '') + ch.joueur : 'Chandail de l’équipe';
+      plaqueCh.replaceChildren(el('span', 'mb-plaque-nom', lib), el('em', null, estDG() ? 'Changer le chandail ›' : 'Fiche du DG ›'));
+    };
+    majPlaqueMobile();
+    plaqueCh.addEventListener('click', () => ouvrirZoom('fiche', plaqueCh));
+    zoneApps.append(plaqueCh);
     blocs.push(zoneApps);
     sansErreur(peindreSurface('o-ecusson', equipe, fondCh));
 
@@ -3166,7 +3176,17 @@
     const defaut = Object.assign(el('button', 'ce-bouton', 'Par défaut'), { type: 'button' });
     const actions = el('div', 'fc-actions'); actions.append(enr, defaut, el('small', null, 'Visible par toute la ligue.'));
     f.append(actions);
-    const appliquer = () => { ['o-ecusson', 'o-tasse'].forEach(id => sansErreur(peindreSurface(id, equipe))); if($('mbChandail')) sansErreur(peindreSurface('o-ecusson', equipe, $('mbChandail'))); remplirZoom('fiche'); };
+    const appliquer = () => {
+      ['o-ecusson', 'o-tasse'].forEach(id => sansErreur(peindreSurface(id, equipe)));
+      if($('mbChandail')) sansErreur(peindreSurface('o-ecusson', equipe, $('mbChandail')));
+      const pq = $('mbPlaqueChandail');
+      if(pq){
+        const ch2 = chandailDe(equipe);
+        const lib = ch2.joueur ? (ch2.numero ? '#' + ch2.numero + ' ' : '') + ch2.joueur : 'Chandail de l’équipe';
+        pq.replaceChildren(el('span', 'mb-plaque-nom', lib), el('em', null, estDG() ? 'Changer le chandail ›' : 'Fiche du DG ›'));
+      }
+      remplirZoom('fiche');
+    };
     f.addEventListener('submit', ev => {
       ev.preventDefault();
       const retire = Number(choix.value), n = numero.value.replace(/\D/g, '').slice(0, 2);
