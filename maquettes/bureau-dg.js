@@ -2513,13 +2513,26 @@
     // une pastille rouge quand une action attend (mêmes alertes que le cellulaire).
     const os = el('div', 'os');
     const barre = el('div', 'os-barre'), h = new Date();
-    barre.append(Object.assign(el('img', 'os-ligue'), { src: LOGO_LIGUE, alt: 'LNHQ' }), logo(equipe), el('b', null, 'Espace DG · ' + nom(equipe)), el('span', null, String(h.getHours()).padStart(2, '0') + ':' + String(h.getMinutes()).padStart(2, '0')));
+    barre.append(Object.assign(el('img', 'os-ligue'), { src: LOGO_LIGUE, alt: 'LNHQ' }), logo(equipe), el('b', null, 'Espace DG · ' + nom(equipe)));
+    if(estAdmin){
+      const adm = el('button', 'os-admin'); adm.type = 'button'; adm.title = 'Administration'; adm.dataset.app = 'admin.html';
+      adm.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5L4.5 5.8v5.5c0 4.9 3.2 9.4 7.5 10.7 4.3-1.3 7.5-5.8 7.5-10.7V5.8L12 2.5z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Admin</span>';
+      const pa = el('i', 'os-pastille'); pa.hidden = true; adm.append(pa);
+      adm.addEventListener('click', ev => { ev.stopPropagation(); ouvrirZoom('ordinateur', adm, ['Administration', DG + 'admin.html']); });
+      barre.append(adm);
+    }
+    barre.append(el('span', 'os-heure', String(h.getHours()).padStart(2, '0') + ':' + String(h.getMinutes()).padStart(2, '0')));
     const grille = el('div', 'os-apps');
     const pastilles = {};
     APPS_DG.forEach(([page, icone, titre]) => {
       const b = el('button', 'os-app'); b.type = 'button'; b.title = titre; b.dataset.app = page;
       const p = el('i', 'os-pastille'); p.hidden = true; pastilles[page] = p;
-      b.append(el('span', 'os-icone', icone), el('b', null, titre), p);
+      const ic = el('span', 'os-icone');
+      if(String(icone).startsWith('i:')){
+        const im = el('img'); im.src = 'maquettes/icones/' + icone.slice(2) + '.webp'; im.alt = ''; im.decoding = 'async';
+        ic.classList.add('is-img'); ic.append(im);
+      }else ic.textContent = icone;
+      b.append(ic, el('b', null, titre), p);
       b.addEventListener('click', ev => { ev.stopPropagation(); page === 'profil.html' ? ouvrirZoom('fiche', b) : ouvrirZoom('ordinateur', b, [titre, DG + page]); });
       grille.append(b);
     });
@@ -2531,18 +2544,20 @@
       l.forEach(a => { const p = pastilles[parPage[a.objet]]; if(p){ p.hidden = false; p.textContent = String((Number(p.textContent) || 0) + 1); } });
     });
   }
-  // Boutons de l'accueil de dg.lnhq.ca : [page, icône, titre].
+  // Boutons de l'accueil de dg.lnhq.ca (4 × 2 sur le moniteur, mêmes icônes illustrées que le mobile).
   const APPS_DG = [
-    ['resultat.html', '📷', 'Soumettre un résultat'], ['gardien.html', '🥅', '2e gardien'], ['alignement.html', '📋', 'Mon alignement'], ['encheres.html', '💰', 'Enchères'],
-    ['transactions.html', '🔁', 'Transactions'], ['ratings.html', '📊', 'Ratings NHL 27'], ['profil.html', '🪪', 'Ma fiche DG'], ['publier.html', '✏️', 'Publier une nouvelle'],
+    ['resultat.html', 'i:soumettre', 'Résultat'], ['gardien.html', 'i:gardien', '2e gardien'], ['alignement.html', 'i:alignement', 'Alignement'], ['encheres.html', 'i:encheres', 'Enchères'],
+    ['transactions.html', 'i:transactions', 'Transactions'], ['ratings.html', 'i:ratings', 'Ratings'], ['profil.html', 'i:profil', 'Ma fiche DG'], ['publier.html', 'i:publier', 'Publier'],
   ];
 
   // Administration (admins seulement) : ajoutée par /api/moi ; en test local, ?admin pour la voir.
+  let estAdmin = false;
   function ajouterAdmin(){
-    if(APPS_DG.some(a => a[0] === 'admin.html')) return;
-    APPS_DG.push(['admin.html', '🛡️', 'Administration']);
-    APPS_MOBILE_DG.push(['admin.html', '🛡️', 'Admin', '#c92a2a']);
-    // Ce qui attend un admin (demandes d'accès, transactions à approuver, tirages) : la tuile Admin clignote.
+    if(estAdmin) return;
+    estAdmin = true;
+    if(!APPS_MOBILE_DG.some(a => a[0] === 'admin.html')) APPS_MOBILE_DG.push(['admin.html', '🛡️', 'Admin', '#c92a2a']);
+    if($('o-ordinateur') && $('o-ordinateur').querySelector('.os')) apercuOrdinateur($('o-ordinateur'));
+    // Ce qui attend un admin (demandes d'accès, transactions à approuver, tirages) : le bouton Admin clignote.
     const lire = () => fetch('/api/admin/resume', { cache: 'no-store' }).then(r => r.json()).then(r => {
       if(!r || !r.ok) return;
       attenteAdmin = (Number(r.demandes) || 0) + (Number(r.transactions) || 0) + (Number(r.tirages) || 0);
