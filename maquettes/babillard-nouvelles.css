@@ -17,14 +17,14 @@
 .bbn-t-evenement.bbn-t-evenement{ --bbn-c:#E0A800; --bbn-ci:#181B20; }
 
 /* =========================================================================
-   La Gazette
+   La Gazette — papier éditorial clair et propre (zéro grain/pli derrière le texte)
    ========================================================================= */
 .bb-grand.bbn-gazette{
-  max-width:1180px; padding:34px clamp(18px, 3.2vw, 46px) 44px;
-  --papier-haut:#f6f3eb; --papier-bas:#ece7db;
+  max-width:1120px; padding:36px clamp(20px, 4vw, 56px) 48px;
+  background:#faf8f3;
   rotate:0deg;
 }
-.bbn-gazette{ color:#1a1612; }
+.bbn-gazette{ color:#141210; }
 .bbn-gazette :focus-visible, .bbn-tx :focus-visible{ outline:2px solid #1f3a6e; outline-offset:3px; }
 .bbn-edition{ align-items:baseline; }
 .bbn-edition > span:first-child::first-letter{ text-transform:uppercase; }
@@ -94,8 +94,8 @@
 /* Couverture façon Polaroid épinglée à gauche avec la même punaise en laiton que la Gazette (fixe, ne suit pas le défilement). */
 .bbn-couverture{
   position:relative; display:block; width:fit-content; max-width:min(100%, 300px); margin:8px auto 20px;
-  padding:10px 10px 30px; background:#fbfaf6; border:1px solid rgba(43,36,29,.18); border-radius:2px;
-  box-shadow:0 2px 4px rgba(0,0,0,.16), 0 12px 24px -10px rgba(20,8,0,.45);
+  padding:10px 10px 30px; background:#ffffff; border:1px solid rgba(25,20,15,.14); border-radius:2px;
+  box-shadow:0 2px 6px rgba(0,0,0,.12), 0 12px 24px -10px rgba(20,8,0,.32);
   rotate:-1.6deg; overflow:visible; transition:rotate .18s ease, box-shadow .18s ease;
 }
 .bbn-art:nth-child(even) > .bbn-couverture{ rotate:1.3deg; }
@@ -126,8 +126,8 @@ a.bbn-equipe:hover{ text-decoration:underline; text-underline-offset:3px; }
 .bbn-titre{ margin:10px 0 12px; font:900 clamp(24px, 1.4vw + 18px, 34px)/1.12 var(--journal); color:#14100c; overflow-wrap:anywhere; }
 .bbn-art.is-une .bbn-titre{ font-size:clamp(28px, 2.4vw + 18px, 42px); }
 
-/* ---------- Texte Markdown : police d'écran lisible, alignée à gauche ---------- */
-.bbn-texte{ display:block; font:400 16.5px/1.7 'IBM Plex Sans', system-ui, sans-serif; color:#1c1916; overflow-wrap:anywhere; }
+/* ---------- Texte Markdown : police d'écran lisible, contraste franc, alignée à gauche ---------- */
+.bbn-texte{ display:block; font:400 17px/1.74 'IBM Plex Sans', system-ui, sans-serif; color:#141210; overflow-wrap:anywhere; }
 .bbn-texte.is-brut{ white-space:pre-line; }
 .bbn-texte > :first-child{ margin-top:0; }
 .bbn-texte > :last-child{ margin-bottom:0; }
@@ -279,8 +279,8 @@ a.bbn-equipe:hover{ text-decoration:underline; text-underline-offset:3px; }
 .bbn-rum-une{ display:grid; grid-template-columns:minmax(200px, 250px) minmax(0, 1fr); gap:18px 28px; align-items:start; padding-bottom:20px; border-bottom:2px solid #2b241d; }
 /* Photo vedette Rumeurs : même Polaroid épinglé avec punaise en laiton que les articles (à gauche sur PC, au-dessus sur mobile). */
 .bbn-rum-photo{
-  position:relative; margin:4px 0 0; padding:9px 9px 26px; background:#fbfaf6; border:1px solid rgba(43,36,29,.18); border-radius:2px;
-  box-shadow:0 2px 4px rgba(0,0,0,.16), 0 12px 24px -10px rgba(20,8,0,.45);
+  position:relative; margin:4px 0 0; padding:9px 9px 26px; background:#ffffff; border:1px solid rgba(25,20,15,.14); border-radius:2px;
+  box-shadow:0 2px 6px rgba(0,0,0,.12), 0 12px 24px -10px rgba(20,8,0,.32);
   rotate:-1.8deg; overflow:visible; transition:rotate .18s ease, box-shadow .18s ease;
 }
 .bbn-rum-photo:hover{ rotate:0deg; box-shadow:0 4px 10px rgba(0,0,0,.2), 0 16px 28px -10px rgba(20,8,0,.5); }
