@@ -2733,7 +2733,10 @@
     if(estDG()){
       const g = el('div', 'mb-apps');
       g.append(app('i:mon-equipe', 'Mon équipe', '#2f9e44', bt => page(bt, nom(equipe), APP('equipe', { team: slug }))));
-      APPS_MOBILE_DG.forEach(([p, icone, nomApp, couleur]) => { const b = app(icone, nomApp, couleur, bt => page(bt, nomApp, DG + p)); b.dataset.app = p; pastilles[p] = b; g.append(b); });
+      APPS_MOBILE_DG.forEach(([p, icone, nomApp, couleur]) => {
+        const b = app(icone, nomApp, couleur, bt => p === 'profil.html' ? ouvrirZoom('fiche', bt) : page(bt, nomApp, DG + p));
+        b.dataset.app = p; pastilles[p] = b; g.append(b);
+      });
       requestAnimationFrame(majAdmin);
       zoneApps.append(titre('Mes outils'), g);
     }
@@ -2745,16 +2748,6 @@
       ['i:masse', 'Masse', '#37b24d', APP('masse')], ['i:reglements', 'Règlements', '#a0522d', APP('reglements')], ['i:tv', 'LNHQ TV', '#4263eb', APP('tv')],
     ].forEach(([icone, nomApp, couleur, url]) => ligue.append(app(icone, nomApp, couleur, b => url === 'journal' ? ouvrirZoom('journal', b) : page(b, nomApp, url))));
     zoneApps.append(titre('La ligue'), ligue);
-    // Plaque discrète sous le chandail : affiche la légende et permet au DG de changer son chandail sur mobile.
-    const plaqueCh = el('button', 'mb-plaque-chandail'); plaqueCh.type = 'button'; plaqueCh.id = 'mbPlaqueChandail';
-    const majPlaqueMobile = () => {
-      const ch = chandailDe(equipe);
-      const lib = ch.joueur ? (ch.numero ? '#' + ch.numero + ' ' : '') + ch.joueur : 'Chandail de l’équipe';
-      plaqueCh.replaceChildren(el('span', 'mb-plaque-nom', lib), el('em', null, estDG() ? 'Changer le chandail ›' : 'Fiche du DG ›'));
-    };
-    majPlaqueMobile();
-    plaqueCh.addEventListener('click', () => ouvrirZoom('fiche', plaqueCh));
-    zoneApps.append(plaqueCh);
     blocs.push(zoneApps);
     sansErreur(peindreSurface('o-ecusson', equipe, fondCh));
 
@@ -3134,7 +3127,11 @@
     const liens = el('div', 'ce-actions');
     const eq = EQUIPES.get(equipe) || {};
     liens.append(Object.assign(el('a', 'ce-bouton', 'Page de l’équipe'), { href: ECRAN('equipe', { team: eq.slug || '' }) }));
-    if(estDG()) liens.append(Object.assign(el('a', 'ce-bouton is-principal', 'Modifier ma fiche DG'), { href: 'https://dg.lnhq.ca/profil.html' }));
+    if(estDG()){
+      const mod = Object.assign(el('button', 'ce-bouton is-principal', 'Modifier mes infos DG'), { type: 'button' });
+      mod.addEventListener('click', () => ouvrirZoom('ordinateur', mod, ['Ma fiche DG', DG + 'profil.html']));
+      liens.append(mod);
+    }
     return [titreZoom('Fiche', 'l’équipe et son DG'), tete, infos, carteChandail(), liens];
   }
   // Chandail du cadre : le DG choisit le chandail retiré (couleurs de l'époque, non modifiables) ; les autres voient son choix.
@@ -3179,12 +3176,6 @@
     const appliquer = () => {
       ['o-ecusson', 'o-tasse'].forEach(id => sansErreur(peindreSurface(id, equipe)));
       if($('mbChandail')) sansErreur(peindreSurface('o-ecusson', equipe, $('mbChandail')));
-      const pq = $('mbPlaqueChandail');
-      if(pq){
-        const ch2 = chandailDe(equipe);
-        const lib = ch2.joueur ? (ch2.numero ? '#' + ch2.numero + ' ' : '') + ch2.joueur : 'Chandail de l’équipe';
-        pq.replaceChildren(el('span', 'mb-plaque-nom', lib), el('em', null, estDG() ? 'Changer le chandail ›' : 'Fiche du DG ›'));
-      }
       remplirZoom('fiche');
     };
     f.addEventListener('submit', ev => {
