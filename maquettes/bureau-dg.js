@@ -2652,7 +2652,7 @@
     const blocs = [];
     // Une icône d'app (bouton) : icône colorée, nom dessous, pastille cachée tant qu'elle est vide.
     // icone : un nœud (calendrier du jour), 'i:<nom>' (image maquettes/icones/<nom>.webp) ou un émoji.
-    const icoImg = nomI => { const x = el('i', 'mb-ico'), im = el('img'); im.src = 'maquettes/icones/' + nomI + '.webp'; im.alt = ''; im.decoding = 'async'; x.append(im); return x; };
+    const icoImg = nomI => { const x = el('i', 'mb-ico'), im = el('img'); im.src = 'maquettes/icones/' + nomI + '.webp?v=2'; im.alt = ''; im.decoding = 'async'; x.append(im); return x; };
     const app = (icone, nomApp, couleur, action) => {
       const b = el('button', 'mb-app'); b.type = 'button';
       const i = icone instanceof Node ? icone : String(icone).startsWith('i:') ? icoImg(icone.slice(2)) : el('i', null, icone);
