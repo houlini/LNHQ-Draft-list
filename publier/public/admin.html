@@ -9,9 +9,9 @@
 <title>Administration — LNHQ</title>
 <link rel="icon" type="image/png" href="https://lnhq.ca/logo-lnhq.png">
 <link rel="stylesheet" href="https://lnhq.ca/site.css?v=9">
-<link rel="stylesheet" href="admin.css?v=8">
-<script src="admin.js?v=7" defer></script>
-<link rel="stylesheet" href="https://lnhq.ca/app-theme.css?v=2">
+<link rel="stylesheet" href="admin.css?v=10">
+<script src="admin.js?v=8" defer></script>
+<link rel="stylesheet" href="https://lnhq.ca/app-theme.css?v=3">
 <link rel="stylesheet" href="app-dg.css?v=3">
 </head>
 <body>
@@ -52,32 +52,40 @@
     <section id="outils" class="adm-espace" hidden>
       <h2 class="adm-titre">Outils</h2>
 
-      <h3 class="adm-sous-titre">Matchs et équipes</h3>
-      <nav class="adm-tuiles" aria-label="Matchs et équipes">
-        <a class="adm-tuile" href="resultat.html?admin=1"><span class="adm-icone" aria-hidden="true">📷</span><b>Corriger un résultat</b><small>N'importe quel match, même déjà soumis, ou supprimer un doublon</small></a>
-        <a class="adm-tuile" href="gardien.html?admin=1"><span class="adm-icone" aria-hidden="true">🥅</span><b>Corriger un 2e gardien</b><small>N'importe quelle équipe, même une période verrouillée</small></a>
-        <a class="adm-tuile" href="alignement.html?admin=1"><span class="adm-icone" aria-hidden="true">📋</span><b>Modifier un alignement</b><small>L'alignement de n'importe quelle équipe</small></a>
-        <a class="adm-tuile" href="profil.html"><span class="adm-icone" aria-hidden="true">🪪</span><b>Fiches des DG</b><small>Nom, gamertag et Twitch de n'importe quelle équipe</small></a>
-      </nav>
+      <div class="adm-groupe">
+        <h3 class="adm-sous-titre">Matchs et équipes</h3>
+        <nav class="adm-tuiles" aria-label="Matchs et équipes">
+          <a class="adm-tuile" href="resultat.html?admin=1"><span class="adm-icone" aria-hidden="true"><img src="https://lnhq.ca/maquettes/icones/soumettre.webp" alt="" decoding="async"></span><b>Corriger un résultat</b><small>Corriger un match soumis ou supprimer un doublon</small><span class="adm-chev" aria-hidden="true">›</span></a>
+          <a class="adm-tuile" href="gardien.html?admin=1"><span class="adm-icone" aria-hidden="true"><img src="https://lnhq.ca/maquettes/icones/gardien.webp" alt="" decoding="async"></span><b>Corriger un 2e gardien</b><small>N'importe quelle équipe, même période verrouillée</small><span class="adm-chev" aria-hidden="true">›</span></a>
+          <a class="adm-tuile" href="alignement.html?admin=1"><span class="adm-icone" aria-hidden="true"><img src="https://lnhq.ca/maquettes/icones/alignement.webp" alt="" decoding="async"></span><b>Modifier un alignement</b><small>L'alignement de n'importe quelle équipe</small><span class="adm-chev" aria-hidden="true">›</span></a>
+          <a class="adm-tuile" href="profil.html"><span class="adm-icone" aria-hidden="true"><img src="https://lnhq.ca/maquettes/icones/profil.webp" alt="" decoding="async"></span><b>Fiches des DG</b><small>Nom, gamertag et Twitch de n'importe quelle équipe</small><span class="adm-chev" aria-hidden="true">›</span></a>
+        </nav>
+      </div>
 
-      <h3 class="adm-sous-titre">Marché</h3>
-      <nav class="adm-tuiles" aria-label="Marché">
-        <a class="adm-tuile" href="transactions.html?vue=approbation"><span class="adm-icone" aria-hidden="true">✅</span><b>Approuver les transactions</b><small>Offres acceptées par les DG</small></a>
-        <a class="adm-tuile" href="transactions.html?vue=nouvelle&amp;admin=1"><span class="adm-icone" aria-hidden="true">🔁</span><b>Enregistrer une transaction</b><small>Conclue hors du site, exécutée tout de suite</small></a>
-        <a class="adm-tuile" href="encheres.html"><span class="adm-icone" aria-hidden="true">🎲</span><b>Tirages au sort</b><small>Égalités à 1000 : tirer ou programmer l'heure</small></a>
-      </nav>
+      <div class="adm-groupe">
+        <h3 class="adm-sous-titre">Marché</h3>
+        <nav class="adm-tuiles" aria-label="Marché">
+          <a class="adm-tuile" href="transactions.html?vue=approbation"><span class="adm-icone" aria-hidden="true"><img src="https://lnhq.ca/maquettes/icones/transactions.webp" alt="" decoding="async"></span><b>Approuver les transactions</b><small>Offres acceptées par les DG</small><span class="adm-chev" aria-hidden="true">›</span></a>
+          <a class="adm-tuile" href="transactions.html?vue=nouvelle&amp;admin=1"><span class="adm-icone" aria-hidden="true"><img src="https://lnhq.ca/maquettes/icones/echanges.webp" alt="" decoding="async"></span><b>Enregistrer une transaction</b><small>Conclue hors du site, exécutée tout de suite</small><span class="adm-chev" aria-hidden="true">›</span></a>
+          <a class="adm-tuile" href="encheres.html"><span class="adm-icone" aria-hidden="true"><img src="https://lnhq.ca/maquettes/icones/encheres.webp" alt="" decoding="async"></span><b>Tirages au sort</b><small>Égalités à 1000 : tirer ou programmer l'heure</small><span class="adm-chev" aria-hidden="true">›</span></a>
+        </nav>
+      </div>
 
-      <h3 class="adm-sous-titre">Publications</h3>
-      <nav class="adm-tuiles" aria-label="Publications">
-        <a class="adm-tuile" href="publier.html"><span class="adm-icone" aria-hidden="true">📣</span><b>Publier une annonce</b><small>Annonces de la ligue, signées par le commissaire</small></a>
-        <a class="adm-tuile" href="publier.html"><span class="adm-icone" aria-hidden="true">✏️</span><b>Modifier une publication</b><small>Nouvelles et annonces récentes · renvoi à Discord</small></a>
-      </nav>
+      <div class="adm-groupe">
+        <h3 class="adm-sous-titre">Publications</h3>
+        <nav class="adm-tuiles" aria-label="Publications">
+          <a class="adm-tuile" href="publier.html"><span class="adm-icone" aria-hidden="true"><img src="https://lnhq.ca/maquettes/icones/annonces.webp" alt="" decoding="async"></span><b>Publier une annonce</b><small>Annonces de la ligue, signées par le commissaire</small><span class="adm-chev" aria-hidden="true">›</span></a>
+          <a class="adm-tuile" href="publier.html"><span class="adm-icone" aria-hidden="true"><img src="https://lnhq.ca/maquettes/icones/publier.webp" alt="" decoding="async"></span><b>Modifier une publication</b><small>Nouvelles et annonces récentes · renvoi Discord</small><span class="adm-chev" aria-hidden="true">›</span></a>
+        </nav>
+      </div>
 
-      <h3 class="adm-sous-titre">Données</h3>
-      <nav class="adm-tuiles" aria-label="Données">
-        <a class="adm-tuile" href="stats-import.html"><span class="adm-icone" aria-hidden="true">📥</span><b>Import des stats</b><small id="dernierImport">CSV des statistiques de la ligue</small></a>
-        <div class="adm-tuile is-info"><span class="adm-icone" aria-hidden="true">📊</span><b>Base des ratings NHL 27</b><small id="dateRatings">Envoi depuis l'ordinateur : pwsh publier/ratings-envoyer.ps1</small></div>
-      </nav>
+      <div class="adm-groupe">
+        <h3 class="adm-sous-titre">Données</h3>
+        <nav class="adm-tuiles" aria-label="Données">
+          <a class="adm-tuile" href="stats-import.html"><span class="adm-icone" aria-hidden="true"><img src="https://lnhq.ca/maquettes/icones/stats.webp" alt="" decoding="async"></span><b>Import des stats</b><small id="dernierImport">CSV des statistiques de la ligue</small><span class="adm-chev" aria-hidden="true">›</span></a>
+          <div class="adm-tuile is-info"><span class="adm-icone" aria-hidden="true"><img src="https://lnhq.ca/maquettes/icones/ratings.webp" alt="" decoding="async"></span><b>Base des ratings NHL 27</b><small id="dateRatings">Envoi depuis l'ordinateur : pwsh publier/ratings-envoyer.ps1</small></div>
+        </nav>
+      </div>
     </section>
 
     <section id="demandes" class="adm-carte" hidden>
@@ -106,8 +114,11 @@
         <div class="adm-barre" role="progressbar" aria-labelledby="txtLies" id="barre" aria-valuemin="0" aria-valuemax="100"><i id="barreRemplie"></i></div>
         <p class="adm-note" id="txtEquipes"></p>
       </div>
-      <p class="adm-note">Lien à donner aux DG : <strong>publier.lnhq.ca/lier-discord.html</strong> (connexion par courriel une dernière fois, puis un clic).</p>
-      <p class="adm-note">🗑 retire un DG de la ligue : sa ligne de l'onglet ACCES est supprimée, sa fiche de l'onglet DGs est vidée et il perd l'accès tout de suite.</p>
+      <details class="adm-aide">
+        <summary>Aide · lien Discord et suppression d'accès</summary>
+        <p class="adm-note">Lien à donner aux DG : <strong>publier.lnhq.ca/lier-discord.html</strong> (connexion par courriel une dernière fois, puis un clic).</p>
+        <p class="adm-note">Le bouton supprimer retire un DG de la ligue : sa ligne de l'onglet ACCES est supprimée, sa fiche de l'onglet DGs est vidée et il perd l'accès immédiatement.</p>
+      </details>
       <p class="adm-etat" id="msgComptes" hidden></p>
       <div class="adm-table-wrap">
         <table class="adm-table">

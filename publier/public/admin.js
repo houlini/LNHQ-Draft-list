@@ -60,27 +60,32 @@
       });
     for(const c of liste){
       const tr = el('tr', c.lie ? 'is-lie' : 'is-attente');
-      const tdEq = el('td', 'is-texte');
+      const tdEq = el('td', 'is-texte adm-col-eq');
+      const eqLigne = el('div', 'adm-eq-ligne');
       if(c.code){
         const img = el('img', 'adm-logo');
         img.src = `https://lnhq.ca/Logos/${c.code}.png`;
         img.alt = '';
-        tdEq.append(img);
+        eqLigne.append(img);
       }
-      tdEq.append(c.equipe);
-      if(c.admin) tdEq.append(' ', el('span', 'adm-puce', 'Admin'));
-      if(c.statut !== 'approuve') tdEq.append(' ', el('span', 'adm-puce is-gris', c.statut === 'refuse' ? 'Refusé' : 'En attente'));
-      const tdDiscord = el('td', 'is-texte');
+      eqLigne.append(el('span', 'adm-eq-nom', c.equipe));
+      if(c.admin) eqLigne.append(' ', el('span', 'adm-puce', 'Admin'));
+      if(c.statut !== 'approuve') eqLigne.append(' ', el('span', 'adm-puce is-gris', c.statut === 'refuse' ? 'Refusé' : 'En attente'));
+      const mDisc = el('span', 'adm-m-discord');
+      mDisc.append(el('i', 'adm-dot ' + (c.lie ? 'is-ok' : 'is-non')), c.lie ? (c.nomDiscord || 'Lié') : 'Non lié');
+      tdEq.append(eqLigne, mDisc);
+      const tdDiscord = el('td', 'is-texte adm-col-discord');
       tdDiscord.append(el('span', 'adm-pastille ' + (c.lie ? 'is-ok' : 'is-non'), c.lie ? '✓' : '—'));
       tdDiscord.append(' ', c.lie ? (c.nomDiscord || 'Lié') : 'Pas encore lié');
       const v = formaterVisite(c.derniereVisite);
       const tdVisite = el('td', 'adm-visite' + (v.cls ? ' ' + v.cls : ''), v.texte);
       tdVisite.title = v.titre;
-      const tdSuppr = el('td');
+      const tdSuppr = el('td', 'adm-col-suppr');
       if(!c.moi){
-        const b = el('button', 'adm-suppr', '🗑');
+        const b = el('button', 'adm-suppr');
         b.type = 'button';
         b.title = b.ariaLabel = `Supprimer l'accès de ${qui(c)}`;
+        b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
         b.addEventListener('click', () => supprimer(c, b));
         tdSuppr.append(b);
       }
