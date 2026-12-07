@@ -19,7 +19,12 @@
 /* =========================================================================
    La Gazette
    ========================================================================= */
-.bbn-gazette{ color:#1d1813; }
+.bb-grand.bbn-gazette{
+  max-width:1180px; padding:34px clamp(18px, 3.2vw, 46px) 44px;
+  --papier-haut:#f6f3eb; --papier-bas:#ece7db;
+  rotate:0deg;
+}
+.bbn-gazette{ color:#1a1612; }
 .bbn-gazette :focus-visible, .bbn-tx :focus-visible{ outline:2px solid #1f3a6e; outline-offset:3px; }
 .bbn-edition{ align-items:baseline; }
 .bbn-edition > span:first-child::first-letter{ text-transform:uppercase; }
@@ -86,19 +91,8 @@
 .bbn-art > .bbn-art-punaise{ left:auto; right:2px; top:18px; translate:0; }
 .bbn-art.is-epingle .bbn-meta{ padding-right:24px; }
 
-.bbn-couverture{ position:relative; display:block; margin-bottom:14px; background:#cfc6b2; border:1px solid #2b241d; overflow:hidden; }
-.bbn-couverture img{ display:block; width:100%; height:auto; max-height:60vh; object-fit:contain; filter:sepia(.12) saturate(.85) contrast(1.04); }
-/* Trame d'imprimerie sur les photos. */
-.bbn-couverture::after{ content:''; position:absolute; inset:0; pointer-events:none; mix-blend-mode:multiply; opacity:.16; background:radial-gradient(circle, #000 .8px, transparent 1.2px) 0 0 / 4px 4px; }
-.bbn-couverture:hover img{ filter:none; }
-
-/* Grand format : photo à gauche (elle reste visible pendant la lecture), article à droite. */
-@container (min-width:680px){
-  .bbn-art:has(> .bbn-couverture){ display:grid; grid-template-columns:minmax(240px, 36%) minmax(0, 1fr); gap:0 26px; align-items:start; }
-  .bbn-art > .bbn-couverture{ position:sticky; top:76px; margin:0; max-height:480px; }
-  .bbn-art > .bbn-couverture img{ max-height:none; }
-  .bbn-art.is-deplie > .bbn-couverture{ max-height:none; }
-}
+.bbn-couverture{ position:relative; display:block; width:fit-content; max-width:100%; margin:0 auto 18px; background:transparent; border:1px solid rgba(43,36,29,.22); border-radius:6px; overflow:hidden; }
+.bbn-couverture img{ display:block; width:auto; max-width:100%; height:auto; max-height:360px; object-fit:contain; }
 .bbn-corps{ min-width:0; }
 
 .bbn-meta{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; font:italic 14px var(--journal); color:#4a4036; }
@@ -112,26 +106,26 @@ a.bbn-equipe:hover{ text-decoration:underline; text-underline-offset:3px; }
 .bbn-epingle{ border:1.5px solid var(--rouge); color:var(--rouge); padding:1px 6px; }
 .bbn-date{ margin-left:auto; }
 
-.bbn-titre{ margin:10px 0 10px; font:900 clamp(23px, 1.4vw + 17px, 32px)/1.08 var(--journal); color:#14100c; overflow-wrap:anywhere; }
-.bbn-art.is-une .bbn-titre{ font-size:clamp(28px, 3vw + 18px, 46px); }
-.bbn-art.is-une .bbn-texte > p:first-child::first-letter{ float:left; margin:5px 8px 0 0; font:900 3.3em/.8 var(--journal); }
+.bbn-titre{ margin:10px 0 12px; font:900 clamp(24px, 1.4vw + 18px, 34px)/1.12 var(--journal); color:#14100c; overflow-wrap:anywhere; }
+.bbn-art.is-une .bbn-titre{ font-size:clamp(28px, 2.4vw + 18px, 42px); }
 
-/* ---------- Texte Markdown, en caractères d'imprimerie ---------- */
-.bbn-texte{ display:flow-root; font:16.5px/1.6 Georgia, 'Times New Roman', serif; color:#231d17; overflow-wrap:anywhere; }
+/* ---------- Texte Markdown : police d'écran lisible, alignée à gauche ---------- */
+.bbn-texte{ display:flow-root; font:400 16.5px/1.7 'IBM Plex Sans', system-ui, sans-serif; color:#1c1916; overflow-wrap:anywhere; }
 .bbn-texte.is-brut{ white-space:pre-line; }
 .bbn-texte > :first-child{ margin-top:0; }
 .bbn-texte > :last-child{ margin-bottom:0; }
-.bbn-texte p{ text-align:justify; hyphens:auto; }
-.bbn-texte p, .bbn-texte ul, .bbn-texte ol, .bbn-texte blockquote, .bbn-texte table, .bbn-texte pre{ margin:0 0 .8em; }
-.bbn-texte ul, .bbn-texte ol{ padding-left:1.3em; }
-.bbn-texte li::marker{ color:#5a5047; }
-.bbn-texte h1, .bbn-texte h2, .bbn-texte h3, .bbn-texte h4, .bbn-texte h5, .bbn-texte h6{ margin:1em 0 .4em; font-family:var(--journal); font-weight:700; line-height:1.2; color:#14100c; }
+.bbn-texte p{ text-align:left; hyphens:none; }
+.bbn-texte p, .bbn-texte ul, .bbn-texte ol, .bbn-texte blockquote, .bbn-texte table, .bbn-texte pre{ margin:0 0 .9em; }
+.bbn-texte ul, .bbn-texte ol{ padding-left:1.35em; }
+.bbn-texte li{ margin-bottom:.3em; }
+.bbn-texte li::marker{ color:#9c3d12; }
+.bbn-texte h1, .bbn-texte h2, .bbn-texte h3, .bbn-texte h4, .bbn-texte h5, .bbn-texte h6{ margin:1.15em 0 .45em; font-family:var(--journal); font-weight:800; line-height:1.22; color:#14100c; }
 .bbn-texte :is(h1, h2, h3, h4, h5, h6) strong{ font-weight:900; }
-.bbn-texte h1, .bbn-texte h2{ font-size:1.45em; }
-.bbn-texte h3{ font-size:1.2em; }
+.bbn-texte h1, .bbn-texte h2{ font-size:1.35em; }
+.bbn-texte h3{ font-size:1.15em; }
 .bbn-texte h4, .bbn-texte h5, .bbn-texte h6{ font-size:1.05em; }
-.bbn-texte a{ color:#7c1f14; text-decoration:underline; text-underline-offset:2px; }
-.bbn-texte img{ display:block; max-width:100%; height:auto; margin:.6em 0; border:1px solid rgba(43,36,29,.5); }
+.bbn-texte a{ color:#b83200; text-decoration:underline; text-underline-offset:2px; }
+.bbn-texte img{ display:block; max-width:100%; height:auto; margin:.8em 0; border:1px solid rgba(43,36,29,.25); border-radius:6px; }
 /* Logo d'équipe inséré par l'éditeur (adresse terminée par #logo) : dans la ligne, comme un emoji. */
 .bbn-texte img[src$="#logo"]{ display:inline; width:auto !important; height:1.4em; max-width:none; margin:0 .1em; vertical-align:-.3em; border:0; float:none; }
 /* Image placée à gauche, à droite ou au centre dans l'éditeur ; tailles -30 / -45 / -60 (comme publier.css). */
