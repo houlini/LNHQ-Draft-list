@@ -781,9 +781,11 @@ body:not(.theme-ecran) .bb-medaille::after{
 .bb-retour:hover{ filter:brightness(1.1); }
 .bb-retour:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
 @media (max-width:600px){
-  .bb-zoom-barre{ padding:8px 12px 4px; top:50px; }   /* le titre collant passe sous la rangée de boutons fixes */
+  /* Sur téléphone : le titre reste dans le flux (jamais collant par-dessus les onglets de section). */
+  .bb-zoom-barre{ position:static; padding:8px 12px 6px; }
+  .bb-sommaire:empty + .bb-zoom-barre{ padding-top:54px; }
+  .bb-sommaire:not(:empty){ padding-top:56px; padding-inline:12px; margin-inline:0; }
   .bb-retour{ top:10px; font-size:13px; padding:7px 11px; }
-  .bb-sommaire{ padding-inline:16px 10px; margin-inline:0 104px; }   /* la loupe et le ✕ sont en haut à droite : les onglets s'arrêtent avant */
   .bb-sommaire a{ font-size:13px; }
   .bb-zoom-liens .bb-postits{ gap:8px; }
   .bb-zoom-liens .bb-postit{ padding:5px 10px 6px; font-size:14px; }
