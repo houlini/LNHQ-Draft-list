@@ -2651,6 +2651,10 @@
     const depister = (b, adv) => { advDepistage = adv || ''; ouvrirZoom('depistage', b); };
     const versAlignement = b => estDG() ? page(b, 'Alignement', DG + 'alignement.html') : page(b, 'Alignement', APP('equipe', { team: slug, vue: 'alignement' }));
 
+    // 0. Fond mobile : chandail de légende détouré sans cadrage, centré dans l'écran (jamais coupé, même en visiteur).
+    const fondCh = el('div', 'mb-fond-chandail'); fondCh.id = 'mbChandail'; fondCh.setAttribute('aria-hidden', 'true');
+    blocs.push(fondCh);
+
     // 1. Alerte urgente en tête seulement s'il y a au moins un match en retard (sinon le bouton central du dock suffit).
     const ret = estDG() ? retards() : [];
     if(estDG() && ret.length){
@@ -2724,12 +2728,9 @@
     widgets.append(une);
     blocs.push(titre('En bref'), widgets);
 
-    // 4. Les apps : outils du DG (8 icônes : 2×4), puis la ligue (8 icônes : 2×4),
-    //    sur fond discret du chandail de légende de l'équipe (sans changer la mise en page).
+    // 4. Les apps : outils du DG (8 icônes : 2×4), puis la ligue (8 icônes : 2×4).
     const pastilles = {};
     const zoneApps = el('div', 'mb-zone-apps');
-    const fondCh = el('div', 'mb-fond-chandail'); fondCh.id = 'mbChandail'; fondCh.setAttribute('aria-hidden', 'true');
-    zoneApps.append(fondCh);
     if(estDG()){
       const g = el('div', 'mb-apps');
       g.append(app('i:mon-equipe', 'Mon équipe', '#2f9e44', bt => page(bt, nom(equipe), APP('equipe', { team: slug }))));
@@ -2749,7 +2750,7 @@
     ].forEach(([icone, nomApp, couleur, url]) => ligue.append(app(icone, nomApp, couleur, b => url === 'journal' ? ouvrirZoom('journal', b) : page(b, nomApp, url))));
     zoneApps.append(titre('La ligue'), ligue);
     blocs.push(zoneApps);
-    sansErreur(peindreSurface('o-ecusson', equipe, fondCh));
+    sansErreur(peindreChandailMobile(equipe, fondCh));
 
     // 5. Dock : Soumettre un résultat au centre, entouré des 4 raccourcis les plus utiles, toujours à portée du pouce.
     const dock = el('nav', 'mb-dock'); dock.setAttribute('aria-label', 'Raccourcis');
@@ -3243,7 +3244,7 @@
 
     const repeindreChandail = () => {
       ['o-ecusson', 'o-tasse'].forEach(id => sansErreur(peindreSurface(id, equipe)));
-      if($('mbChandail')) sansErreur(peindreSurface('o-ecusson', equipe, $('mbChandail')));
+      if($('mbChandail')) sansErreur(peindreChandailMobile(equipe, $('mbChandail')));
     };
 
     form.addEventListener('submit', async ev => {
@@ -3287,6 +3288,43 @@
     });
 
     return [titreZoom('Ma fiche DG', `${nom(equipe)} · ${t.v}-${t.d}-${t.dp} (${t.pts} pts)`), carte];
+  }
+  // Fond mobile : isole uniquement le chandail (sans cadrage, cintre ni spot) avec un fondu doux sur la silhouette.
+  async function peindreChandailMobile(code, box){
+    if(!box) return;
+    const tmp = el('div');
+    await peindreSurface('o-ecusson', code, tmp);
+    const src = tmp.querySelector('canvas');
+    if(!src) return;
+    const s = SURFACES['o-ecusson'], [zx, zy] = s.zone, K = 3;
+    const cx = 20, cy = 196, cw = 196, ch = 218, W = cw * K, H = ch * K;
+    const out = Object.assign(document.createElement('canvas'), { width: W, height: H });
+    const g = out.getContext('2d');
+    g.drawImage(src, (cx - zx) * K, (cy - zy) * K, W, H, 0, 0, W, H);
+    // Masque sur la silhouette exacte du chandail (enveloppe floutée, légèrement rentrée pour éliminer tout reflet du cadre).
+    const m = Object.assign(document.createElement('canvas'), { width: W, height: H });
+    const mg = m.getContext('2d');
+    mg.filter = 'blur(18px)';
+    mg.fillStyle = '#fff';
+    mg.beginPath();
+    s.enveloppe.forEach(([x, y], i) => {
+      const px = (x - cx) * K, py = (y - cy) * K;
+      const sx = W / 2 + (px - W / 2) * 0.93, sy = H / 2 + (py - H / 2) * 0.93;
+      if(i) mg.lineTo(sx, sy); else mg.moveTo(sx, sy);
+    });
+    mg.closePath();
+    mg.fill();
+    g.globalCompositeOperation = 'destination-in';
+    g.drawImage(m, 0, 0);
+    // Fondu radial doux sur le pourtour (manches et ourlet) pour se fondre dans le fond sombre.
+    const rad = g.createRadialGradient(W * 0.5, H * 0.45, W * 0.22, W * 0.5, H * 0.48, H * 0.54);
+    rad.addColorStop(0, 'rgba(0,0,0,1)');
+    rad.addColorStop(0.62, 'rgba(0,0,0,0.84)');
+    rad.addColorStop(0.88, 'rgba(0,0,0,0.28)');
+    rad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = rad;
+    g.fillRect(0, 0, W, H);
+    box.replaceChildren(out);
   }
   function apercuChandailEl(ch){
     const apercu = el('div', 'fc-apercu');

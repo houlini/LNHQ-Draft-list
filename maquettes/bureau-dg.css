@@ -1531,6 +1531,7 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
    (ce qui attend une action) ; des widgets pour ce qu'on regarde le plus ; puis des icônes d'apps groupées,
    avec pastilles ; un dock fixe en bas avec les 4 raccourcis les plus utiles. */
 .bu-pile{ --fond-ecran:#0b0e13; position:relative; display:flex; flex-direction:column; gap:14px; width:100%; max-width:520px; margin:0 auto; padding-bottom:110px; color:#f1f3f5; }
+.bu-pile > :not(.mb-fond-chandail):not(.mb-dock){ position:relative; z-index:1; }
 /* En tête de l'écran d'accueil (il défile avec le reste ; le dock le garde à portée). */
 .mb-soumettre{ position:relative; display:flex; align-items:center; gap:12px; width:100%; min-height:62px; padding:10px 18px; border:none; border-radius:20px;
   background:linear-gradient(135deg, #f76707, #e8590c 55%, #d9480f); color:#fff; font:inherit; text-align:left; cursor:pointer; box-shadow:0 8px 22px rgba(232,89,12,0.35); }
@@ -1552,7 +1553,7 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .mb-ok{ margin:0; padding:12px 14px; border-radius:18px; background:rgba(64,192,87,0.14); color:#8ce99a; font-weight:700; font-size:14px; }
 /* Widgets */
 .mb-widgets{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-.mb-widget{ position:relative; overflow:hidden; display:flex; flex-direction:column; min-height:150px; padding:14px; border:none; border-radius:22px; background:rgba(255,255,255,0.09);
+.mb-widget{ position:relative; overflow:hidden; display:flex; flex-direction:column; min-height:150px; padding:14px; border:1px solid rgba(255,255,255,0.07); border-radius:22px; background:rgba(16,20,28,0.74); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
   color:inherit; font:inherit; text-align:left; cursor:pointer; }
 .mb-widget.large{ grid-column:1 / -1; }
 .mb-widget > small:first-child{ font:700 11px 'IBM Plex Sans', sans-serif; letter-spacing:0.08em; text-transform:uppercase; color:rgba(241,243,245,0.62); }
@@ -1575,21 +1576,19 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 .mb-une > *{ position:relative; }
 .mb-une > small:first-child{ position:absolute; top:14px; left:14px; padding:3px 9px; border-radius:999px; background:#e03131; color:#fff; letter-spacing:0.06em; }
 .mb-une b{ font:600 19px/1.15 'Oswald', sans-serif; text-transform:uppercase; }
-/* Zone des icônes d'apps : chandail de légende de l'équipe en filigrane doux derrière les grilles (0 impact sur la mise en page). */
-.mb-zone-apps{ position:relative; display:flex; flex-direction:column; gap:14px; }
-.mb-zone-apps > :not(.mb-fond-chandail){ position:relative; z-index:1; }
+/* Fond mobile : chandail de légende détouré sans cadrage, centré dans la fenêtre (jamais coupé, DG ou visiteur). */
 .mb-fond-chandail{
-  position:absolute; inset:-10px -12px; z-index:0; pointer-events:none; display:grid; place-items:center; overflow:hidden;
+  position:fixed; left:50%; top:50%; transform:translate(-50%, -48%); width:min(92vw, 390px); aspect-ratio:196 / 218;
+  z-index:0; pointer-events:none; display:grid; place-items:center;
 }
 .mb-fond-chandail canvas{
-  width:100%; height:100%; object-fit:contain; object-position:center 48%;
-  opacity:0.46; filter:saturate(1.08) contrast(1.04);
-  -webkit-mask-image:radial-gradient(ellipse 76% 74% at 50% 48%, #000 40%, rgba(0,0,0,0.45) 72%, transparent 98%);
-  mask-image:radial-gradient(ellipse 76% 74% at 50% 48%, #000 40%, rgba(0,0,0,0.45) 72%, transparent 98%);
+  width:100%; height:100%; object-fit:contain;
+  opacity:0.42; filter:saturate(1.06) contrast(1.03);
 }
+.mb-zone-apps{ position:relative; display:flex; flex-direction:column; gap:14px; }
 /* Icônes d'apps : 4 par rangée, coins arrondis, nom dessous, pastille rouge. */
 .mb-apps{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:18px 8px; padding:16px 10px; border-radius:24px; background:rgba(255,255,255,0.05); }
-.mb-zone-apps .mb-apps{ background:rgba(11,14,19,0.42); border:1px solid rgba(255,255,255,0.08); backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px); }
+.mb-zone-apps .mb-apps{ background:rgba(11,14,19,0.44); border:1px solid rgba(255,255,255,0.08); backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px); }
 .mb-zone-apps .mb-app > span{ text-shadow:0 1px 4px rgba(0,0,0,0.92), 0 0 8px rgba(0,0,0,0.68); }
 .mb-zone-apps .mb-titre{ color:rgba(241,243,245,0.74); text-shadow:0 1px 4px rgba(0,0,0,0.9); }
 .mb-app{ position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; padding:0; border:none; background:none; color:inherit; font:500 11.5px/1.2 'IBM Plex Sans', sans-serif; text-align:center; cursor:pointer; }
