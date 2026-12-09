@@ -52,9 +52,9 @@ body.zoom-ouvert{ overflow:hidden; }
 .bb-fond{ position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; pointer-events:none; }
 .bb-pos{ position:absolute; left:calc(var(--x) / 1536 * 100%); top:calc(var(--y) / 864 * 100%); width:calc(var(--w) / 1536 * 100%); height:calc(var(--h) / 864 * 100%); }
 
-/* Écran plus large que 2:1 (1080p à 125 %, barre de favoris, 21:9…) ou presque carré : remplir couperait le panneau DEL, les médaillons ou la porte.
+/* Écran ultra-large (21:9, plus large que 2,3:1) ou presque carré : remplir couperait le panneau DEL, les médaillons ou la porte.
    On montre alors la photo entière, le reste en bureau flou (comme le bureau des DG). */
-@media (min-aspect-ratio: 2/1), (max-aspect-ratio: 3/2){
+@media (min-aspect-ratio: 23/10), (max-aspect-ratio: 3/2){
   .bb-scene{ width:min(100vw, 100dvh * 1.7778); }
 }/* Une zone = un bouton qui porte une ou plusieurs feuilles. */
 .bb-zone{ --pin:.8cqw; z-index:2; padding:0; margin:0; border:0; background:none; font:inherit; color:inherit; text-align:left; cursor:pointer; }
@@ -663,7 +663,8 @@ body.zoom-ouvert{ overflow:hidden; }
 .bb-o-fente:hover, .bb-o-fente:focus-visible{ filter:brightness(1.16); }
 
 /* Médaillons des 32 équipes (lambris) — émail & laiton bombé (Temple de la renommée) */
-.bb-medailles{ z-index:3; display:grid; grid-template-rows:repeat(2, 1fr); place-items:center; }
+.bb-medailles{ z-index:3; display:grid; grid-template-rows:repeat(2, 1fr); place-items:center;
+  transform:translateY(min(0px, calc(4.4cqw - max(0px, (56.25cqw - 100dvh) / 2)))); }
 /* Au survol, le panneau de médaillons passe devant la plaque et les feuilles (sinon l'étiquette est cachée dessous). */
 .bb-medailles:hover, .bb-medailles:focus-within{ z-index:9; }
 .bb-medaille{
@@ -879,10 +880,11 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
 /* Sur la scène : la bande des fenêtres de la photo est recouverte d'un mur de bois (le bureau des DG est
    derrière ce mur, pas l'aréna), avec un grand panneau DEL encastré. */
 .bb-ruban-del.is-mur{
-  /* Les côtés et le haut de la photo peuvent dépasser selon la fenêtre : le panneau DEL garde toujours une hauteur lisible et évite la loupe à droite. */
+  /* Les côtés et le haut de la photo peuvent dépasser en plein écran (1080p à 100 % ou 125 %) : le panneau DEL garde toujours une hauteur lisible et évite la loupe à droite. */
+  --rogne:max(0px, (56.25cqw - 100dvh) / 2);
   border-radius:0; box-sizing:border-box; align-items:stretch; gap:.8cqw;
-  padding-top:clamp(2.8cqw, calc((56.25cqw - 100dvh) / 2 + 1.1cqw), 4.6cqw);
-  padding-bottom:clamp(1.1cqw, calc(2.6cqw - max(0px, (56.25cqw - 100dvh) / 2 - 1.5cqw)), 2.6cqw);
+  padding-top:max(3.2cqw, calc(var(--rogne) + clamp(.45cqw, 3.2cqw - var(--rogne) * .5, 1.1cqw)));
+  padding-bottom:clamp(.6cqw, calc(2.6cqw - max(0px, var(--rogne) - 2cqw) * .6), 2.6cqw);
   padding-left:max(2.4cqw, calc((100cqw - 100vw) / 2 + 1.6cqw));
   padding-right:max(2.4cqw, calc((100cqw - 100vw) / 2 + 72px));
   background:
