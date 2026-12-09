@@ -52,9 +52,9 @@ body.zoom-ouvert{ overflow:hidden; }
 .bb-fond{ position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; pointer-events:none; }
 .bb-pos{ position:absolute; left:calc(var(--x) / 1536 * 100%); top:calc(var(--y) / 864 * 100%); width:calc(var(--w) / 1536 * 100%); height:calc(var(--h) / 864 * 100%); }
 
-/* Écran ultra-large (21:9, plus large que 2,3:1) ou presque carré : remplir couperait le panneau DEL, les médaillons ou la porte.
+/* Écran plus large que 2:1 (1080p à 125 %, barre de favoris, 21:9…) ou presque carré : remplir couperait le panneau DEL, les médaillons ou la porte.
    On montre alors la photo entière, le reste en bureau flou (comme le bureau des DG). */
-@media (min-aspect-ratio: 23/10), (max-aspect-ratio: 3/2){
+@media (min-aspect-ratio: 2/1), (max-aspect-ratio: 3/2){
   .bb-scene{ width:min(100vw, 100dvh * 1.7778); }
 }/* Une zone = un bouton qui porte une ou plusieurs feuilles. */
 .bb-zone{ --pin:.8cqw; z-index:2; padding:0; margin:0; border:0; background:none; font:inherit; color:inherit; text-align:left; cursor:pointer; }
@@ -879,9 +879,12 @@ body.zoom-ouvert .bb-loupe{ right:72px; top:12px; }
 /* Sur la scène : la bande des fenêtres de la photo est recouverte d'un mur de bois (le bureau des DG est
    derrière ce mur, pas l'aréna), avec un grand panneau DEL encastré. */
 .bb-ruban-del.is-mur{
-  /* Les côtés de la photo peuvent dépasser de l'écran (16:10…) : le contenu du panneau reste dans la partie visible. */
+  /* Les côtés et le haut de la photo peuvent dépasser selon la fenêtre : le panneau DEL garde toujours une hauteur lisible et évite la loupe à droite. */
   border-radius:0; box-sizing:border-box; align-items:stretch; gap:.8cqw;
-  padding:max(3.4cqw, calc((56.25cqw - 100dvh) / 2 + 1.2cqw)) max(2.4cqw, calc((100cqw - 100vw) / 2 + 1.6cqw)) 2.6cqw;   /* le haut de la photo peut aussi dépasser (fenêtre plus large que 16:9) */
+  padding-top:clamp(2.8cqw, calc((56.25cqw - 100dvh) / 2 + 1.1cqw), 4.6cqw);
+  padding-bottom:clamp(1.1cqw, calc(2.6cqw - max(0px, (56.25cqw - 100dvh) / 2 - 1.5cqw)), 2.6cqw);
+  padding-left:max(2.4cqw, calc((100cqw - 100vw) / 2 + 1.6cqw));
+  padding-right:max(2.4cqw, calc((100cqw - 100vw) / 2 + 72px));
   background:
     linear-gradient(180deg, rgba(0,0,0,.58), transparent 20%, transparent 80%, rgba(0,0,0,.72)),
     repeating-linear-gradient(90deg, transparent 0 24.6cqw, rgba(0,0,0,.38) 24.6cqw 24.8cqw, rgba(255,215,170,.06) 24.8cqw 25cqw),
