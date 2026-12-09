@@ -5,14 +5,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Ligue de hockey LNHQ : nouvelles, calendrier, résultats, classement, statistiques, équipes et marché des agents libres.">
-<meta name="theme-color" content="#2a1a0e">
+<meta name="theme-color" content="#060a10">
 <base href="/">
 <title>LNHQ — Babillard de la ligue</title>
 <link rel="icon" type="image/png" href="logo-lnhq.png">
 <link rel="stylesheet" href="site.css?v=9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Kalam:wght@400;700&family=Special+Elite&family=UnifrakturMaguntia&family=Cinzel:wght@700&family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Orbitron:wght@700;800&family=Saira+Condensed:wght@800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Kalam:wght@400;700&family=Special+Elite&family=UnifrakturMaguntia&family=Cinzel:wght@700&family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Orbitron:wght@700;800&family=Saira+Condensed:wght@500;600;700;800&family=Saira:wght@400;500;600;700&display=swap">
 <script src="site-nav.js?v=9"></script>
 <script src="resultats-donnees.js?v=6"></script>
 <script src="gardiens-donnees.js"></script>
@@ -31,8 +31,27 @@
 <link rel="stylesheet" href="maquettes/babillard-equipe.css?v=2">
 <link rel="stylesheet" href="maquettes/babillard-marche.css?v=2">
 <link rel="stylesheet" href="maquettes/babillard-ligue.css?v=4">
+<!-- Téléphone (< 900 px) : thème app mobile unifié (nuit d'aréna + orange LNHQ) ; ordinateur : babillard en liège inchangé. -->
+<link rel="stylesheet" href="app-theme.css?v=3" media="(max-width:899px)">
+<link rel="stylesheet" href="maquettes/ecran.css?v=13" media="(max-width:899px)">
+<link rel="stylesheet" href="maquettes/ecran-nouvelles.css?v=6" media="(max-width:899px)">
+<link rel="stylesheet" href="maquettes/ecran-saison.css?v=5" media="(max-width:899px)">
+<link rel="stylesheet" href="maquettes/ecran-equipe.css?v=2" media="(max-width:899px)">
+<link rel="stylesheet" href="maquettes/ecran-marche.css?v=2" media="(max-width:899px)">
+<link rel="stylesheet" href="maquettes/ecran-ligue.css?v=2" media="(max-width:899px)">
+<link rel="stylesheet" href="maquettes/app-ecran.css?v=34" media="(max-width:899px)">
+<link rel="stylesheet" href="maquettes/babillard-mobile.css?v=1" media="(max-width:899px)">
 </head>
 <body>
+<script>
+  // Sur téléphone (< 900 px) : les sections ouvertes prennent automatiquement le thème app sombre + orange LNHQ.
+  (function(){
+    var mq = matchMedia('(max-width:899px)');
+    function sync(){ document.body.classList.toggle('theme-ecran', mq.matches); document.body.classList.toggle('theme-app', mq.matches); }
+    sync();
+    if(mq.addEventListener) mq.addEventListener('change', sync);
+  })();
+</script>
 
 <h1 class="bb-cache">Babillard de la LNHQ</h1>
 
@@ -97,13 +116,14 @@
     var h = location.hash.slice(1), n = /^n-/.test(h) ? h.slice(2) : '';
     history.replaceState(null, '', '/' + (f === 'annonces' ? '#annonces' + (n ? '?n=' + n : '') : '#journal?fil=' + f + (n ? '&n=' + n : '')));
   })();
-</script><script src="maquettes/babillard.js?v=41"></script>
+</script><script src="maquettes/babillard.js?v=42"></script>
 <script src="maquettes/babillard-nouvelles.js?v=6"></script>
 <script src="maquettes/babillard-saison.js?v=6"></script>
 <script src="maquettes/babillard-stats.js?v=2"></script>
 <script src="maquettes/babillard-equipe.js?v=2"></script>
 <script src="maquettes/babillard-marche.js?v=3"></script>
 <script src="maquettes/babillard-ligue.js?v=3"></script>
+<script src="maquettes/babillard-mobile.js?v=1"></script>
 <script src="maquettes/decouverte.js?v=2"></script>
 <script>BB.demarrer(); LNHQ_decouverte('babillard', '.bb-zone[data-zone], .bb-objet[data-objet]', e => e.dataset.zone || e.dataset.objet);</script>
 </body>

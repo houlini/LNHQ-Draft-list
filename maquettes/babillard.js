@@ -936,7 +936,7 @@
     el, logo, cap, nombre, nomCourt, prenomNom, famille, iso, parse, AUJ, MOIS, fCourt, fLong, fEdition, dateCourte, dateGviz, saison, heureTexte,
     texteSimple, paragraphes, extrait, photoUrl, photo, gvizTable, lireFil,
     EQUIPES, CODES, nomEq, slugEq: c => (EQUIPES.get(c) || {}).slug || '', codeDeSlug: s => ([...EQUIPES.values()].find(t => t.slug === s) || {}).code || '',
-    donnees: { resultats: pRes, calendrier: pCal, fils: pFils, stats: pStats, liste: pListe, jours: pJours, rumeurs: pRumeurs },
+    donnees: { resultats: pRes, calendrier: pCal, fils: pFils, stats: pStats, statsPack: pStatsPack, liste: pListe, jours: pJours, rumeurs: pRumeurs },
     grand, postits, epinglee, domFiche, domMemo, typeArticle,
     section, lien, ouvrir, majParams, remplacer, fermer,
     get ouvert(){ return ouvert; },

@@ -1,0 +1,324 @@
+/* =========================================================================
+   LNHQ — App publique mobile (lnhq.ca sur téléphone < 900 px).
+   Même identité visuelle que l'Espace DG (app-theme.css : nuit d'aréna #060a10
+   + orange LNHQ #f85000, Oswald / IBM Plex Sans / Orbitron, icônes WebP).
+   Sur ordinateur (>= 900 px) : rien ne s'applique, le babillard en liège reste intact.
+   ========================================================================= */
+
+@media (min-width:900px){
+  .bm-app, .bm-dock{ display:none !important; }
+}
+
+@media (max-width:899px){
+  html, body{ background:var(--app-fond, #060a10); color:var(--app-texte, #eef2f6); }
+  .bb-mobile{
+    display:block !important;
+    min-height:100dvh;
+    padding:0 !important;
+    background:
+      radial-gradient(ellipse 110% 340px at 50% 0, rgba(248,80,0,0.14), transparent 68%),
+      var(--app-fond, #060a10) !important;
+  }
+  /* L'ancien empilement liège + ancien dock sont remplacés par l'app publique mobile. */
+  .bb-mobile > .bb-colonne,
+  .bb-mobile > .bb-dock{ display:none !important; }
+
+  /* Loupe de recherche : ancrée dans l'en-tête (ne flotte pas par-dessus les liens de section au défilement). */
+  body:not(.zoom-ouvert) .bb-loupe{
+    position:absolute; top:12px; right:14px; width:40px; height:40px;
+    background:rgba(16,22,33,0.9); color:var(--app-texte, #eef2f6);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,0.12), 0 4px 12px rgba(0,0,0,0.45);
+  }
+  body:not(.zoom-ouvert) .bb-loupe svg{ width:19px; height:19px; }
+
+  /* Conteneur principal */
+  .bm-app{
+    display:flex; flex-direction:column; gap:18px;
+    max-width:560px; margin:0 auto;
+    padding:12px 14px calc(104px + env(safe-area-inset-bottom, 0px));
+    font-family:var(--app-ui, 'IBM Plex Sans', system-ui, sans-serif);
+    color:var(--app-texte, #eef2f6);
+  }
+
+  /* ---------- En-tête ---------- */
+  .bm-tete{
+    display:flex; align-items:center; gap:10px;
+    min-height:42px; padding-right:48px; /* laisse la place à la loupe fixe */
+  }
+  .bm-marque{ display:flex; align-items:center; gap:9px; text-decoration:none; color:inherit; min-width:0; }
+  .bm-marque img{ width:34px; height:34px; object-fit:contain; flex:none; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.5)); }
+  .bm-marque-txt{ display:flex; flex-direction:column; min-width:0; }
+  .bm-marque-txt b{ font:600 22px/1 var(--app-titre, 'Oswald', sans-serif); letter-spacing:0.06em; color:#fff; }
+  .bm-marque-txt small{ font:600 10.5px/1.2 var(--app-ui); letter-spacing:0.08em; text-transform:uppercase; color:var(--app-doux, #9aa8b8); }
+  .bm-dg-btn{
+    margin-left:auto; display:inline-flex; align-items:center; gap:6px;
+    min-height:36px; padding:0 12px; border-radius:999px;
+    background:rgba(248,80,0,0.14); border:1px solid rgba(248,80,0,0.48);
+    color:#ff8a4c; text-decoration:none; font:700 12.5px/1 var(--app-ui); white-space:nowrap;
+    transition:background .15s, color .15s;
+  }
+  .bm-dg-btn:active{ background:var(--app-accent, #f85000); color:#fff; }
+
+  /* ---------- Alertes actives (En direct / On recrute) ---------- */
+  .bm-alertes{ display:flex; flex-direction:column; gap:8px; }
+  .bm-alertes:not(:has(> a:not([hidden]))){ display:none; }
+  .bm-alerte{
+    display:flex; align-items:center; gap:10px; padding:10px 13px; border-radius:14px;
+    text-decoration:none; color:#fff; font:600 13.5px/1.25 var(--app-ui);
+  }
+  .bm-alerte[hidden]{ display:none; }
+  .bm-alerte.is-live{
+    background:linear-gradient(135deg, #c92a2a, #8f0f16);
+    border:1px solid rgba(255,140,140,0.35);
+    box-shadow:0 6px 18px rgba(201,42,42,0.35);
+  }
+  .bm-alerte-point{ width:8px; height:8px; border-radius:50%; background:#fff; box-shadow:0 0 8px #fff; flex:none; animation:bmPulse 1.5s ease-in-out infinite; }
+  @keyframes bmPulse{ 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:.45; transform:scale(.82); } }
+  .bm-alerte.is-recrute{
+    background:rgba(248,80,0,0.12); border:1px solid rgba(248,80,0,0.34); color:#eef2f6;
+  }
+  .bm-alerte-corps{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .bm-alerte-corps b{ font:700 12px/1.15 var(--app-ui); letter-spacing:0.04em; text-transform:uppercase; color:#ff8a4c; white-space:nowrap; }
+  .bm-alerte.is-live .bm-alerte-corps b{ color:#fff; }
+  .bm-alerte-corps span{ font-size:12.5px; color:rgba(238,242,246,0.85); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bm-alerte-logos{ display:flex; align-items:center; gap:3px; flex:none; }
+  .bm-alerte-logos img{ width:20px; height:20px; object-fit:contain; }
+  .bm-alerte-fl{ flex:none; font-size:18px; color:rgba(255,255,255,0.65); }
+
+  /* ---------- En-têtes de section ---------- */
+  .bm-sec{ display:flex; flex-direction:column; gap:10px; }
+  .bm-sec-tete{ display:flex; align-items:center; gap:8px; min-height:28px; }
+  .bm-sec-titre{
+    margin:0; padding-left:9px; border-left:3px solid var(--app-accent, #f85000);
+    font:600 16px/1.1 var(--app-titre, 'Oswald', sans-serif); letter-spacing:0.06em; text-transform:uppercase; color:#fff;
+  }
+  .bm-sec-lien{
+    margin-left:auto; font:600 12.5px/1 var(--app-ui); color:#ff8547; text-decoration:none; white-space:nowrap;
+  }
+  .bm-sec-lien:active{ color:#fff; }
+
+  /* Petits onglets segmentés dans l'en-tête de section (Est/Ouest, ATT/DÉF/GAR) */
+  .bm-seg{
+    display:inline-flex; gap:2px; padding:2px; border-radius:999px;
+    background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.09);
+  }
+  .bm-seg button{
+    min-height:26px; padding:0 10px; border:0; border-radius:999px; background:transparent; cursor:pointer;
+    font:700 11px/1 var(--app-ui); letter-spacing:0.04em; text-transform:uppercase; color:var(--app-doux, #9aa8b8);
+    transition:background .15s, color .15s;
+  }
+  .bm-seg button[aria-pressed="true"]{
+    background:var(--app-accent, #f85000); color:#fff;
+  }
+
+  /* ---------- 1. Derniers résultats : bande horizontale de cartes de pointage ---------- */
+  .bm-scores{
+    display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x proximity;
+    margin:0 -14px; padding:2px 14px 4px; scrollbar-width:none; -webkit-overflow-scrolling:touch;
+  }
+  .bm-scores::-webkit-scrollbar{ display:none; }
+  .bm-sc{
+    flex:none; width:146px; scroll-snap-align:start;
+    display:flex; flex-direction:column; gap:5px; padding:10px 11px; border-radius:14px;
+    background:rgba(16,22,33,0.92); border:1px solid rgba(255,255,255,0.09);
+    text-decoration:none; color:inherit;
+    box-shadow:0 6px 16px rgba(0,0,0,0.32);
+  }
+  .bm-sc:active{ border-color:rgba(248,80,0,0.55); transform:scale(0.98); }
+  .bm-sc-haut{ display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:10px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--app-doux, #9aa8b8); }
+  .bm-sc-fin{ color:#ff8547; }
+  .bm-sc-ligne{ display:flex; align-items:center; gap:7px; color:#8b99ab; font-size:13.5px; font-weight:600; }
+  .bm-sc-ligne img{ width:21px; height:21px; object-fit:contain; opacity:0.65; flex:none; }
+  .bm-sc-ligne b{ margin-left:auto; font:700 17px/1 var(--app-chiffre, 'Orbitron', monospace); font-variant-numeric:tabular-nums; color:#7e8c9e; }
+  .bm-sc-ligne.is-gagne{ color:#fff; font-weight:700; }
+  .bm-sc-ligne.is-gagne img{ opacity:1; }
+  .bm-sc-ligne.is-gagne b{ color:#fff; }
+
+  /* ---------- Cartes sombres translucides communes ---------- */
+  .bm-carte{
+    background:rgba(16,22,33,0.88); border:1px solid rgba(255,255,255,0.09); border-radius:16px;
+    overflow:hidden; box-shadow:0 8px 22px rgba(0,0,0,0.3);
+  }
+  .bm-vide{ margin:0; padding:16px; font-size:13.5px; color:var(--app-doux, #9aa8b8); text-align:center; }
+
+  /* ---------- 2. Annonces & Nouvelles ---------- */
+  .bm-une{
+    position:relative; display:flex; flex-direction:column; justify-content:flex-end; gap:5px;
+    padding:14px 14px 13px; text-decoration:none; color:#fff;
+    background:linear-gradient(135deg, #1b2434, #101622);
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .bm-une.a-photo{ min-height:148px; background-position:center; background-size:cover; }
+  .bm-une.a-photo::before{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(6,10,16,0.18) 0%, rgba(6,10,16,0.72) 55%, rgba(6,10,16,0.95) 100%);
+  }
+  .bm-une > *{ position:relative; z-index:1; }
+  .bm-badge{
+    align-self:flex-start; display:inline-block; padding:2px 8px; border-radius:999px;
+    font:700 10px/1.35 var(--app-ui); letter-spacing:0.08em; text-transform:uppercase;
+    background:var(--app-accent, #f85000); color:#fff;
+  }
+  .bm-badge.is-annonce{ background:#e03131; }
+  .bm-badge.is-rumeur{ background:rgba(248,80,0,0.2); color:#ff8a4c; border:1px solid rgba(248,80,0,0.4); }
+  .bm-une b{ font:600 18px/1.18 var(--app-titre, 'Oswald', sans-serif); text-transform:uppercase; letter-spacing:0.02em; color:#fff; }
+  .bm-une small{ font-size:12px; color:rgba(238,242,246,0.78); }
+
+  .bm-breves{ display:flex; flex-direction:column; }
+  .bm-breve{
+    display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:center; gap:2px 10px;
+    padding:10px 14px; border-bottom:1px solid rgba(255,255,255,0.07);
+    text-decoration:none; color:inherit;
+  }
+  .bm-breve:last-child{ border-bottom:0; }
+  .bm-breve:active{ background:rgba(255,255,255,0.04); }
+  .bm-breve-meta{ display:flex; align-items:center; gap:7px; font-size:10.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:#ff8547; }
+  .bm-breve-meta.is-annonce{ color:#ff6b6b; }
+  .bm-breve-meta span{ color:var(--app-doux, #9aa8b8); font-weight:500; text-transform:none; letter-spacing:0; }
+  .bm-breve b{ grid-column:1; font-size:13.5px; font-weight:600; line-height:1.3; color:#eef2f6; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .bm-breve-fl{ grid-column:2; grid-row:1 / span 2; font-size:18px; color:rgba(255,255,255,0.38); }
+
+  .bm-pied-liens{
+    display:grid; grid-template-columns:repeat(3, minmax(0, 1fr));
+    border-top:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.025);
+  }
+  .bm-pied-liens a{
+    padding:9px 6px; text-align:center; text-decoration:none;
+    font:700 12px/1 var(--app-ui); color:#ff8547;
+    border-right:1px solid rgba(255,255,255,0.07);
+  }
+  .bm-pied-liens a:last-child{ border-right:0; }
+  .bm-pied-liens a:active{ background:rgba(248,80,0,0.14); color:#fff; }
+
+  /* ---------- 3 & 4. Tableaux compacts (Classement & Statistiques Meneurs) ---------- */
+  .bm-tab{ width:100%; border-collapse:collapse; font-size:13.5px; font-variant-numeric:tabular-nums; }
+  .bm-tab thead th{
+    position:static; background:rgba(255,255,255,0.04); cursor:default;
+    padding:7px 8px; border-bottom:1px solid rgba(255,255,255,0.08);
+    font:700 10.5px/1 var(--app-ui); letter-spacing:0.06em; text-transform:uppercase; color:var(--app-doux, #9aa8b8);
+    text-align:right;
+  }
+  .bm-tab thead th:first-child{ text-align:center; width:28px; }
+  .bm-tab thead th.is-g{ text-align:left; }
+  .bm-tab tbody tr{ background:transparent !important; }
+  .bm-tab tbody td{
+    position:static; background:transparent !important; box-shadow:none !important;
+    padding:9px 8px; border-bottom:1px solid rgba(255,255,255,0.06);
+    vertical-align:middle; text-align:right; color:#cfd8e3; white-space:nowrap;
+  }
+  .bm-tab tbody tr:last-child td{ border-bottom:0; }
+  .bm-tab td.bm-rg{ text-align:center; font:700 12px var(--app-chiffre, 'Orbitron', monospace); color:var(--app-doux, #9aa8b8); }
+  .bm-tab tr.is-top td.bm-rg{ color:#ff8547; }
+  .bm-tab td.bm-nom{ text-align:left; white-space:nowrap; max-width:0; width:100%; overflow:hidden; text-overflow:ellipsis; }
+  .bm-eq-lien{ display:flex; align-items:center; gap:8px; color:#fff; font-weight:600; text-decoration:none; min-width:0; }
+  .bm-eq-lien span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bm-eq-lien img{ width:22px; height:22px; object-fit:contain; flex:none; }
+  .bm-tab td.bm-pts{ font:700 15px/1 var(--app-chiffre, 'Orbitron', monospace); color:#ff8547; }
+  .bm-tab td.bm-diff.is-pos{ color:#69db7c; font-weight:600; }
+  .bm-tab td.bm-diff.is-neg{ color:#ff8787; font-weight:600; }
+
+  .bm-carte-pied{
+    display:flex; border-top:1px solid rgba(255,255,255,0.08); background:rgba(248,80,0,0.07);
+  }
+  .bm-carte-pied a{
+    flex:1; display:flex; align-items:center; justify-content:center; gap:5px;
+    padding:10px 10px; text-decoration:none; color:#ff8547; font:700 12.5px/1.1 var(--app-ui);
+    border-right:1px solid rgba(255,255,255,0.07);
+  }
+  .bm-carte-pied a:last-child{ border-right:0; }
+  .bm-carte-pied a:active{ background:rgba(248,80,0,0.18); color:#fff; }
+
+  /* ---------- 5. Calendrier : prochains matchs ---------- */
+  .bm-cal-jour{
+    padding:8px 14px; background:rgba(255,255,255,0.04); border-bottom:1px solid rgba(255,255,255,0.07);
+    font:700 11.5px/1 var(--app-ui); letter-spacing:0.06em; text-transform:uppercase; color:#ff8547;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .bm-cal-jour span{ color:var(--app-doux, #9aa8b8); font-weight:600; }
+  .bm-cal-match{
+    display:grid; grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); align-items:center; gap:8px;
+    padding:9px 14px; border-bottom:1px solid rgba(255,255,255,0.06);
+    text-decoration:none; color:#eef2f6; font-size:13.5px; font-weight:600;
+  }
+  .bm-cal-match:last-child{ border-bottom:0; }
+  .bm-cal-eq{ display:flex; align-items:center; gap:7px; min-width:0; }
+  .bm-cal-eq.is-d{ justify-content:flex-end; text-align:right; }
+  .bm-cal-eq img{ width:22px; height:22px; object-fit:contain; flex:none; }
+  .bm-cal-eq span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bm-cal-mid{ font:700 12px/1 var(--app-chiffre, 'Orbitron', monospace); color:var(--app-doux, #9aa8b8); text-align:center; }
+  .bm-cal-mid.is-score{ color:#fff; font-size:14px; }
+
+  /* ---------- 6. Les 32 équipes (grille compacte de logos) ---------- */
+  .bm-eqs{
+    display:grid; grid-template-columns:repeat(8, minmax(0, 1fr)); gap:6px;
+    padding:12px 10px;
+  }
+  .bm-eqs a{
+    display:grid; place-items:center; aspect-ratio:1; border-radius:10px;
+    background:rgba(255,255,255,0.035); border:1px solid rgba(255,255,255,0.06);
+    transition:background .12s, border-color .12s;
+  }
+  .bm-eqs a:active{ background:rgba(248,80,0,0.18); border-color:rgba(248,80,0,0.5); }
+  .bm-eqs img{ width:76%; height:76%; object-fit:contain; }
+
+  /* ---------- 7. Plus dans la ligue (Repêchage, Règlements, Enchères, Masse) ---------- */
+  .bm-outils{
+    display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px;
+    padding:12px 10px;
+    background:rgba(16,22,33,0.72); border:1px solid rgba(255,255,255,0.07); border-radius:16px;
+  }
+  .bm-outil{
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    text-decoration:none; color:#cfd8e3; font:600 11px/1.15 var(--app-ui); text-align:center;
+  }
+  .bm-outil img{
+    width:46px; height:46px; border-radius:13px; object-fit:cover; display:block;
+    box-shadow:0 4px 12px rgba(0,0,0,0.45);
+  }
+  .bm-outil:active img{ transform:scale(0.94); }
+
+  /* ---------- 8. Barre fixe en bas (Dock public, même gabarit que l'app DG) ---------- */
+  .bm-dock{
+    position:fixed; left:0; right:0; bottom:0; z-index:40;
+    display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); align-items:end;
+    padding:8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+    background:rgba(10,14,22,0.94);
+    border-top:1px solid rgba(255,255,255,0.09);
+    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  }
+  body.zoom-ouvert .bm-dock{ display:none; }
+  .bm-dock-btn{
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    text-decoration:none; color:rgba(238,242,246,0.86); font:600 10.5px/1.1 var(--app-ui);
+    min-width:0;
+  }
+  .bm-dock-ico{
+    width:48px; height:48px; border-radius:14px; overflow:hidden; display:grid; place-items:center;
+    box-shadow:0 4px 12px rgba(0,0,0,0.45);
+  }
+  .bm-dock-ico img{ width:100%; height:100%; object-fit:cover; display:block; }
+  /* Tuile calendrier dynamique (même style sombre + orange que l'app DG) */
+  .bm-dock-cal{
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+    width:48px; height:48px; border-radius:14px; overflow:hidden;
+    background:linear-gradient(180deg, #1b2230, #111620);
+    border:1px solid rgba(255,255,255,0.12); box-shadow:0 4px 12px rgba(0,0,0,0.45);
+  }
+  .bm-dock-cal small{
+    width:100%; padding:3px 0 2px; background:var(--app-accent, #f85000); color:#fff;
+    font:700 9.5px/1 var(--app-ui); text-align:center; text-transform:uppercase; letter-spacing:0.06em;
+  }
+  .bm-dock-cal b{
+    flex:1; display:grid; place-items:center;
+    font:700 21px/1 var(--app-titre, 'Oswald', sans-serif); color:#fff;
+  }
+  /* Bouton central Espace DG : surélevé en cercle orange avec logo LNHQ */
+  .bm-dock-btn.is-centre{ color:#fff; font-weight:700; }
+  .bm-dock-btn.is-centre .bm-dock-ico{
+    width:58px; height:58px; margin-top:-18px; border-radius:50%;
+    background:radial-gradient(circle at 30% 25%, #1e2736, #0b1018);
+    box-shadow:0 6px 18px rgba(248,80,0,0.5), 0 0 0 2.5px #f85000, 0 0 0 5px rgba(10,14,22,0.96);
+  }
+  .bm-dock-btn.is-centre .bm-dock-ico img{ width:76%; height:76%; object-fit:contain; }
+  .bm-dock-btn:active .bm-dock-ico, .bm-dock-btn:active .bm-dock-cal{ transform:scale(0.94); }
+}
