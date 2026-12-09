@@ -694,9 +694,6 @@ body{ overflow-x:hidden; }
 @media (min-width:900px) and (min-height:501px) and (max-aspect-ratio:1672/941){
   .bu-scene{ width:100vw; }
 }
-@media (min-width:900px) and (min-height:501px) and (min-aspect-ratio:23/10){
-  .bu-scene{ width:min(100vw, 100dvh * 1.7769); }
-}
 /* Entrée dans le bureau : jamais l'ancien site. Ni son en-tête, ni le bandeau « maquette », ni la bande
    orange : pendant le chargement et le choix d'équipe, on voit déjà le bureau, flou et sombre. */
 .app > site-header, .app > .ce-maquette{ display:none !important; }
