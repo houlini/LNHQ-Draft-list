@@ -130,7 +130,7 @@
     if(envoi) return;
     envoi = true;
     bouton.disabled = true;
-    const r = await api('/api/gardien/declarer', { match: m.num, code: correction() ? code : undefined });
+    const r = await api('/api/gardien/declarer', { match: m.num, code, admin: correction() || undefined });
     envoi = false;
     if(r.ok){
       afficher(`Période ${r.periode} : c'est noté, 2e gardien le ${court.format(date(m.date))}`, false);
@@ -148,7 +148,7 @@
     if(envoi || !confirm(correction() ? `Retirer le choix de ${nomDe(code)} pour la période ${periode} ?` : `Retirer ton choix pour la période ${periode} ?`)) return;
     envoi = true;
     bouton.disabled = true;
-    const r = await api('/api/gardien/retirer', { periode, code: correction() ? code : undefined });
+    const r = await api('/api/gardien/retirer', { periode, code, admin: correction() || undefined });
     envoi = false;
     if(r.ok){
       afficher(`Choix retiré pour la période ${periode}.`, false);
@@ -160,14 +160,40 @@
     }
   }
 
-  // Équipe affichée : la sienne, ou celle choisie dans la liste en mode admin.
+  function remplirListeEquipes(cible){
+    const admin = correction();
+    const multi = !admin && moi.codes.length > 1;
+    const sel = $('equipe');
+    const precedent = cible || sel.value;
+    if(admin){
+      const tete = el('option', null, 'Choisis l’équipe…'); tete.value = '';
+      sel.replaceChildren(tete, ...Object.keys(CODES).sort((a, b) => a.localeCompare(b, 'fr')).map(n => {
+        const o = el('option', null, n); o.value = CODES[n]; return o;
+      }));
+    }else if(multi){
+      sel.replaceChildren(...moi.codes.map(c => {
+        const o = el('option', null, nomDe(c) + (c !== moi.code ? ' (remplaçant)' : ''));
+        o.value = c; return o;
+      }));
+    }
+    if([...sel.options].some(o => o.value === precedent)) sel.value = precedent;
+    else if(!admin && moi.codes[0]) sel.value = moi.codes[0];
+    sel.hidden = !admin && !multi;
+    $('blocAdmin').hidden = !moi.admin && !multi;
+  }
+
+  // Équipe affichée : la sienne (ou l'équipe dépannée), ou celle choisie en mode admin.
   function changerEquipe(){
     const admin = correction();
-    $('equipe').hidden = !admin;
-    code = admin ? $('equipe').value : moi.code;
+    const multi = !admin && moi.codes.length > 1;
+    $('equipe').hidden = !admin && !multi;
+    code = (admin || multi) ? $('equipe').value : (moi.codes[0] || '');
+    const estRempl = !admin && code && code !== moi.code;
     ouvertes = null;
     $('message').hidden = true;
-    $('qui').textContent = admin ? 'Correction du 2e gardien' + (code ? ' · ' + nomDe(code) : '') : '2e gardien de ' + moi.equipe;
+    $('qui').textContent = admin
+      ? 'Correction du 2e gardien' + (code ? ' · ' + nomDe(code) : '')
+      : '2e gardien de ' + nomDe(code) + (estRempl ? ' · remplaçant' : '');
     render();
     const courante = document.querySelector('.gar-periode.is-courante');
     if(courante) courante.scrollIntoView({ block: 'start' });
@@ -176,13 +202,17 @@
   async function demarrer(){
     const r = await api('/api/moi');
     const sienne = r.ok ? (CODES[r.equipe] || '') : '';
-    if(!r.ok || (!sienne && !r.annonces)){
+    const rempl = (r.ok && Array.isArray(r.remplacements))
+      ? r.remplacements.map(c => String(c || '').toUpperCase()).filter(c => Object.values(CODES).includes(c) && c !== sienne)
+      : [];
+    const mesCodes = [sienne, ...rempl].filter(Boolean);
+    if(!r.ok || (!mesCodes.length && !r.annonces)){
       $('qui').textContent = '';
       $('refusTexte').textContent = !r.ok ? (ERREURS[r.erreur] || 'Accès impossible pour le moment.') : ERREURS.equipe;
       $('refus').hidden = false;
       return;
     }
-    moi = { equipe: r.equipe, code: sienne, admin: r.annonces === true };
+    moi = { equipe: r.equipe, code: sienne, remplacements: rempl, codes: mesCodes, admin: r.annonces === true };
     $('intro').hidden = false;
     try{
       [matchs, decl] = await Promise.all([G.chargerCalendrier(), G.chargerDeclarations()]);
@@ -190,24 +220,18 @@
       afficher('Impossible de lire le calendrier pour le moment.', true);
       return;
     }
+    const params = new URLSearchParams(location.search);
+    const demandee = (params.get('equipe') || '').toUpperCase();
     if(moi.admin){
-      // Admin sans équipe (compte « Ligue ») : mode admin seulement. Lien de la page Admin (?admin=1) : coché d'office.
-      const params = new URLSearchParams(location.search);
-      const tete = el('option', null, 'Choisis l’équipe…');
-      tete.value = '';
-      $('equipe').replaceChildren(tete, ...Object.keys(CODES).sort((a, b) => a.localeCompare(b, 'fr')).map(n => {
-        const o = el('option', null, n);
-        o.value = CODES[n];
-        return o;
-      }));
-      const demandee = (params.get('equipe') || '').toUpperCase();
-      $('equipe').value = Object.values(CODES).includes(demandee) ? demandee : sienne;
-      $('modeAdmin').checked = !sienne || params.has('admin');
-      $('modeAdmin').disabled = !sienne;
-      $('blocAdmin').hidden = false;
-      $('modeAdmin').addEventListener('change', changerEquipe);
-      $('equipe').addEventListener('change', changerEquipe);
+      $('caseAdmin').hidden = false;
+      $('modeAdmin').checked = !mesCodes.length || params.has('admin') || (Object.values(CODES).includes(demandee) && !mesCodes.includes(demandee));
+      $('modeAdmin').disabled = !mesCodes.length;
+      $('modeAdmin').addEventListener('change', () => { remplirListeEquipes(); changerEquipe(); });
     }
+    const initiale = Object.values(CODES).includes(demandee) && (correction() || mesCodes.includes(demandee))
+      ? demandee : (mesCodes[0] || '');
+    remplirListeEquipes(initiale);
+    $('equipe').addEventListener('change', changerEquipe);
     changerEquipe();
   }
 

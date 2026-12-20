@@ -69,8 +69,9 @@
         eqLigne.append(img);
       }
       eqLigne.append(el('span', 'adm-eq-nom', c.equipe));
-      if(c.admin) eqLigne.append(' ', el('span', 'adm-puce', 'Admin'));
-      if(c.statut !== 'approuve') eqLigne.append(' ', el('span', 'adm-puce is-gris', c.statut === 'refuse' ? 'Refusé' : 'En attente'));
+      if(c.admin && c.statut !== 'remplacant') eqLigne.append(' ', el('span', 'adm-puce', 'Admin'));
+      if(c.statut === 'remplacant') eqLigne.append(' ', el('span', 'adm-puce is-rempl', 'Remplaçant'));
+      else if(c.statut !== 'approuve') eqLigne.append(' ', el('span', 'adm-puce is-gris', c.statut === 'refuse' ? 'Refusé' : 'En attente'));
       const mDisc = el('span', 'adm-m-discord');
       mDisc.append(el('i', 'adm-dot ' + (c.lie ? 'is-ok' : 'is-non')), c.lie ? (c.nomDiscord || 'Lié') : 'Non lié');
       tdEq.append(eqLigne, mDisc);
@@ -84,7 +85,7 @@
       if(!c.moi){
         const b = el('button', 'adm-suppr');
         b.type = 'button';
-        b.title = b.ariaLabel = `Supprimer l'accès de ${qui(c)}`;
+        b.title = b.ariaLabel = c.statut === 'remplacant' ? `Retirer le remplacement de ${qui(c)}` : `Supprimer l'accès de ${qui(c)}`;
         b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
         b.addEventListener('click', () => supprimer(c, b));
         tdSuppr.append(b);
@@ -154,9 +155,71 @@
 
   const qui = c => `${c.nomDiscord || c.compte || 'ce compte'} (${c.equipe})`;
 
-  // Mettre un DG dehors : la ligne de l'onglet ACCES est supprimée (pas d'annulation).
+  const EQUIPES_NOMS = [
+    'Anaheim', 'Boston', 'Buffalo', 'Calgary', 'Caroline', 'Chicago', 'Colorado', 'Columbus',
+    'Dallas', 'Detroit', 'Edmonton', 'Floride', 'Los Angeles', 'Minnesota', 'Montréal', 'Nashville',
+    'New Jersey', 'NY Islanders', 'NY Rangers', 'Ottawa', 'Philadelphie', 'Pittsburgh', 'San Jose', 'Seattle',
+    'St. Louis', 'Tampa Bay', 'Toronto', 'Utah', 'Vancouver', 'Vegas', 'Washington', 'Winnipeg',
+  ];
+
+  function remplirFormRemplacant(){
+    const selEq = $('remplEquipe'), selDg = $('remplDg');
+    if(!selEq || !selDg) return;
+    const occupes = new Set(comptes.filter(c => c.statut === 'approuve' && c.equipe !== 'Ligue').map(c => c.equipe));
+    const libres = EQUIPES_NOMS.filter(n => !occupes.has(n));
+    const autres = EQUIPES_NOMS.filter(n => occupes.has(n));
+    selEq.replaceChildren(el('option', null, 'Équipe à dépanner…'));
+    selEq.firstChild.value = '';
+    if(libres.length){
+      const g1 = document.createElement('optgroup'); g1.label = 'Équipes sans DG';
+      libres.forEach(n => { const o = new Option(n, n); g1.append(o); });
+      selEq.append(g1);
+    }
+    const g2 = document.createElement('optgroup'); g2.label = libres.length ? 'Autres équipes' : 'Équipes';
+    autres.forEach(n => { const o = new Option(n, n); g2.append(o); });
+    selEq.append(g2);
+
+    const vus = new Set();
+    const dgs = comptes.filter(c => c.statut === 'approuve' && c.lie && /^\d{15,22}$/.test(String(c.cle || '')) && !vus.has(c.cle) && vus.add(c.cle))
+      .sort((a, b) => (a.equipe || '').localeCompare(b.equipe || '', 'fr'));
+    selDg.replaceChildren(new Option(dgs.length ? 'Choisis le DG remplaçant…' : 'Aucun DG lié disponible', ''));
+    dgs.forEach(c => selDg.append(new Option(`${c.equipe} · ${c.nomDiscord || c.compte}`, c.cle)));
+  }
+
+  async function assignerRemplacant(ev){
+    ev.preventDefault();
+    const equipe = $('remplEquipe').value, cle = $('remplDg').value, btn = $('remplBtn');
+    const m = $('msgComptes');
+    if(!equipe || !cle){
+      m.hidden = false; m.className = 'adm-etat is-erreur';
+      m.textContent = 'Choisis l’équipe à dépanner et le DG remplaçant.';
+      return;
+    }
+    btn.disabled = true;
+    let r;
+    try{
+      r = await (await fetch('/api/admin/remplacant', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ equipe, cle }) })).json();
+    }catch(e){ r = { ok: false }; }
+    btn.disabled = false;
+    m.hidden = false;
+    if(!r.ok){
+      m.className = 'adm-etat is-erreur';
+      m.textContent = r.erreur === 'deja' ? `Ce DG a déjà accès à ${equipe}.` : 'Impossible d’assigner le remplaçant. Réessaie.';
+      return;
+    }
+    m.className = 'adm-etat is-ok';
+    m.textContent = `Remplaçant assigné pour ${equipe}${r.nom ? ' (' + r.nom + ')' : ''} : résultats, 2e gardien et alignement activés.`;
+    await charger();
+  }
+
+  // Mettre un DG dehors (ou retirer un remplacement temporaire) : la ligne de l'onglet ACCES est supprimée.
   async function supprimer(c, bouton){
-    if(!confirm(`Supprimer l'accès de ${qui(c)} ?\n\nSa ligne de l'onglet ACCES sera effacée et il ne pourra plus utiliser l'espace DG. Sa fiche de l'onglet DGs (nom, gamertag, Discord, Twitch) sera vidée, sauf s'il reste un autre DG à l'équipe. Pour le reprendre, il devra refaire une demande d'accès.`)) return;
+    const estRempl = c.statut === 'remplacant';
+    const question = estRempl
+      ? `Retirer le remplacement temporaire de ${qui(c)} ?\n\nSon équipe principale et la fiche DG de ${c.equipe} ne seront pas touchées.`
+      : `Supprimer l'accès de ${qui(c)} ?\n\nSa ligne de l'onglet ACCES sera effacée et il ne pourra plus utiliser l'espace DG. Sa fiche de l'onglet DGs (nom, gamertag, Discord, Twitch) sera vidée, sauf s'il reste un autre DG à l'équipe. Pour le reprendre, il devra refaire une demande d'accès.`;
+    if(!confirm(question)) return;
     bouton.disabled = true;
     let r;
     try{
@@ -174,7 +237,7 @@
       return;
     }
     m.className = 'adm-etat is-ok';
-    m.textContent = `Accès de ${qui(c)} supprimé.` + (r.ficheVidee ? ` Fiche DG de ${c.equipe} vidée.` : '');
+    m.textContent = (estRempl ? `Remplacement temporaire de ${qui(c)} retiré.` : `Accès de ${qui(c)} supprimé.`) + (r.ficheVidee ? ` Fiche DG de ${c.equipe} vidée.` : '');
     chargerResume();
     await charger();
   }
@@ -220,11 +283,13 @@
     $('demandes').hidden = false;
     $('migration').hidden = false;
     afficherDemandes();
+    remplirFormRemplacant();
     afficher();
   }
 
   $('nonLies').addEventListener('change', afficher);
   if($('triComptes')) $('triComptes').addEventListener('change', afficher);
+  if($('formRemplacant')) $('formRemplacant').addEventListener('submit', assignerRemplacant);
   chargerResume();
   charger();
   // Retour arrière : le navigateur réaffiche la page gardée en mémoire, avec les compteurs

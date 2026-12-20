@@ -9,8 +9,8 @@
 <title>Administration — LNHQ</title>
 <link rel="icon" type="image/png" href="https://lnhq.ca/logo-lnhq.png">
 <link rel="stylesheet" href="https://lnhq.ca/site.css?v=9">
-<link rel="stylesheet" href="admin.css?v=11">
-<script src="admin.js?v=9" defer></script>
+<link rel="stylesheet" href="admin.css?v=12">
+<script src="admin.js?v=10" defer></script>
 <link rel="stylesheet" href="https://lnhq.ca/app-theme.css?v=3">
 <link rel="stylesheet" href="app-dg.css?v=3">
 </head>
@@ -114,9 +114,18 @@
         <div class="adm-barre" role="progressbar" aria-labelledby="txtLies" id="barre" aria-valuemin="0" aria-valuemax="100"><i id="barreRemplie"></i></div>
         <p class="adm-note" id="txtEquipes"></p>
       </div>
+      <details class="adm-aide" id="blocRemplacant">
+        <summary>Remplacement temporaire · confier une 2e équipe à un DG</summary>
+        <p class="adm-note">Donne temporairement accès aux <strong>résultats, 2e gardien et alignement</strong> d'une équipe à un DG actif (aucun accès aux enchères ni aux échanges). Pour terminer le remplacement, clique sur la poubelle vis-à-vis la ligne <strong>Remplaçant</strong>.</p>
+        <form class="adm-rempl-form" id="formRemplacant">
+          <select id="remplEquipe" aria-label="Équipe à dépanner" required></select>
+          <select id="remplDg" aria-label="DG remplaçant" required></select>
+          <button type="submit" class="adm-petit is-oui" id="remplBtn">Assigner</button>
+        </form>
+      </details>
       <details class="adm-aide">
         <summary>Aide · suppression d'accès</summary>
-        <p class="adm-note">Le bouton supprimer retire un DG de la ligue : sa ligne de l'onglet ACCES est supprimée, sa fiche de l'onglet DGs est vidée et il perd l'accès immédiatement.</p>
+        <p class="adm-note">Le bouton supprimer retire un DG de la ligue : sa ligne de l'onglet ACCES est supprimée, sa fiche de l'onglet DGs est vidée et il perd l'accès immédiatement (pour une ligne <em>Remplaçant</em>, seul le remplacement temporaire est retiré).</p>
       </details>
       <p class="adm-etat" id="msgComptes" hidden></p>
       <div class="adm-table-wrap">

@@ -107,12 +107,13 @@ function traiter(p, corps) {
   if (!membre) return { ok: false, erreur: 'inconnu' };
   if (p.action === 'moi') {
     remplirDiscordDg(membre, JSON.parse(corps || '{}').pseudo);
-    return { ok: true, equipe: membre.equipe, code: codeDuMembre(membre), annonces: membre.annonces, discord: !!membre.discord, nomDiscord: membre.nomDiscord };
+    return { ok: true, equipe: membre.equipe, code: codeDuMembre(membre), remplacements: membre.remplacements || [], annonces: membre.annonces, discord: !!membre.discord, nomDiscord: membre.nomDiscord };
   }
   if (p.action === 'lierDiscord') return lierDiscord(JSON.parse(corps || '{}'), membre);
   if (p.action === 'migrationDiscord') return migrationDiscord(membre);
   if (p.action === 'deciderAcces') return deciderAcces(JSON.parse(corps || '{}'), membre);
   if (p.action === 'supprimerAcces') return supprimerAcces(JSON.parse(corps || '{}'), membre);
+  if (p.action === 'ajouterRemplacant') return ajouterRemplacant(JSON.parse(corps || '{}'), membre);
   if (p.action === 'resumeAdmin') return resumeAdmin(membre);
   if (p.action === 'monProfil') return monProfil(JSON.parse(corps || '{}'), membre);
   if (p.action === 'modifierProfil') return modifierProfil(JSON.parse(corps || '{}'), membre);
@@ -158,21 +159,33 @@ function trouverMembre(identite) {
   const cherche = String(identite || '').trim().toLowerCase();
   if (!cherche) return null;
   const discord = cherche.indexOf('discord:') === 0 ? cherche.slice(8) : '';
-  const lignes = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ONGLET_ACCES).getDataRange().getValues();
-  const ligne = lignes.slice(1).find(l => discord
+  const lignes = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ONGLET_ACCES).getDataRange().getValues().slice(1);
+  const miennes = lignes.filter(l => discord
     ? String(l[5] || '').trim() === discord
     : String(l[0]).trim().toLowerCase() === cherche);
-  // Colonne D (Statut) : vide ou « Approuvé » = accès ; « À approuver » (inscription
-  // du site pas encore validée) ou « Refusé » = aucun droit.
-  if (!ligne || !estApprouve(ligne[3])) return null;
+  // Colonne D (Statut) : vide ou « Approuvé » = équipe principale ; « Remplaçant » = dépannage
+  // temporaire (résultats, 2e gardien et alignement seulement).
+  const principale = miennes.find(l => estApprouve(l[3]));
+  const secours = !principale ? miennes.find(l => estRemplacantStatut(l[3])) : null;
+  const base = principale || secours;
+  if (!base) return null;
+  const codePrincipal = principale ? (CODES_EQUIPES[String(principale[1] || '').trim()] || '') : '';
+  const remplacements = [];
+  miennes.forEach(l => {
+    if (l === principale) return;
+    if (!estApprouve(l[3]) && !estRemplacantStatut(l[3])) return;
+    const c = CODES_EQUIPES[String(l[1] || '').trim()] || '';
+    if (c && c !== codePrincipal && remplacements.indexOf(c) < 0) remplacements.push(c);
+  });
   // Le courriel de la ligne reste l'identifiant du journal (auteur des publications),
   // même connecté par Discord.
   return {
-    courriel: String(ligne[0]).trim().toLowerCase() || cherche,
-    equipe: String(ligne[1] || '').trim() || 'Ligue',
-    annonces: ligne[2] === true,
-    discord: String(ligne[5] || '').trim(),
-    nomDiscord: String(ligne[6] || '').trim(),
+    courriel: String(base[0]).trim().toLowerCase() || cherche,
+    equipe: principale ? (String(principale[1] || '').trim() || 'Ligue') : '',
+    annonces: miennes.some(l => estApprouve(l[3]) && l[2] === true),
+    discord: String(base[5] || '').trim(),
+    nomDiscord: String(base[6] || '').trim(),
+    remplacements: remplacements,
   };
 }
 
@@ -299,16 +312,51 @@ function supprimerAcces(d, membre) {
     if (rangee > o.getLastRow()) return { ok: false, erreur: 'ligne' };
     const l = o.getRange(rangee, 1, 1, 8).getValues()[0];
     if (cleCompte(l) !== String(d.cle || '')) return { ok: false, erreur: 'ligne' };
-    if (estMoi(l, membre)) return { ok: false, erreur: 'soi' };
+    const estRempl = statutDe(l) === 'remplacant';
+    if (!estRempl && estMoi(l, membre)) return { ok: false, erreur: 'soi' };
     o.deleteRow(rangee);
     console.log('Accès supprimé (' + (l[1] || 'Ligue') + ', ' + (l[6] || masquerCourriel(String(l[0]).trim())) + ') par ' + membre.courriel);
-    // Fiche de l'équipe vidée, sauf s'il lui reste un autre DG approuvé (co-DG).
+    // Fiche de l'équipe vidée, sauf pour un remplaçant ou s'il reste un autre DG approuvé (co-DG).
     const equipe = String(l[1] || '').trim();
     const code = CODES_EQUIPES[equipe];
     const autreDg = o.getDataRange().getValues().slice(1).some(x => String(x[1] || '').trim() === equipe
       && (String(x[0]).trim() || String(x[5] || '').trim()) && statutDe(x) === 'approuve');
-    const ficheVidee = !!code && !autreDg && viderFicheDg(code);
+    const ficheVidee = !estRempl && !!code && !autreDg && viderFicheDg(code);
     return { ok: true, ficheVidee: ficheVidee };
+  } finally {
+    verrou.releaseLock();
+  }
+}
+
+// Assigner un DG remplaçant temporaire à une 2e équipe (admins seulement) : ajoute une ligne
+// « Remplaçant » dans l'onglet ACCES (résultats, 2e gardien et alignement seulement).
+function ajouterRemplacant(d, membre) {
+  if (!membre.annonces) return { ok: false, erreur: 'annonces' };
+  const equipe = String(d.equipe || '').trim();
+  const id = String(d.cle || '').trim();
+  if (!EQUIPES.includes(equipe)) return { ok: false, erreur: 'equipe' };
+  if (!/^\d{15,22}$/.test(id)) return { ok: false, erreur: 'discord' };
+  const verrou = LockService.getScriptLock();
+  verrou.waitLock(30000);
+  try {
+    const o = ongletAcces();
+    const lignes = o.getDataRange().getValues().slice(1);
+    const source = lignes.find(l => String(l[5] || '').trim() === id);
+    const nom = String((source && source[6]) || d.nom || '').trim().slice(0, 64);
+    if (lignes.some(l => String(l[5] || '').trim() === id && String(l[1] || '').trim() === equipe
+      && (estApprouve(l[3]) || estRemplacantStatut(l[3])))) {
+      return { ok: false, erreur: 'deja' };
+    }
+    const libre = lignes.findIndex(l => !String(l[0]).trim() && !String(l[5] || '').trim());
+    const rangee = libre >= 0 ? libre + 2 : o.getLastRow() + 1;
+    o.getRange(rangee, 2).setValue(equipe);
+    o.getRange(rangee, 4, 1, 2).setValues([['Remplaçant', new Date()]]);
+    o.getRange(rangee, 6).setNumberFormat('@');
+    o.getRange(rangee, 6, 1, 3).setValues([[id, nom, new Date()]]);
+    const caseAnnonces = o.getRange(rangee, 3);
+    if (caseAnnonces.getDataValidation() === null) caseAnnonces.insertCheckboxes();
+    console.log('Remplaçant assigné (' + equipe + ' → ' + (nom || id) + ') par ' + membre.courriel);
+    return { ok: true, equipe: equipe, nom: nom };
   } finally {
     verrou.releaseLock();
   }
@@ -451,7 +499,7 @@ function migrationDiscord(membre) {
       equipe: String(l[1] || '').trim() || 'Ligue',
       code: CODES_EQUIPES[String(l[1] || '').trim()] || '',
       admin: l[2] === true,
-      moi: estMoi(l, membre),
+      moi: statutDe(l) !== 'remplacant' && estMoi(l, membre),
       statut: statutDe(l),
       compte: masquerCourriel(String(l[0]).trim()),
       lie: !!String(l[5] || '').trim(),
@@ -484,6 +532,10 @@ function estApprouve(statut) {
   return s === '' || s === 'approuvé' || s === 'approuve';
 }
 
+function estRemplacantStatut(statut) {
+  return String(statut || '').trim().toLowerCase().indexOf('rempla') === 0;
+}
+
 function ongletAcces() {
   const o = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ONGLET_ACCES);
   // Ajoute les colonnes d'inscription aux en-têtes existants (Courriel, Équipe, Annonces).
@@ -499,6 +551,7 @@ function ongletAcces() {
 
 function statutDe(ligne) {
   if (estApprouve(ligne[3])) return 'approuve';
+  if (estRemplacantStatut(ligne[3])) return 'remplacant';
   return String(ligne[3]).trim().toLowerCase().indexOf('refus') === 0 ? 'refuse' : 'attente';
 }
 
@@ -942,12 +995,19 @@ function finSemaineLigue() {
   return d.toISOString().slice(0, 10);
 }
 
-// Équipe visée : la sienne, ou celle choisie par un admin (correction).
+// Équipe visée : la sienne (ou une équipe qu'il dépanne comme remplaçant), ou celle choisie par un admin (correction).
 function equipeGardien(d, membre) {
   const admin = peutModifier(membre);
   const choisie = String(d.code || '').trim().toUpperCase();
-  if (admin && choisie) return { code: Object.keys(CODES_EQUIPES).some(n => CODES_EQUIPES[n] === choisie) ? choisie : '', admin: true };
-  return { code: codeDuMembre(membre), admin: false };
+  if (admin && choisie && d.admin === true) {
+    return { code: Object.keys(CODES_EQUIPES).some(n => CODES_EQUIPES[n] === choisie) ? choisie : '', admin: true };
+  }
+  const autorises = codesAutorises(membre);
+  if (choisie && autorises.indexOf(choisie) >= 0) return { code: choisie, admin: false };
+  if (admin && choisie) {
+    return { code: Object.keys(CODES_EQUIPES).some(n => CODES_EQUIPES[n] === choisie) ? choisie : '', admin: true };
+  }
+  return { code: codeDuMembre(membre) || autorises[0] || '', admin: false };
 }
 
 function declarerGardien(d, membre) {
@@ -1141,10 +1201,11 @@ function joueursEquipe(code) {
 
 function sauverAlignement(d, membre) {
   const admin = peutModifier(membre);
-  const sienne = codeDuMembre(membre);
+  const autorises = codesAutorises(membre);
+  const sienne = codeDuMembre(membre) || autorises[0] || '';
   const code = String(d.equipe || sienne || '').trim().toUpperCase();
   if (!code || !Object.keys(CODES_EQUIPES).some(n => CODES_EQUIPES[n] === code)) return { ok: false, erreur: 'equipe' };
-  if (!admin && code !== sienne) return { ok: false, erreur: 'pas_ton_equipe' };
+  if (!admin && autorises.indexOf(code) < 0) return { ok: false, erreur: 'pas_ton_equipe' };
 
   const verrou = LockService.getScriptLock();
   verrou.waitLock(30000);
@@ -2038,10 +2099,14 @@ function dossierResultats() {
 function soumettreResultat(d, membre) {
   const admin = peutModifier(membre);
   const code = codeDuMembre(membre);
-  if (!code && !admin) return { ok: false, erreur: 'equipe' };
+  const mesCodes = codesAutorises(membre);
+  if (!mesCodes.length && !admin) return { ok: false, erreur: 'equipe' };
   const m = lireCalendrierGardiens().find(x => x.num === String(d.match || '').trim());
   if (!m) return { ok: false, erreur: 'match' };
-  if (!admin && m.visiteur !== code && m.domicile !== code) return { ok: false, erreur: 'match' };
+  if (!admin && mesCodes.indexOf(m.visiteur) < 0 && mesCodes.indexOf(m.domicile) < 0) return { ok: false, erreur: 'match' };
+  const codeSoumis = (code && (m.visiteur === code || m.domicile === code))
+    ? code
+    : (mesCodes.find(c => m.visiteur === c || m.domicile === c) || code || 'Ligue');
   if (m.date > finSemaineLigue()) return { ok: false, erreur: 'pas_joue' };
 
   const butsV = Number(d.butsV), butsD = Number(d.butsD), fin = String(d.fin || '');
@@ -2079,7 +2144,7 @@ function soumettreResultat(d, membre) {
         const paire = Array.isArray(stats[c]) ? stats[c] : [];
         return [valeurStat(paire[0]), valeurStat(paire[1])];
       }))
-      .concat([photo, code || 'Ligue', new Date().toISOString()]);
+      .concat([photo, codeSoumis, new Date().toISOString()]);
     // Format texte forcé sur la ligne avant d'écrire : appendRow convertirait « 74.5% » en nombre.
     const rang = o.getRange(i >= 0 ? i + 2 : o.getLastRow() + 1, 1, 1, valeurs.length);
     rang.setNumberFormat('@').setValues([valeurs]);
@@ -2260,6 +2325,14 @@ function trouverAgentLibre(nom, naissance) {
 
 function codeDuMembre(membre) {
   return CODES_EQUIPES[membre.equipe] || '';
+}
+
+function codesAutorises(membre) {
+  const l = [];
+  const p = codeDuMembre(membre);
+  if (p) l.push(p);
+  (membre.remplacements || []).forEach(c => { if (c && l.indexOf(c) < 0) l.push(c); });
+  return l;
 }
 
 /* ---------- Plafond salarial ----------

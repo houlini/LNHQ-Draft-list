@@ -54,8 +54,12 @@
   // Équipe du DG connecté (/api/moi). Tout DG peut ouvrir le bureau des autres équipes, mais les notifications,
   // les outils et le chandail ne sont « à lui » que dans le bureau de SA équipe. En test local, l'équipe choisie compte.
   let monEquipe = '';
+  let mesRemplacements = [];
   const ESSAI_LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  const estDG = () => mode === 'dg' && !!equipe && (ESSAI_LOCAL || equipe === monEquipe);
+  const estDG = () => mode === 'dg' && !!equipe && (equipe === monEquipe || (ESSAI_LOCAL && !monEquipe && !mesRemplacements.length));
+  const estRemplacant = () => mode === 'dg' && !!equipe && mesRemplacements.includes(equipe) && equipe !== monEquipe;
+  const peutJouer = () => estDG() || estRemplacant();
+  const avecEquipe = p => !estRemplacant() ? p : p + (p.includes('?') ? '&' : '?') + 'equipe=' + encodeURIComponent(equipe);
   // Écrans du bureau : les sections de la ligue (mêmes que le babillard), habillées en écrans. Jamais l'ancien site.
   const ECRAN = (id, p) => { const q = p ? new URLSearchParams(Object.entries(p).filter(([, v]) => v != null && v !== '')).toString() : ''; return 'maquettes/ecran.html#' + id + (q ? '?' + q : ''); };
   // Objets en papier (calendrier mural, cahier, cartable) : la feuille du babillard, posée sur le bureau.
@@ -93,7 +97,23 @@
     r.setProperty('--nav-dark', f); r.setProperty('--nav-ink', texteSur(f));
     r.setProperty('--ce-couleur', p); r.setProperty('--ce-sombre', f);
     $('equipeLogo').src = logoSrc(equipe); $('equipeLogo').hidden = !equipe;
-    $('equipeNom').textContent = equipe ? nom(equipe) : 'Choisir mon équipe';
+    $('equipeNom').textContent = equipe ? nom(equipe) + (estRemplacant() ? ' · rempl.' : '') : 'Choisir mon équipe';
+    majBarreEquipes();
+  }
+  function majBarreEquipes(){
+    const bande = document.querySelector('.ce-bande');
+    if(!bande) return;
+    let zone = $('mesEquipesBarre');
+    const codes = [monEquipe, ...mesRemplacements].filter(Boolean);
+    if(codes.length <= 1){ if(zone) zone.remove(); bande.classList.remove('has-rempl'); return; }
+    bande.classList.add('has-rempl');
+    if(!zone){ zone = el('div', 'ce-rempl-barre'); zone.id = 'mesEquipesBarre'; bande.append(zone); }
+    zone.replaceChildren(...codes.map(c => {
+      const b = el('button', 'ce-rempl-btn' + (c === equipe ? ' is-actif' : '')); b.type = 'button';
+      b.append(logo(c), el('span', null, nom(c) + (c !== monEquipe ? ' · rempl.' : '')));
+      b.addEventListener('click', () => choisirEquipe(c));
+      return b;
+    }));
   }
   function choisirEquipe(c){
     equipe = c;
@@ -1691,19 +1711,19 @@
   // avec le match en retard (ou celui de ce soir) déjà choisi.
   function feuilleMatch(){
     // Bureau d'une autre équipe : la feuille s'ouvre sans match choisi (l'outil propose les matchs du DG connecté).
-    if(!estDG()) return ['Feuille de match', DG + 'resultat.html?feuille=1'];
+    if(!peutJouer()) return ['Feuille de match', DG + 'resultat.html?feuille=1'];
     const m = retards()[0] || mesMatchs().find(x => !x.joue && x.date === AUJ);
-    return ['Feuille de match', DG + 'resultat.html?feuille=1' + (m ? '&match=' + encodeURIComponent(m.num) : '')];
+    return ['Feuille de match', DG + avecEquipe('resultat.html?feuille=1' + (m ? '&match=' + encodeURIComponent(m.num) : ''))];
   }
   function apercuEnveloppe(box){
-    const ret = estDG() ? retards() : [], pm = prochainMatch();
+    const ret = peutJouer() ? retards() : [], pm = prochainMatch();
     box.closest('.bu-enveloppe').classList.toggle('retard', ret.length > 0);
     const versus = m => (m.v === equipe ? '@ ' : 'vs ') + adversaireDe(m);
     const sous = ret.length ? ret.length + ' match' + (ret.length > 1 ? 's' : '') + ' en retard · ' + versus(ret[0]) + ' (' + fMois.format(parse(ret[0].date)) + ')'
       : pm ? (pm.date === AUJ ? 'Ce soir' : fCourt.format(parse(pm.date))) + ' · ' + versus(pm) : '';
     const entete = el('span', 'env-entete');
     entete.append(Object.assign(el('img'), { src: LOGO_LIGUE, alt: '' }), el('span', null, 'LNHQ · Bureau de la ligue'));
-    box.replaceChildren(entete, el('span', 'env-titre', estDG() ? 'Soumettre un résultat' : 'Feuille de match'), el('span', 'env-sous', sous));
+    box.replaceChildren(entete, el('span', 'env-titre', peutJouer() ? 'Soumettre un résultat' : 'Feuille de match'), el('span', 'env-sous', sous));
     if(ret.length) box.append(el('span', 'env-tampon', 'En retard'));
   }
   // Public : la feuille du dernier match joué (les DG seuls soumettent).
@@ -2501,8 +2521,12 @@
     if(per && !declaration(equipe, per.num)) l.push({ de: 'LNHQ', titre: 'Rappel — 2e gardien, période ' + per.num, apercu: 'Aucun match déclaré pour la période (fin le ' + fMois.format(parse(per.fin)) + ').', type: 'gardien', nonlu: true });
     return l;
   }
+  const APPS_REMPLACANT = [
+    ['resultat.html', 'i:soumettre', 'Résultat'], ['gardien.html', 'i:gardien', '2e gardien'],
+    ['alignement.html', 'i:alignement', 'Alignement'], ['ratings.html', 'i:ratings', 'Ratings'],
+  ];
   function apercuOrdinateur(box){
-    if(!estDG()){
+    if(!peutJouer()){
       const v = el('div', 'verrou');
       const h = new Date();
       v.append(logo(equipe), el('b', null, String(h.getHours()).padStart(2, '0') + ':' + String(h.getMinutes()).padStart(2, '0')), el('small', null, '🔒 Bureau de ' + nom(equipe) + ' · verrouillé'));
@@ -2510,10 +2534,11 @@
       return;
     }
     // Le bureau de l'Espace DG : les boutons de dg.lnhq.ca, chacun ouvre sa page dans le panneau ;
-    // une pastille rouge quand une action attend (mêmes alertes que le cellulaire).
+    // en mode remplaçant, seuls les outils autorisés (Résultat, 2e gardien, Alignement, Ratings) apparaissent.
     const os = el('div', 'os');
     const barre = el('div', 'os-barre'), h = new Date();
-    barre.append(Object.assign(el('img', 'os-ligue'), { src: LOGO_LIGUE, alt: 'LNHQ' }), logo(equipe), el('b', null, 'Espace DG · ' + nom(equipe)));
+    barre.append(Object.assign(el('img', 'os-ligue'), { src: LOGO_LIGUE, alt: 'LNHQ' }), logo(equipe),
+      el('b', null, (estRemplacant() ? 'Remplaçant · ' : 'Espace DG · ') + nom(equipe)));
     if(estAdmin){
       const adm = el('button', 'os-admin'); adm.type = 'button'; adm.title = 'Administration'; adm.dataset.app = 'admin.html';
       adm.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5L4.5 5.8v5.5c0 4.9 3.2 9.4 7.5 10.7 4.3-1.3 7.5-5.8 7.5-10.7V5.8L12 2.5z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Admin</span>';
@@ -2524,7 +2549,7 @@
     barre.append(el('span', 'os-heure', String(h.getHours()).padStart(2, '0') + ':' + String(h.getMinutes()).padStart(2, '0')));
     const grille = el('div', 'os-apps');
     const pastilles = {};
-    APPS_DG.forEach(([page, icone, titre]) => {
+    (estRemplacant() ? APPS_REMPLACANT : APPS_DG).forEach(([page, icone, titre]) => {
       const b = el('button', 'os-app'); b.type = 'button'; b.title = titre; b.dataset.app = page;
       const p = el('i', 'os-pastille'); p.hidden = true; pastilles[page] = p;
       const ic = el('span', 'os-icone');
@@ -2533,7 +2558,7 @@
         ic.classList.add('is-img'); ic.append(im);
       }else ic.textContent = icone;
       b.append(ic, el('b', null, titre), p);
-      b.addEventListener('click', ev => { ev.stopPropagation(); page === 'profil.html' ? ouvrirZoom('fiche', b) : ouvrirZoom('ordinateur', b, [titre, DG + page]); });
+      b.addEventListener('click', ev => { ev.stopPropagation(); page === 'profil.html' ? ouvrirZoom('fiche', b) : ouvrirZoom('ordinateur', b, [titre, DG + avecEquipe(page)]); });
       grille.append(b);
     });
     os.append(barre, grille);
@@ -2589,26 +2614,30 @@
   // Alertes du DG : offre reçue, match en retard, 2e gardien pas déclaré, enchère dépassée.
   // urgent = rouge ; les autres allument le cellulaire en orange.
   async function alertesDG(){
-    if(!estDG()) return [];
+    if(!peutJouer()) return [];
     const l = [];
-    await chargerOffres();
-    courriels().filter(c => c.type === 'offre' && c.nonlu).forEach(c => l.push({ icone: '🔁', titre: 'Offre de transaction', court: 'Offre', texte: nom(c.de) + ' · ' + c.apercu, objet: 'ordinateur', bouton: 'Voir l’offre', urgent: true }));
+    if(estDG()){
+      await chargerOffres();
+      courriels().filter(c => c.type === 'offre' && c.nonlu).forEach(c => l.push({ icone: '🔁', titre: 'Offre de transaction', court: 'Offre', texte: nom(c.de) + ' · ' + c.apercu, objet: 'ordinateur', bouton: 'Voir l’offre', urgent: true }));
+    }
     retards().forEach(m => l.push({ icone: '⏰', titre: 'Match en retard', court: 'Retard', texte: fCourt.format(parse(m.date)) + ' · ' + (m.v === equipe ? '@ ' : 'vs ') + nom(m.v === equipe ? m.d : m.v), objet: 'console', bouton: 'Soumettre', urgent: true }));
     const per = periodeCourante();
     if(per && !declaration(equipe, per.num)) l.push({ icone: '🥅', titre: '2e gardien pas déclaré', court: '2e gardien', texte: 'Période ' + per.num + ' · fin le ' + fMois.format(parse(per.fin)), objet: 'postit', bouton: 'Déclarer', urgent: false });
-    try{
-      const [d] = await chargerEncheres();
-      const misees = new Set(d.mises.filter(m => m.equipe === equipe).map(m => m.id));
-      d.encheres.filter(e => e.statut === 'En cours' && misees.has(e.id) && e.equipe !== equipe && !e.egalite.includes(equipe))
-        .forEach(e => l.push({ icone: '💰', titre: 'Enchère dépassée', court: 'Enchère', texte: prenomNom(e.joueur) + ' · ' + e.mise + ' par ' + e.equipe, objet: 'agents', bouton: 'Relancer', urgent: false }));
-    }catch(e){ console.warn(e); }
+    if(estDG()){
+      try{
+        const [d] = await chargerEncheres();
+        const misees = new Set(d.mises.filter(m => m.equipe === equipe).map(m => m.id));
+        d.encheres.filter(e => e.statut === 'En cours' && misees.has(e.id) && e.equipe !== equipe && !e.egalite.includes(equipe))
+          .forEach(e => l.push({ icone: '💰', titre: 'Enchère dépassée', court: 'Enchère', texte: prenomNom(e.joueur) + ' · ' + e.mise + ' par ' + e.equipe, objet: 'agents', bouton: 'Relancer', urgent: false }));
+      }catch(e){ console.warn(e); }
+    }
     return l;
   }
   // Post-it jaune sur le coin de l'écran : affiche les matchs en retard (au lieu du cellulaire).
   function apercuPostit(box){
     if(!box) return;
     const btn = box.closest('.bu-postit');
-    if(!estDG()){
+    if(!peutJouer()){
       if(btn) btn.classList.remove('has-retard');
       box.replaceChildren();
       return;
@@ -2633,7 +2662,7 @@
     cell.classList.toggle('calme', alertes.length > 0 && !alertes.some(a => a.urgent));
     const etiq = cell.querySelector('.bu-etiquette');
     if(etiq) etiq.textContent = alerteCellulaire ? alerteCellulaire.titre + ' · ' + alerteCellulaire.bouton : ETIQUETTES.cellulaire;
-    if(!alertes.length){ box.replaceChildren(el('small', null, estDG() ? heure() : '🔒')); return; }
+    if(!alertes.length){ box.replaceChildren(el('small', null, peutJouer() ? heure() : '🔒')); return; }
     box.replaceChildren(el('span', 'cell-nb', String(alertes.length)), el('span', 'cell-txt', alertes[0].icone + ' ' + alertes[0].court));
   }
 
@@ -2673,9 +2702,22 @@
     const fondCh = el('div', 'mb-fond-chandail'); fondCh.id = 'mbChandail'; fondCh.setAttribute('aria-hidden', 'true');
     blocs.push(fondCh);
 
+    // 0b. Bascule rapide en 1 touche si le DG dépanne temporairement une 2e équipe.
+    const mesCodes = [monEquipe, ...mesRemplacements].filter(Boolean);
+    if(mesCodes.length > 1){
+      const barreR = el('div', 'mb-rempl-barre');
+      mesCodes.forEach(c => {
+        const b = el('button', 'mb-rempl-btn' + (c === equipe ? ' is-actif' : '')); b.type = 'button';
+        b.append(logo(c), el('span', null, nom(c) + (c !== monEquipe ? ' · rempl.' : '')));
+        b.addEventListener('click', () => choisirEquipe(c));
+        barreR.append(b);
+      });
+      blocs.push(barreR);
+    }
+
     // 1. Alerte urgente en tête seulement s'il y a au moins un match en retard (sinon le bouton central du dock suffit).
-    const ret = estDG() ? retards() : [];
-    if(estDG() && ret.length){
+    const ret = peutJouer() ? retards() : [];
+    if(peutJouer() && ret.length){
       const sb = el('button', 'mb-soumettre urgent'); sb.type = 'button';
       const st = el('span');
       st.append(el('b', null, ret.length + ' match' + (ret.length > 1 ? 's' : '') + ' en retard'),
@@ -2703,8 +2745,8 @@
       b.addEventListener('click', () => action(b));
       return b;
     };
-    if(estDG()){ titreNotifs = titre('Notifications'); titreNotifs.hidden = true; notifs.hidden = true; blocs.push(titreNotifs, notifs); }
-    else{ notifs.append(notif('🔒', '#495057', 'Connexion des DG', 'Alignement, transactions, enchères, 2e gardien…', '', () => { location.href = DG; })); blocs.push(notifs); }
+    if(peutJouer()){ titreNotifs = titre('Notifications'); titreNotifs.hidden = true; notifs.hidden = true; blocs.push(titreNotifs, notifs); }
+    else if(!monEquipe && !mesRemplacements.length){ notifs.append(notif('🔒', '#495057', 'Connexion des DG', 'Alignement, transactions, enchères, 2e gardien…', '', () => { location.href = DG; })); blocs.push(notifs); }
 
     // 3. Widgets.
     const widgets = el('div', 'mb-widgets');
@@ -2763,12 +2805,26 @@
       });
       requestAnimationFrame(majAdmin);
       zoneApps.append(titre('Mes outils'), g);
+    }else if(estRemplacant()){
+      const g = el('div', 'mb-apps');
+      g.append(app('i:mon-equipe', 'Mon équipe', '#2f9e44', bt => page(bt, nom(equipe), APP('equipe', { team: slug }))));
+      g.append(app('i:alignement', 'Alignement', '#f85000', bt => page(bt, 'Alignement', DG + avecEquipe('alignement.html'))));
+      const bGar = app('i:gardien', '2e gardien', '#0ca678', bt => page(bt, '2e gardien', DG + avecEquipe('gardien.html')));
+      bGar.dataset.app = 'gardien.html'; pastilles['gardien.html'] = bGar; g.append(bGar);
+      g.append(app('i:ratings', 'Ratings', '#4263eb', bt => page(bt, 'Ratings', DG + 'ratings.html?equipe=' + encodeURIComponent(equipe))));
+      if(estAdmin){
+        const bAdm = app('🛡️', 'Admin', '#c92a2a', bt => page(bt, 'Admin', DG + 'admin.html'));
+        bAdm.dataset.app = 'admin.html'; pastilles['admin.html'] = bAdm; g.append(bAdm);
+        requestAnimationFrame(majAdmin);
+      }
+      zoneApps.append(titre('Mes outils · remplaçant'), g);
     }
     const ligue = el('div', 'mb-apps');
     // Calendrier (avec ses résultats) et Classement sont dans le dock : pas répétés ici.
     [['i:stats', 'Stats', '#4263eb', APP('stats')], ['i:annonces', 'Annonces', '#fa5252', APP('annonces')], ['i:nouvelles', 'Nouvelles', '#339af0', APP('journal', { fil: 'nouvelles' })],
       ['i:echanges', 'Mur des échanges', '#845ef7', APP('transactions')], ['i:gazette', 'Rumeurs', '#8a5a2b', 'journal'],
-      ...(estDG() ? [] : [['i:mon-equipe', 'Mon équipe', '#2f9e44', APP('equipe', { team: slug })], ['i:encheres', 'Enchères', '#2f9e44', APP('encheres')]]),
+      ...(peutJouer() ? [] : [['i:mon-equipe', 'Mon équipe', '#2f9e44', APP('equipe', { team: slug })]]),
+      ...(estDG() ? [] : [['i:encheres', 'Enchères', '#2f9e44', APP('encheres')]]),
       ['i:masse', 'Masse', '#37b24d', APP('masse')], ['i:reglements', 'Règlements', '#a0522d', APP('reglements')], ['i:tv', 'LNHQ TV', '#4263eb', APP('tv')],
     ].forEach(([icone, nomApp, couleur, url]) => ligue.append(app(icone, nomApp, couleur, b => url === 'journal' ? ouvrirZoom('journal', b) : page(b, nomApp, url))));
     zoneApps.append(titre('La ligue'), ligue);
@@ -2789,7 +2845,7 @@
     blocs.push(dock);
 
     // Les alertes : notifications et pastilles des apps.
-    if(estDG()) alertesDG().then(l => {
+    if(peutJouer()) alertesDG().then(l => {
       notifs.replaceChildren(); notifs.classList.add('is-carres');
       // Les matchs en retard sont déjà annoncés par la barre rouge en haut et la pastille du dock.
       const autres = l.filter(a => a.objet !== 'console');
@@ -2797,7 +2853,7 @@
       const compte = {};
       autres.forEach(a => {
         const [p, couleur] = ALERTE_VERS[a.objet] || ['', '#495057'];
-        notifs.append(notifCarre(a.icone, couleur, a.court || a.titre, a.titre, a.texte, b => p ? page(b, a.titre, DG + p) : null, a.urgent));
+        notifs.append(notifCarre(a.icone, couleur, a.court || a.titre, a.titre, a.texte, b => p ? page(b, a.titre, DG + avecEquipe(p)) : null, a.urgent));
         compte[p] = (compte[p] || 0) + 1;
       });
       Object.entries(compte).forEach(([p, n]) => pastilles[p] && pastilles[p].pastille(n));
@@ -3382,7 +3438,7 @@
     if(type === 'cellulaire'){
       // Ouvre directement la page correspondant à la notification affichée sur le cellulaire (2e gardien, offre, enchère).
       if(alerteCellulaire){
-        if(alerteCellulaire.objet === 'postit') return ['2e gardien', DG + 'gardien.html'];
+        if(alerteCellulaire.objet === 'postit') return ['2e gardien', DG + avecEquipe('gardien.html')];
         if(alerteCellulaire.objet === 'ordinateur') return ['Transactions', DG + 'transactions.html'];
         if(alerteCellulaire.objet === 'agents') return ['Enchères', estDG() ? DG + 'encheres.html' : ECRAN('encheres')];
       }
@@ -3392,13 +3448,13 @@
       resultats: ['Résultats', ECRAN('resultats', { equipe })],
       meneurs: ['Stats des joueurs', ECRAN('stats')],
       calendrier: ['Calendrier', PAPIER('calendrier')],
-      cartable: estDG() ? ['Alignement', DG + 'alignement.html'] : ['Alignement', PAPIER('equipe', { team: slug(equipe), vue: 'alignement' })],
+      cartable: peutJouer() ? ['Alignement', DG + avecEquipe('alignement.html')] : ['Alignement', PAPIER('equipe', { team: slug(equipe), vue: 'alignement' })],
       effectif: ['Masse salariale', PAPIER('masse')],
       reglements: ['Règlements', PAPIER('reglements')],
       console: feuilleMatch(),
-      retards: estDG() ? feuilleMatch() : null,
-      enveloppe: estDG() ? feuilleMatch() : null,
-      postit: ['2e gardien', DG + 'gardien.html'],
+      retards: peutJouer() ? feuilleMatch() : null,
+      enveloppe: peutJouer() ? feuilleMatch() : null,
+      postit: ['2e gardien', DG + avecEquipe('gardien.html')],
     })[type] || null;
   }
   // Un match du calendrier : joué → sa fiche (score, stats, photo) ; à venir → le rapport de dépistage complet.
@@ -3456,7 +3512,7 @@
     // Pages DG (dg.lnhq.ca) sans être connecté : ouvertes dans l'onglet, pas dans le panneau — la
     // connexion Discord refuse de s'afficher dans un cadre. Le bouton Retour ramène au bureau.
     // En mode DG (déjà connecté), elles s'ouvrent dans le panneau comme les autres.
-    if(page && page[1].startsWith(DG) && !estDG()){ location.href = page[1]; return; }
+    if(page && page[1].startsWith(DG) && !peutJouer() && !monEquipe){ location.href = page[1]; return; }
     generationZoom++;
     // Bouton « retour » du téléphone (ou du navigateur) : il ferme le panneau au lieu de quitter le site.
     if(!zoomActuel && !(history.state && history.state.bureauZoom)) history.pushState({ bureauZoom: true }, '');
@@ -3751,7 +3807,10 @@
       // apparaît dans l'ordinateur et dans les apps du téléphone.
       if(m && m.ok && m.annonces) ajouterAdmin();
       const code = String((m && m.ok && m.code) || '').toUpperCase();
-      return EQUIPES.has(code) ? code : '';
+      mesRemplacements = (m && m.ok && Array.isArray(m.remplacements))
+        ? m.remplacements.map(c => String(c || '').toUpperCase()).filter(c => EQUIPES.has(c) && c !== code)
+        : [];
+      return EQUIPES.has(code) ? code : (mesRemplacements[0] || '');
     }catch(e){ return ''; }
   }
   Promise.all([charger(), equipeConnectee()]).then(([, codeDG]) => {

@@ -130,6 +130,10 @@ html.app-dg main .adm-tri select, .adm-tri select{ min-height:36px; height:36px;
 .adm-tuile:hover .adm-chev{ color:var(--accent); opacity:1; }
 .adm-tuile.is-vedette{ border-color:var(--accent); background:var(--accent-soft); }
 .adm-rappel{ display:block; padding:10px 12px; border-radius:8px; background:rgba(88,101,242,0.14); color:#8C96FF; font-size:14px; font-weight:600; text-decoration:none; }
+.adm-puce.is-rempl{ background:rgba(248,80,0,0.18); color:#ff9248; border:1px solid rgba(248,80,0,0.4); }
+.adm-rempl-form{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; }
+.adm-rempl-form select{ flex:1 1 180px; min-width:0; height:38px; padding:0 10px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:inherit; font-size:14px; }
+.adm-rempl-form select:focus{ border-color:var(--accent); outline:none; }
 
 @media (max-width:760px){
   .adm-compteurs{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }

@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://lnhq.ca/site.css?v=8">
 <link rel="stylesheet" href="gardien.css?v=2">
 <script src="https://lnhq.ca/gardiens-donnees.js" defer></script>
-<script src="gardien.js?v=2" defer></script>
+<script src="gardien.js?v=3" defer></script>
 <link rel="stylesheet" href="https://lnhq.ca/app-theme.css?v=2">
 <link rel="stylesheet" href="app-dg.css?v=3">
 </head>
@@ -46,11 +46,11 @@
       choisir un match de cette période (choix définitif).
     </p>
     <div class="gar-admin" id="blocAdmin" hidden>
-      <label class="gar-case">
+      <label class="gar-case" id="caseAdmin" hidden>
         <input type="checkbox" id="modeAdmin">
         <span><b>Mode admin</b> : corriger le 2e gardien de n'importe quelle équipe, même une période verrouillée</span>
       </label>
-      <select id="equipe" aria-label="Équipe à corriger" hidden></select>
+      <select id="equipe" aria-label="Équipe" hidden></select>
     </div>
     <p id="message" class="gar-message" role="status" hidden></p>
     <div id="periodes"></div>

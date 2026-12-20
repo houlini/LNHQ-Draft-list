@@ -321,55 +321,74 @@
   async function demarrer(){
     const r = await api('/api/moi');
     const sienne = r.ok ? codeDe(r.equipe) : '';
-    if(!r.ok || (!sienne && !r.annonces)){
+    const rempl = (r.ok && Array.isArray(r.remplacements))
+      ? r.remplacements.map(c => String(c || '').toUpperCase()).filter(c => EQUIPES[c] && c !== sienne)
+      : [];
+    const mesCodes = [sienne, ...rempl].filter(Boolean);
+    if(!r.ok || (!mesCodes.length && !r.annonces)){
       $('qui').textContent = '';
       $('refusTexte').textContent = !r.ok ? (ERREURS[r.erreur] || 'Accès impossible pour le moment.') : ERREURS.equipe;
       $('refus').hidden = false;
       return;
     }
-    moi = { code: sienne, admin: r.annonces === true };
-    $('qui').textContent = 'Alignement' + (sienne ? ' de ' + r.equipe : '') + (moi.admin ? ' · admin' : '');
+    moi = { code: sienne, codes: mesCodes, admin: r.annonces === true };
+    const majTitre = c => {
+      const nomEq = EQUIPES[c] ? EQUIPES[c][0] : '';
+      const estRempl = c && c !== sienne && mesCodes.includes(c);
+      $('qui').textContent = 'Alignement' + (nomEq ? ' de ' + nomEq : '') + (estRempl ? ' · remplaçant' : '') + (moi.admin ? ' · admin' : '');
+    };
+    const demandee = (new URLSearchParams(location.search).get('equipe') || '').toUpperCase();
     $('barre').hidden = false;
-    // Par défaut : son équipe seulement. Admin : la case « Mode admin » débloque le choix
-    // d'une autre équipe (cochée d'office pour un admin sans équipe, ou si le lien de la page
-    // Équipe demande une autre équipe : ?equipe=MTL).
-    let depart = sienne;
+    let depart = mesCodes.includes(demandee) ? demandee : (mesCodes[0] || '');
+    const sel = $('equipe'), caseAdmin = $('modeAdmin');
+    const peuplerSelect = modeAdm => {
+      if(modeAdm){
+        sel.replaceChildren(...Object.keys(EQUIPES).sort((a, b) => EQUIPES[a][0].localeCompare(EQUIPES[b][0], 'fr')).map(c => {
+          const o = document.createElement('option'); o.value = c; o.textContent = EQUIPES[c][0]; return o;
+        }));
+      }else if(mesCodes.length > 1){
+        sel.replaceChildren(...mesCodes.map(c => {
+          const o = document.createElement('option'); o.value = c;
+          o.textContent = EQUIPES[c][0] + (c !== sienne ? ' (remplaçant)' : '');
+          return o;
+        }));
+      }
+      sel.hidden = !modeAdm && mesCodes.length <= 1;
+    };
+    const aller = async c => {
+      if(c === code) return true;
+      if(modifie() && !confirm('Tes changements non enregistrés seront perdus. Continuer ?')) return false;
+      await chargerEquipe(c);
+      majTitre(c);
+      return true;
+    };
     if(moi.admin){
-      const demande = (new URLSearchParams(location.search).get('equipe') || '').toUpperCase();
-      const sel = $('equipe'), caseAdmin = $('modeAdmin');
-      sel.replaceChildren(...Object.keys(EQUIPES).sort((a, b) => EQUIPES[a][0].localeCompare(EQUIPES[b][0], 'fr')).map(c => {
-        const o = document.createElement('option'); o.value = c; o.textContent = EQUIPES[c][0]; return o;
-      }));
-      if(EQUIPES[demande] && demande !== sienne) depart = demande;
+      if(EQUIPES[demandee] && !mesCodes.includes(demandee)) depart = demandee;
       if(!depart) depart = 'ANA';
-      caseAdmin.checked = !sienne || depart !== sienne || new URLSearchParams(location.search).has('admin');
-      caseAdmin.disabled = !sienne;
-      sel.value = depart;
-      sel.hidden = !caseAdmin.checked;
+      caseAdmin.checked = !mesCodes.length || !mesCodes.includes(depart) || new URLSearchParams(location.search).has('admin');
+      caseAdmin.disabled = !mesCodes.length;
       $('blocAdmin').hidden = false;
-      const aller = c => {
-        if(c === code) return true;
-        if(modifie() && !confirm('Tes changements non enregistrés seront perdus. Continuer ?')) return false;
-        chargerEquipe(c);
-        return true;
-      };
-      sel.addEventListener('change', () => { if(!aller(sel.value)) sel.value = code; });
-      caseAdmin.addEventListener('change', () => {
-        // Mode admin retiré : retour à sa propre équipe.
-        if(!caseAdmin.checked && !aller(sienne)){ caseAdmin.checked = true; return; }
-        sel.hidden = !caseAdmin.checked;
+      peuplerSelect(caseAdmin.checked);
+      sel.value = depart;
+      caseAdmin.addEventListener('change', async () => {
+        if(!caseAdmin.checked && !mesCodes.includes(code) && !(await aller(mesCodes[0]))){ caseAdmin.checked = true; return; }
+        peuplerSelect(caseAdmin.checked);
         sel.value = code;
       });
+    }else if(mesCodes.length > 1){
+      peuplerSelect(false);
+      sel.value = depart;
     }
-    const demandee = (new URLSearchParams(location.search).get('equipe') || '').toUpperCase();
+    sel.addEventListener('change', async () => { if(!(await aller(sel.value))) sel.value = code; });
     $('enregistrer').addEventListener('click', enregistrer);
     $('annuler').addEventListener('click', () => chargerEquipe(code));
     $('auto').addEventListener('click', automatique);
     window.addEventListener('beforeunload', ev => { if(modifie()){ ev.preventDefault(); ev.returnValue = ''; } });
     await chargerEquipe(depart);
-    // Arrivé par le lien d'une autre équipe sans être admin : on le dit.
-    if(!moi.admin && EQUIPES[demandee] && demandee !== sienne){
-      afficher(`Tu peux seulement modifier l’alignement de ton équipe (${r.equipe}).`, true);
+    majTitre(depart);
+    // Arrivé par le lien d'une autre équipe sans y avoir droit : on le dit.
+    if(!moi.admin && EQUIPES[demandee] && !mesCodes.includes(demandee)){
+      afficher(`Tu peux seulement modifier l’alignement de ton équipe (${mesCodes.map(c => EQUIPES[c][0]).join(' / ')}).`, true);
     }
   }
 

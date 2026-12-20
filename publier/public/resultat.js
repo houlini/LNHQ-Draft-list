@@ -72,15 +72,40 @@
     d.setDate(d.getDate() + (7 - d.getDay()) % 7);
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
-  // Mode admin : liste filtrée sur une équipe (vide = toutes).
+  const nomDe = c => Object.keys(CODES).find(n => CODES[n] === c) || c;
+
+  function remplirChoixEquipes(){
+    const tous = modeAdmin();
+    const multi = !tous && moi.codes.length > 1;
+    const sel = $('filtreEquipe');
+    const precedent = sel.value;
+    if(tous){
+      const toutes = el('option', null, 'Toutes les équipes'); toutes.value = '';
+      sel.replaceChildren(toutes, ...Object.keys(CODES).sort((a, b) => a.localeCompare(b, 'fr')).map(n => {
+        const o = el('option', null, n); o.value = CODES[n]; return o;
+      }));
+    }else if(multi){
+      const toutes = el('option', null, 'Mes équipes (toutes)'); toutes.value = '';
+      sel.replaceChildren(toutes, ...moi.codes.map(c => {
+        const o = el('option', null, nomDe(c) + (c !== moi.code ? ' (remplaçant)' : ''));
+        o.value = c; return o;
+      }));
+    }
+    if([...sel.options].some(o => o.value === precedent)) sel.value = precedent;
+    $('blocEquipe').hidden = !tous && !multi;
+  }
+
+  // Mode admin : liste filtrée sur une équipe (vide = toutes). Remplaçant : ses 2 équipes.
   function remplirMatchs(){
     const limite = finSemaine();
     const tous = modeAdmin();
-    $('blocEquipe').hidden = !tous;
-    const equipe = tous && $('filtreEquipe').value;
+    const multi = !tous && moi.codes.length > 1;
+    $('blocEquipe').hidden = !tous && !multi;
+    const equipe = (tous || multi) && $('filtreEquipe').value;
     const deLEquipe = (m, c) => m.codeVisiteur === c || m.codeDomicile === c;
+    const deMesEquipes = m => equipe ? deLEquipe(m, equipe) : moi.codes.some(c => deLEquipe(m, c));
     const liste = matchs.filter(m => m.date <= limite
-      && (tous ? !equipe || deLEquipe(m, equipe) : deLEquipe(m, moi.code) && !resultats[m.num]))
+      && (tous ? !equipe || deLEquipe(m, equipe) : deMesEquipes(m) && !resultats[m.num]))
       .sort((a, b) => b.date.localeCompare(a.date) || Number(b.num) - Number(a.num));
     const choix = [el('option', null, liste.length ? 'Choisis le match…' : 'Aucun match à soumettre pour l’instant')];
     choix[0].value = '';
@@ -299,14 +324,19 @@
   async function demarrer(){
     const r = await api('/api/moi');
     const code = r.ok ? (CODES[r.equipe] || '') : '';
-    if(!r.ok || (!code && !r.annonces)){
+    const rempl = (r.ok && Array.isArray(r.remplacements))
+      ? r.remplacements.map(c => String(c || '').toUpperCase()).filter(c => Object.values(CODES).includes(c) && c !== code)
+      : [];
+    const mesCodes = [code, ...rempl].filter(Boolean);
+    if(!r.ok || (!mesCodes.length && !r.annonces)){
       $('qui').textContent = '';
       $('refusTexte').textContent = !r.ok ? (ERREURS[r.erreur] || 'Accès impossible pour le moment.') : ERREURS.equipe;
       $('refus').hidden = false;
       return;
     }
-    moi = { equipe: r.equipe, code, admin: r.annonces === true };
-    $('qui').textContent = code ? 'Résultats de ' + r.equipe + (moi.admin ? ' · admin' : '') : 'Admin de la ligue';
+    moi = { equipe: r.equipe, code, remplacements: rempl, codes: mesCodes, admin: r.annonces === true };
+    const etiquettes = mesCodes.map(c => nomDe(c) + (c !== code ? ' (remplaçant)' : ''));
+    $('qui').textContent = etiquettes.length ? 'Résultats · ' + etiquettes.join(' / ') + (moi.admin ? ' · admin' : '') : 'Admin de la ligue';
     try{
       [matchs, resultats] = await Promise.all([G.chargerCalendrier(), R.chargerResultats()]);
     }catch(e){
@@ -317,22 +347,14 @@
     // Admin sans équipe (compte « Ligue ») : seulement le mode admin. Lien de la page Admin
     // (?admin=1) : mode admin coché d'office, pour corriger un résultat.
     $('blocAdmin').hidden = !moi.admin;
-    $('modeAdmin').checked = moi.admin && (!code || new URLSearchParams(location.search).has('admin'));
-    $('modeAdmin').disabled = moi.admin && !code;
-    $('modeAdmin').addEventListener('change', () => { remplirMatchs(); choisirMatch(); });
-    if(moi.admin){
-      const toutes = el('option', null, 'Toutes les équipes');
-      toutes.value = '';
-      $('filtreEquipe').replaceChildren(toutes, ...Object.keys(CODES).sort((a, b) => a.localeCompare(b, 'fr')).map(n => {
-        const o = el('option', null, n);
-        o.value = CODES[n];
-        return o;
-      }));
-      // ?equipe=CODE : filtre choisi d'office.
-      const demandee = (params.get('equipe') || '').toUpperCase();
-      if(Object.values(CODES).includes(demandee)) $('filtreEquipe').value = demandee;
-      $('filtreEquipe').addEventListener('change', () => { remplirMatchs(); choisirMatch(); });
-    }
+    $('modeAdmin').checked = moi.admin && (!mesCodes.length || new URLSearchParams(location.search).has('admin'));
+    $('modeAdmin').disabled = moi.admin && !mesCodes.length;
+    $('modeAdmin').addEventListener('change', () => { remplirChoixEquipes(); remplirMatchs(); choisirMatch(); });
+    remplirChoixEquipes();
+    // ?equipe=CODE : filtre choisi d'office s'il fait partie des options visibles.
+    const demandee = (params.get('equipe') || '').toUpperCase();
+    if([...$('filtreEquipe').options].some(o => o.value === demandee)) $('filtreEquipe').value = demandee;
+    $('filtreEquipe').addEventListener('change', () => { remplirMatchs(); choisirMatch(); });
     remplirMatchs();
     $('formulaire').hidden = false;
     $('match').addEventListener('change', choisirMatch);

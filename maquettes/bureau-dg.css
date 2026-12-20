@@ -1705,6 +1705,30 @@ html:has(.bu-scene[hidden]) body, html:has(.bu-scene[hidden]) .app{
 }
 .ce-toast.is-visible{ transform:translate(-50%, 0); }
 
+/* Bascule rapide 1-clic entre l'équipe principale et l'équipe dépannée (remplaçant temporaire) */
+.mb-rempl-barre{
+  position:relative; z-index:2; display:flex; gap:6px; padding:4px; border-radius:14px;
+  background:rgba(18,24,33,0.88); border:1px solid rgba(248,80,0,0.34);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+}
+.mb-rempl-btn{
+  flex:1; min-width:0; min-height:36px; padding:0 10px; border:0; border-radius:10px; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  background:transparent; color:rgba(241,243,245,0.78); font:600 12.5px/1.1 'Saira', system-ui, sans-serif;
+}
+.mb-rempl-btn img{ width:20px; height:20px; object-fit:contain; flex:none; }
+.mb-rempl-btn span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mb-rempl-btn.is-actif{ background:#f85000; color:#fff; font-weight:700; box-shadow:0 3px 10px rgba(248,80,0,0.4); }
+.ce-bande.has-rempl{ opacity:0.88 !important; }
+.ce-rempl-barre{ display:inline-flex; gap:4px; align-items:center; padding-left:4px; border-left:1px solid rgba(255,255,255,0.16); }
+.ce-rempl-btn{
+  display:inline-flex; align-items:center; gap:5px; min-height:26px; padding:0 9px; border-radius:8px; border:1px solid rgba(255,255,255,0.14);
+  background:rgba(255,255,255,0.06); color:#dee2e6; font:600 12px/1 'Saira', system-ui, sans-serif; cursor:pointer;
+}
+.ce-rempl-btn img{ width:17px; height:17px; object-fit:contain; }
+.ce-rempl-btn.is-actif{ background:#f85000; border-color:#f85000; color:#fff; }
+@media (max-width:899px){ .ce-rempl-barre{ display:none; } }
+
 @media (max-width:600px){
   .ce-theme{ margin-left:0; }
   .ce-bande .ce-seg{ flex:1 1 auto; }

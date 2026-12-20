@@ -143,6 +143,10 @@ export default {
       if (env.LECTURES && ctx && ctx.waitUntil) ctx.waitUntil(env.LECTURES.delete('admin:resume').catch(() => {}));
       return appelerScript(env, 'supprimerAcces', courriel, await request.text());
     }
+    if (url.pathname === '/api/admin/remplacant' && request.method === 'POST') {
+      if (env.LECTURES && ctx && ctx.waitUntil) ctx.waitUntil(env.LECTURES.delete('admin:resume').catch(() => {}));
+      return appelerScript(env, 'ajouterRemplacant', courriel, await request.text());
+    }
     if (url.pathname === '/api/article' && request.method === 'GET') {
       return appelerScript(env, 'lire', courriel, JSON.stringify({ id: url.searchParams.get('id') || '' }));
     }
