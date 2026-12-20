@@ -205,7 +205,9 @@
     m.hidden = false;
     if(!r.ok){
       m.className = 'adm-etat is-erreur';
-      m.textContent = r.erreur === 'deja' ? `Ce DG a déjà accès à ${equipe}.` : 'Impossible d’assigner le remplaçant. Réessaie.';
+      m.textContent = r.erreur === 'deja' ? `Ce DG a déjà accès à ${equipe}.`
+        : r.erreur === 'action' ? 'Google Apps Script n’a pas encore la nouvelle version déployée (dans Apps Script : Déployer → Gérer les déploiements → ✎ Modifier → Nouvelle version → Déployer).'
+        : `Impossible d’assigner le remplaçant (${r.erreur || 'erreur'}). Réessaie.`;
       return;
     }
     m.className = 'adm-etat is-ok';
