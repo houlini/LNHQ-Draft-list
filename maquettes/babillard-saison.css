@@ -473,8 +473,7 @@ a.bbsa-eq-lien:hover .bbsa-fm-nom{ text-decoration:underline; }
 .bb-grand.bbsa-cl{ max-width:1180px; }
 .bbsa-cl-vues{ display:flex; justify-content:center; flex-wrap:wrap; gap:6px 20px; margin:0 0 22px; }
 .bbsa-cl-vues button[aria-pressed="true"]{ color:#1d1d1d; background:linear-gradient(transparent 55%, rgba(255,226,0,.6) 55% 92%, transparent 92%); }
-.bbsa-cl-grille{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap:28px 40px; align-items:start; }
-.bbsa-cl-grille.une{ grid-template-columns:minmax(0, 720px); justify-content:center; }
+.bbsa-cl-grille{ display:grid; grid-template-columns:minmax(0, 1fr); gap:34px; }
 .bbsa-cl-col{ display:flex; flex-direction:column; gap:22px; min-width:0; }
 .bbsa-cl-carte{ min-width:0; }
 .bbsa-cl-conf{ margin:0; padding-bottom:6px; border-bottom:3px double #2a2622; font:400 19px var(--machine); letter-spacing:.14em; text-transform:uppercase; text-align:center; color:#1f1b18; }
@@ -518,8 +517,16 @@ a.bbsa-eq-lien:hover .bbsa-fm-nom{ text-decoration:underline; }
   .bbsa-cl .bbsa-cl-table tbody .bbsa-cl-pts{ font-size:15px; }
   .bbsa-cl-eq .bbsa-eq-lien{ gap:7px; }
   .bbsa-cl-eq img{ width:22px; height:22px; }
-  .bbsa-cl .bbsa-cl-table .bbsa-cl-cache-mobile{ display:none; }
   .bbsa-cl-vues button{ font-size:17px; }
+}
+
+/* Fenêtre étroite : les stats défilent de côté, le rang et l'équipe restent figés (fond opaque, --cl-fige selon le thème). */
+@media (max-width:1000px){
+  .bbsa-cl .bbsa-cl-table :is(th, td).bbsa-cl-rang{ position:sticky; left:0; z-index:2; width:28px; min-width:28px; max-width:28px; padding-inline:0; box-sizing:border-box; border-radius:0; background-color:var(--cl-fige, #f4ecdb); }
+  .bbsa-cl .bbsa-cl-table :is(th, td).bbsa-cl-eq{ position:sticky; left:28px; z-index:2; width:auto; background-color:var(--cl-fige, #f4ecdb); box-shadow:3px 0 4px -2px rgba(0,0,0,.3); }
+  .theme-app .bbsa-cl{ --cl-fige:var(--app-carte); }
+  .bbsa-cl .bbsa-cl-table tr.tete :is(.bbsa-cl-rang, .bbsa-cl-eq){ background:linear-gradient(rgba(255,226,0,.3), rgba(255,226,0,.3)), var(--cl-fige, #f4ecdb); }
+  .theme-app .bbsa-cl .bbsa-cl-table tr.tete :is(.bbsa-cl-rang, .bbsa-cl-eq){ background:linear-gradient(var(--app-accent-doux), var(--app-accent-doux)), var(--cl-fige); }
 }
 
 @media (prefers-reduced-motion: reduce){

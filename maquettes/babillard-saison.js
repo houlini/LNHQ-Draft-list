@@ -1149,9 +1149,16 @@
      (?vue=… pour un lien partagé, sinon la dernière utilisée : localStorage).
      ========================================================================= */
   const VUES_CL = [['division', 'Division'], ['conference', 'Conférence'], ['ligue', 'Ligue']];
-  const COLS_CL = [['#', 'rang', 'Rang'], ['Équipe', 'eq', ''], ['PJ', '', 'Parties jouées'], ['V', '', 'Victoires'], ['D', '', 'Défaites'],
-    ['DP', '', 'Défaites en prolongation ou en tirs de barrage'], ['PTS', 'pts', 'Points'], ['BP', 'cache-mobile', 'Buts pour'],
-    ['BC', 'cache-mobile', 'Buts contre'], ['DIFF', '', 'Différentiel']];
+  // Mêmes colonnes que le classement de la LNH (sans les fiches à domicile et à l'étranger).
+  const fiche3 = l => l.join('-');
+  const pctCl = v => v == null ? '–' : v.toFixed(3).replace(/^0/, '');
+  const COLS_CL = [['#', 'rang', 'Rang'], ['Équipe', 'eq', ''], ['PJ', '', 'Parties jouées', e => e.pj], ['V', '', 'Victoires', e => e.v], ['D', '', 'Défaites', e => e.d],
+    ['DP', '', 'Défaites en prolongation ou en tirs de barrage', e => e.dp], ['PTS', 'pts', 'Points', e => e.pts],
+    ['P%', '', 'Pourcentage des points possibles', e => pctCl(e.pct)], ['VR', '', 'Victoires en temps réglementaire', e => e.vr],
+    ['VRP', '', 'Victoires en temps réglementaire ou en prolongation (sans les tirs de barrage)', e => e.vrp],
+    ['BP', '', 'Buts pour', e => e.bp], ['BC', '', 'Buts contre', e => e.bc],
+    ['DIFF', 'diff', 'Différentiel', e => (e.diff > 0 ? '+' : '') + e.diff], ['TB', '', 'Tirs de barrage (victoires-défaites)', e => fiche3([e.tbv, e.tbd])],
+    ['10 D', '', '10 derniers matchs (V-D-DP)', e => fiche3(e.dix)], ['SÉR', '', 'Série en cours', e => e.serie || '–']];
   function tableCl(titre, niveau, lignes){
     const sec = el('section', 'bbsa-cl-carte');
     if(titre) sec.append(el(niveau, 'bbsa-cl-titre', titre));
@@ -1171,9 +1178,9 @@
       const a = aEquipe(e.code, logo(e.code), el('span', 'bbsa-long', nomEq(e.code)), el('span', 'bbsa-court', e.code));
       a.title = nomEq(e.code);
       const td = el('td', 'bbsa-cl-eq'); td.append(a);
-      const diff = el('td', 'bbsa-cl-diff' + (e.diff > 0 ? ' pos' : e.diff < 0 ? ' neg' : ''), (e.diff > 0 ? '+' : '') + e.diff);
-      l.append(el('td', 'bbsa-cl-rang', String(i + 1)), td, el('td', null, e.pj), el('td', null, e.v), el('td', null, e.d), el('td', null, e.dp),
-        el('td', 'bbsa-cl-pts', e.pts), el('td', 'bbsa-cl-cache-mobile', e.bp), el('td', 'bbsa-cl-cache-mobile', e.bc), diff);
+      l.append(el('td', 'bbsa-cl-rang', String(i + 1)), td);
+      COLS_CL.slice(2).forEach(([, cls, , valeur]) => l.append(el('td',
+        cls ? 'bbsa-cl-' + cls + (cls === 'diff' ? (e.diff > 0 ? ' pos' : e.diff < 0 ? ' neg' : '') : '') : null, String(valeur(e)))));
       tbody.append(l);
     });
     t.append(thead, tbody);
@@ -1208,17 +1215,18 @@
     })));
     const grille = el('div', 'bbsa-cl-grille');
     const note = el('p', 'bbsa-cl-note', 'PJ parties jouées · V victoires · D défaites · DP défaites en prolongation ou en tirs de barrage · '
-      + 'PTS points · BP buts pour · BC buts contre. Victoire = 2 points, DP = 1 point. '
-      + 'Égalité : victoires, puis différentiel, puis buts pour. Les résultats viennent des photos de fin de match soumises par les DGs.');
+      + 'PTS points · P% pourcentage des points · VR victoires en réglementaire · VRP victoires en réglementaire ou en prolongation · '
+      + 'BP buts pour · BC buts contre · TB tirs de barrage · 10 D dix derniers matchs · SÉR série en cours. Victoire = 2 points, DP = 1 point. '
+      + 'Égalité (règles de la LNH) : moins de matchs joués, VR, VRP, victoires, points dans les matchs entre les équipes à égalité, différentiel, puis buts pour. '
+      + 'Les résultats viennent des photos de fin de match soumises par les DGs.');
     g.append(vues, grille, note, B.postits([['Stats d’équipe →', lien('stats-equipes')], ['Résultats →', lien('resultats')], ['Calendrier →', lien('calendrier')]]));
 
     const classer = codes => R.classement(res, codes);
     function afficher(){
       garderFocus(g, () => {
         vues.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cle === 'vue-' + vue)));
-        grille.classList.toggle('une', vue === 'ligue');
         if(vue === 'ligue'){ grille.replaceChildren(tableCl('', 'h3', classer(B.CODES))); return; }
-        // Est à gauche, Ouest à droite ; par division, chaque conférence a ses deux tableaux.
+        // Un tableau par ligne (toutes les stats) : l'Est, puis l'Ouest.
         grille.replaceChildren(...R.CONFERENCES.map(conf => {
           const col = el('div', 'bbsa-cl-col');
           if(vue === 'conference') col.append(tableCl(conf.nom, 'h3', classer(conf.divisions.flatMap(d => d.equipes))));

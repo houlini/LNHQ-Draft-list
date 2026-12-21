@@ -67,25 +67,74 @@
   }
 
   // Classement (règles de la LNH) : victoire = 2 pts, défaite en prolongation ou
-  // aux tirs de barrage = 1 pt. Égalités : points, victoires, différentiel, buts pour.
+  // aux tirs de barrage = 1 pt. Bris d'égalité officiels, dans l'ordre :
+  // 1. moins de matchs joués (meilleur %) ; 2. victoires en réglementaire (vr) ; 3. victoires en
+  // réglementaire ou en prolongation (vrp) ; 4. victoires ; 5. points dans les matchs entre les équipes
+  // à égalité ; 6. différentiel ; 7. buts pour. (https://www.nhl.com/info/standings-info/tie-breaking-procedure)
+  // Le score final compte déjà un seul but pour une victoire en tirs de barrage, comme dans la LNH.
   function classement(resultats, codes){
-    const t = {};
-    (codes || []).forEach(c => { t[c] = { code: c, pj: 0, v: 0, d: 0, dp: 0, pts: 0, bp: 0, bc: 0 }; });
-    Object.values(resultats).forEach(r => {
+    const t = {}, joues = Object.values(resultats).slice().sort(ordreJoue);
+    const vide = c => ({ code: c, pj: 0, v: 0, d: 0, dp: 0, pts: 0, bp: 0, bc: 0, vr: 0, vrp: 0, tbv: 0, tbd: 0, suite: [] });
+    (codes || []).forEach(c => { t[c] = vide(c); });
+    joues.forEach(r => {
       [[r.visiteur, r.butsV, r.butsD], [r.domicile, r.butsD, r.butsV]].forEach(([c, pour, contre]) => {
         // Liste d'équipes donnée (une division, une conférence) : les autres sont ignorées.
         if(!c || (codes && !t[c])) return;
-        const e = t[c] || (t[c] = { code: c, pj: 0, v: 0, d: 0, dp: 0, pts: 0, bp: 0, bc: 0 });
+        const e = t[c] || (t[c] = vide(c));
         e.pj++; e.bp += pour; e.bc += contre;
-        if(pour > contre){ e.v++; e.pts += 2; }
-        else if(r.fin){ e.dp++; e.pts += 1; }
-        else e.d++;
+        if(pour > contre){
+          e.v++; e.pts += 2; e.suite.push('V');
+          if(!r.fin) e.vr++;
+          if(r.fin !== 'TB') e.vrp++; else e.tbv++;
+        }
+        else if(r.fin){ e.dp++; e.pts += 1; e.suite.push('DP'); if(r.fin === 'TB') e.tbd++; }
+        else{ e.d++; e.suite.push('D'); }
       });
     });
-    return Object.values(t).map(e => Object.assign(e, { diff: e.bp - e.bc }))
-      .sort((a, b) => b.pts - a.pts || b.v - a.v || b.diff - a.diff || b.bp - a.bp || a.code.localeCompare(b.code));
+    const liste = Object.values(t).map(({ suite, ...e }) => {
+      const dix = suite.slice(-10), nb = x => dix.filter(y => y === x).length, dernier = suite[suite.length - 1];
+      let n = 0; while(n < suite.length && suite[suite.length - 1 - n] === dernier) n++;
+      return Object.assign(e, { diff: e.bp - e.bc, pct: e.pj ? e.pts / (2 * e.pj) : null,
+        dix: [nb('V'), nb('D'), nb('DP')], serie: n ? dernier + n : '' });
+    });
+    // Critères 1 à 4, puis les groupes encore à égalité sont départagés par leurs matchs entre eux.
+    const avant = (a, b) => b.pts - a.pts || a.pj - b.pj || b.vr - a.vr || b.vrp - a.vrp || b.v - a.v;
+    const apres = (a, b) => b.diff - a.diff || b.bp - a.bp || a.code.localeCompare(b.code);
+    liste.sort(avant);
+    const ordre = [];
+    for(let i = 0; i < liste.length;){
+      let j = i + 1; while(j < liste.length && avant(liste[i], liste[j]) === 0) j++;
+      const groupe = liste.slice(i, j), entre = groupe.length > 1 && groupe[0].pj ? pctEntre(joues, groupe.map(e => e.code)) : null;
+      ordre.push(...groupe.sort((a, b) => (entre ? entre[b.code] - entre[a.code] : 0) || apres(a, b)));
+      i = j;
+    }
+    return ordre;
   }
 
+  // Ordre où les matchs ont été joués : heure de soumission, puis date au calendrier, puis numéro.
+  const ordreJoue = (a, b) => (a.soumisLe || '').localeCompare(b.soumisLe || '') || (a.date || '').localeCompare(b.date || '') || Number(a.match) - Number(b.match);
+
+  // % des points obtenus dans les matchs entre les équipes à égalité. Nombre impair de matchs entre deux
+  // équipes : le premier match dans la ville qui en a reçu un de plus est exclu (règle de la LNH).
+  // null si une des équipes n'a aucun match qui compte : le critère est alors sauté.
+  function pctEntre(joues, codes){
+    const pts = {}, pj = {};
+    codes.forEach(c => { pts[c] = 0; pj[c] = 0; });
+    codes.forEach((a, i) => codes.slice(i + 1).forEach(b => {
+      let duels = joues.filter(r => (r.visiteur === a && r.domicile === b) || (r.visiteur === b && r.domicile === a));
+      if(duels.length % 2){
+        const chezA = duels.filter(r => r.domicile === a).length, ville = chezA * 2 > duels.length ? a : b;
+        const exclu = duels.find(r => r.domicile === ville);
+        duels = duels.filter(r => r !== exclu);
+      }
+      duels.forEach(r => {
+        const gagnant = r.butsV > r.butsD ? r.visiteur : r.domicile, perdant = gagnant === a ? b : a;
+        pj[a]++; pj[b]++; pts[gagnant] += 2; if(r.fin) pts[perdant] += 1;
+      });
+    }));
+    if(codes.some(c => !pj[c])) return null;
+    return Object.fromEntries(codes.map(c => [c, pts[c] / (2 * pj[c])]));
+  }
   // Stats d'équipe tirées des écrans de fin de match : totaux, puis moyennes et pourcentages.
   const nombre = v => { const n = parseFloat(String(v || '').replace(',', '.')); return isNaN(n) ? null : n; };
   const secondes = v => { const m = /^(\d+):(\d{2})$/.exec(String(v || '').trim()); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
