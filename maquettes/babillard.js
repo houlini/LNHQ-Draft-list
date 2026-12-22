@@ -715,7 +715,7 @@
   }
   // Alt + flèche : se tasser vers l'objet voisin.
   document.addEventListener('keydown', e => {
-    if(!e.altKey || $('zoom').hidden || fleches.hidden) return;
+    if(!e.altKey || $('zoom').hidden || fleches.hidden || fen.open) return;
     const d = DIRS.find(x => x[2] === e.key);
     const a = d && fleches.querySelector('.is-' + d[0]);
     if(a && !a.hidden){ e.preventDefault(); glisse = d[0]; a.click(); }
@@ -739,8 +739,8 @@
   }
 
   // Adresse courante → { id, params }. Anciennes ancres Discord : #n-<id> (publication), #e-<id> (enchère).
-  function lireAdresse(){
-    const h = location.hash.slice(1);
+  function lireAdresse(hash = location.hash){
+    const h = hash.slice(1);
     if(!h) return null;
     let m;
     if((m = /^n-([A-Za-z0-9_-]+)$/.exec(h))) return { id: 'journal', params: new URLSearchParams({ n: m[1] }) };
@@ -753,20 +753,77 @@
 
   // Ouvre une section (ajoute une page à l'historique). src : élément d'où la feuille s'envole.
   function ouvrir(id, params, src){
-    source = src || null;
-    if(!ouvert) retour = document.activeElement;
-    const url = lien(id, params);
-    if(location.pathname + location.search + location.hash !== url) history.pushState({ bb: profondeur() + 1 }, '', url);
+    const url = lien(id, params), etat = { bb: profondeur() + 1 };
+    if(id === 'match') etat.fond = cleAffichee;   // la page qui reste derrière la fenêtre
+    else{ source = src || null; if(!ouvert) retour = document.activeElement; }
+    if(location.pathname + location.search + location.hash !== url) history.pushState(etat, '', url);
     route();
   }
+
+  /* ---------- Feuille de match : fenêtre posée par-dessus la page ouverte (calendrier, résultats, babillard…) ----------
+     La page derrière n'est pas reconstruite : en fermant, on la retrouve au même endroit. */
+  const fen = el('dialog', 'bb-fenetre'); fen.id = 'fenMatch'; fen.tabIndex = -1; fen.setAttribute('autofocus', '');
+  const fenBarre = el('div', 'bb-fenetre-barre'), fenFermer = el('button', 'bb-fenetre-fermer', '✕ Fermer'), fenCorps = el('div', 'bb-zoom bb-fenetre-corps');
+  fenFermer.type = 'button';
+  fenBarre.append(fenFermer); fen.append(fenBarre, fenCorps); document.body.append(fen);
+  let fenCle = '', fenJeton = 0, titreAvant = '', demarre = false, fenRecule = false;
+  async function ouvrirFenetre(params){
+    // Page derrière : celle d'où l'on vient ; lien direct vers un match : le calendrier.
+    const etat = history.state || {};
+    const fond = etat.fond != null ? etat.fond : demarre ? cleAffichee : '#calendrier';
+    if(etat.fond == null) history.replaceState(Object.assign({}, etat, { fond }), '', location.href);
+    if(fond !== cleAffichee){
+      const f = lireAdresse(fond);
+      if(f){ cleAffichee = fond; afficher(f.id, f.params); } else cacher();
+    }
+    if(fen.open && fenCle === location.hash) return;
+    fenCle = location.hash; fenRecule = false;
+    const moi = ++fenJeton, def = SECTIONS.get('match');
+    if(!fen.open) titreAvant = document.title;
+    const titre = def ? (typeof def.titre === 'function' ? def.titre(params) : def.titre) : 'Match';
+    document.title = titre + (HOTE === 'bureau' ? ' — Bureau des DG' : ' — Babillard LNHQ');
+    fen.setAttribute('aria-label', titre);
+    fenCorps.replaceChildren(el('p', 'bb-attente', 'On sort la feuille de match…'));
+    document.body.classList.add('fenetre-ouverte');
+    if(!fen.open) fen.showModal();
+    fenCorps.scrollTop = 0;
+    let n;
+    try{ n = await def.construire(params); }
+    catch(e){ console.error(e); n = el('p', 'bb-attente', 'Impossible de lire les données pour le moment.'); }
+    if(moi !== fenJeton) return;
+    n.querySelectorAll('.bb-postits').forEach(p => p.remove());
+    fenCorps.replaceChildren(n);
+  }
+  function rangerFenetre(){
+    if(!fenCle) return;
+    fenCle = ''; fenJeton++; fenRecule = false;
+    document.title = titreAvant;
+    document.body.classList.remove('fenetre-ouverte');
+    if(fen.open) fen.close();
+    fenCorps.replaceChildren();
+  }
+  // Fermer = revenir en arrière (même effet que le bouton Précédent du téléphone).
+  function fermerFenetre(){
+    if(!fenCle) return;
+    if(profondeur() > 0){ if(!fenRecule){ fenRecule = true; history.back(); } return; }   // double clic : un seul retour
+    history.replaceState(null, '', ADRESSE + ((history.state || {}).fond || ''));
+    route();
+  }
+  fenFermer.addEventListener('click', fermerFenetre);
+  fen.addEventListener('cancel', e => { e.preventDefault(); fermerFenetre(); });
+  fen.addEventListener('close', fermerFenetre);
+  fen.addEventListener('click', e => { if([fen, fenBarre, fenCorps].includes(e.target)) fermerFenetre(); });
+
   // Met à jour les paramètres de la section affichée sans recharger (filtres, onglets…).
   function majParams(params){
-    if(!ouvert) return;
+    if(!ouvert || fenCle) return;
     history.replaceState(history.state, '', lien(ouvert, params));
     cleAffichee = location.hash;
   }
   function route(){
     const a = lireAdresse();
+    if(a && a.id === 'match'){ ouvrirFenetre(a.params); return; }
+    rangerFenetre();
     if(!a){ cacher(); return; }
     if(location.hash === cleAffichee && !$('zoom').hidden) return;
     cleAffichee = location.hash;
@@ -949,6 +1006,7 @@
       // Écrans du bureau : sans section demandée, on ouvre la Gazette.
       if(HOTE === 'bureau' && !location.hash) history.replaceState(null, '', lien('journal'));
       route();
+      demarre = true;
     },
   };
 
