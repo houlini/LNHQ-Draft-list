@@ -41,6 +41,7 @@
 <link rel="stylesheet" href="maquettes/ecran-ligue.css?v=2" media="(max-width:899px)">
 <link rel="stylesheet" href="maquettes/app-ecran.css?v=34" media="(max-width:899px)">
 <link rel="stylesheet" href="maquettes/babillard-mobile.css?v=1" media="(max-width:899px)">
+<link rel="stylesheet" href="maquettes/babillard-vie.css?v=1">
 </head>
 <body>
 <script>
@@ -116,15 +117,16 @@
     var h = location.hash.slice(1), n = /^n-/.test(h) ? h.slice(2) : '';
     history.replaceState(null, '', '/' + (f === 'annonces' ? '#annonces' + (n ? '?n=' + n : '') : '#journal?fil=' + f + (n ? '&n=' + n : '')));
   })();
-</script><script src="maquettes/babillard.js?v=42"></script>
+</script><script src="maquettes/babillard.js?v=43"></script>
 <script src="maquettes/babillard-nouvelles.js?v=6"></script>
 <script src="maquettes/babillard-saison.js?v=7"></script>
 <script src="maquettes/babillard-stats.js?v=2"></script>
 <script src="maquettes/babillard-equipe.js?v=2"></script>
 <script src="maquettes/babillard-marche.js?v=3"></script>
 <script src="maquettes/babillard-ligue.js?v=3"></script>
-<script src="maquettes/babillard-mobile.js?v=1"></script>
+<script src="maquettes/babillard-mobile.js?v=2"></script>
 <script src="maquettes/decouverte.js?v=2"></script>
 <script>BB.demarrer(); LNHQ_decouverte('babillard', '.bb-zone[data-zone], .bb-objet[data-objet]', e => e.dataset.zone || e.dataset.objet);</script>
+<script src="maquettes/babillard-vie.js?v=1"></script>
 </body>
 </html>

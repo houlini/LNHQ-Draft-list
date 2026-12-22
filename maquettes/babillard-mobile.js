@@ -137,7 +137,8 @@
       hero.href = estAnn ? lien('annonces', { n: une.id || null }) : lien('journal', { fil: 'nouvelles', n: une.id || null });
       if(une.photos && une.photos.length){
         hero.classList.add('a-photo');
-        hero.style.backgroundImage = `url("${photoUrl(une.photos[0], 900)}")`;
+        const eq = [...EQUIPES.values()].find(t => t.name === une.equipe || t.code === une.equipe);
+        hero.style.backgroundImage = `url("${photoUrl(une.photos[0], 640)}"), url("${eq ? 'Logos/' + eq.code + '.png' : 'logo-lnhq.png'}")`;
       }
       const bdg = el('span', 'bm-badge' + (estAnn ? ' is-annonce' : ''), estAnn ? 'Annonce' : (une.type && une.type !== 'Général' ? une.type : 'Nouvelle'));
       const meta = [une.equipe && une.equipe !== 'Ligue' ? une.equipe : '', une.date ? fCourt.format(une.date) : ''].filter(Boolean).join(' · ');

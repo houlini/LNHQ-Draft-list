@@ -1,0 +1,105 @@
+/* =========================================================================
+   LNHQ — Le babillard prend vie (lnhq.ca seulement, pas les écrans du bureau).
+   Lumière des lampes, poussière dorée, feuilles qui s'épinglent à l'arrivée,
+   encre qui se trace, reflets de laiton ; téléphone : sections qui montent au défilement.
+   Tout le mouvement est posé par babillard-vie.js (classes .anime, .premiere, .bm-attend) : si le script
+   ne tourne pas ou si le visiteur préfère moins d'animations, le babillard s'affiche complet et immobile.
+   ========================================================================= */
+
+/* ---------- 1. Retouches fixes ---------- */
+/* Punaises et signet : ils ne couvrent plus le texte. */
+.bb-scene .ca-tete{ padding:0 5cqi; }
+.bb-scene .bb-signet{ right:4%; width:8%; height:15%; }
+.bb-scene .mo-entete{ font-size:6.8cqi; letter-spacing:.05em; padding-right:9cqi; white-space:nowrap; }
+/* Fiches du marché : « Le marché » se place entre la ligne rouge et la première ligne bleue, plus dessus. */
+.bb-scene .mc-surtitre{ position:absolute; left:0; right:0; top:33cqi; line-height:1; }
+.bb-scene .mc{ padding-top:42cqi; }
+/* La une sans photo : le logo de l'équipe, imprimé dans le papier. */
+.bb-scene .jr-photo.sans{ background-size:auto 78%; filter:sepia(.25) contrast(.95); opacity:.9; mix-blend-mode:multiply; }
+
+/* Lumière des trois lampes : une nappe chaude posée sur le liège ET les feuilles, qui les réunit. */
+/* Le mélange est sur le groupe : posé sur chaque lampe, il resterait enfermé dans le groupe et délaverait l'encre. */
+.bb-vie, .bb-air{ position:absolute; inset:0; z-index:4; pointer-events:none; overflow:hidden; }
+.bb-vie{ mix-blend-mode:soft-light; }
+.bb-lampe{
+  position:absolute; top:25.4%; left:var(--lx); width:27%; height:50%; translate:-50% 0;
+  background:radial-gradient(ellipse 50% 88% at 50% 0, rgba(255,222,150,.95), rgba(255,196,105,.5) 38%, rgba(255,180,90,.14) 66%, transparent 80%);
+}
+.bb-nuit{ position:absolute; inset:0; z-index:19; pointer-events:none; opacity:0; background:#0d0502; }
+
+/* ---------- 2. Survol : la feuille se soulève, une fiche tenue par une seule punaise se balance ---------- */
+.bb-scene .bb-feuille{ transition:filter .25s, box-shadow .3s, scale .35s cubic-bezier(.2,.9,.25,1), translate .35s cubic-bezier(.2,.9,.25,1); }
+.bb-scene .bb-zone:hover .bb-feuille, .bb-scene .bb-zone:focus-visible .bb-feuille{ scale:1.035; translate:0 -.18cqw; }
+.bb-scene .bb-zone:active .bb-feuille{ scale:1.01; translate:0 0; }
+/* Reflet qui glisse sur le laiton (médaillons, plaque du bureau). */
+.bb-scene .bb-medaille::before, .bb-scene .bb-plaque::after{
+  content:''; position:absolute; inset:0; z-index:2; border-radius:inherit; pointer-events:none;
+  background:linear-gradient(115deg, transparent 42%, rgba(255,250,225,.85) 50%, transparent 58%) 130% 0 / 300% 100% no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference){
+  .bb-scene .bb-zone:hover .bb-feuille.is-fiche:not(.is-a-decouvrir *){ transform-origin:50% 5%; animation:bv-balance 1.1s ease-out; }
+  .bb-scene .bb-medaille:hover::before, .bb-scene .bb-plaque:hover::after{ animation:bv-reflet .7s ease-out; }
+
+  /* ---------- 3. Arrivée ---------- */
+  .bb-scene.anime .bb-zone{ animation:bv-epingle .5s cubic-bezier(.2,.9,.25,1.15) calc(var(--base, 0s) + var(--i, 0) * 55ms) backwards; }
+  .bb-scene.anime .bb-medaille::before{ animation:bv-reflet .8s ease-out calc(var(--base, 0s) + .35s + var(--i, 0) * 28ms) backwards; }
+  /* L'encre se pose après les feuilles : surligneur, cercle rouge du jour, tampon. */
+  .bb-scene.anime :is(.cl-table tr.tete td, .me-liste li:first-child .nm){ animation:bv-surligne .55s ease-out calc(var(--base, 0s) + .7s) backwards; background-repeat:no-repeat; }
+  .bb-scene.anime .ca-case.auj::after{
+    -webkit-mask:conic-gradient(from -40deg, #000 var(--trait), transparent 0); mask:conic-gradient(from -40deg, #000 var(--trait), transparent 0);
+    animation:bv-trait .7s ease-in-out calc(var(--base, 0s) + .8s) backwards;
+  }
+  .bb-scene.anime .mo-tampon{ animation:bv-tampon .32s cubic-bezier(.3,0,.4,1) calc(var(--base, 0s) + 1.05s) backwards; }
+
+  /* Première visite de la session : la pièce est sombre, les lampes s'allument une à une, puis le panneau DEL. */
+  .bb-scene.premiere{ --base:.75s; }
+  .bb-scene.premiere .bb-nuit{ animation:bv-nuit 1.5s ease-out backwards; }
+  .bb-scene.premiere .bb-lampe{ animation:bv-allume .55s linear calc(.15s + var(--i) * .2s) backwards; }
+  .bb-scene.premiere .bb-ruban-ecran{ animation:bv-allume .5s linear 1s backwards; }
+
+  /* Poussière dorée dans la lumière des lampes. */
+  .bb-poussiere{
+    position:absolute; left:var(--px); top:var(--py); width:var(--pt); height:var(--pt); border-radius:50%; opacity:0;
+    background:radial-gradient(circle, rgba(255,236,190,.95), rgba(255,214,140,.35) 55%, transparent 72%);
+    animation:bv-poussiere var(--pd) linear var(--pr) infinite;
+  }
+  body.zoom-ouvert .bb-poussiere{ animation-play-state:paused; }
+}
+@property --trait{ syntax:'<angle>'; inherits:false; initial-value:360deg; }
+@keyframes bv-epingle{ from{ opacity:0; translate:0 -1cqw; scale:1.07; } 60%{ opacity:1; } }
+@keyframes bv-reflet{ from{ background-position:130% 0; } to{ background-position:-30% 0; } }
+@keyframes bv-surligne{ from{ background-size:0 100%; } to{ background-size:100% 100%; } }
+@keyframes bv-trait{ from{ --trait:0deg; } to{ --trait:360deg; } }
+@keyframes bv-tampon{ from{ opacity:0; scale:2.1; } 70%{ opacity:1; scale:.94; } }
+@keyframes bv-nuit{ from{ opacity:.74; } 25%{ opacity:.6; } 50%{ opacity:.34; } to{ opacity:0; } }
+@keyframes bv-allume{ 0%{ opacity:0; } 18%{ opacity:.8; } 28%{ opacity:.15; } 46%{ opacity:.9; } 56%{ opacity:.5; } 100%{ opacity:1; } }
+@keyframes bv-balance{ 0%{ rotate:0deg; } 18%{ rotate:-2.4deg; } 42%{ rotate:1.6deg; } 64%{ rotate:-.8deg; } 84%{ rotate:.3deg; } 100%{ rotate:0deg; } }
+@keyframes bv-poussiere{
+  0%{ opacity:0; transform:translate(0, 0); } 18%{ opacity:var(--po); } 50%{ transform:translate(calc(var(--dx) * -.6), 2.4cqw); }
+  82%{ opacity:var(--po); } 100%{ opacity:0; transform:translate(var(--dx), 5cqw); }
+}
+
+/* ---------- 4. Téléphone ---------- */
+@media (max-width:899px){
+  /* La une : plus haute, titre plus lisible sur la photo ; le logo de l'équipe en filigrane tant que la photo n'est pas là. */
+  .bm-une.a-photo{ min-height:200px; background-clip:padding-box; background-repeat:no-repeat; background-size:cover, auto 46%; background-position:center 25%, right 18px top 16px; }
+  .bm-une.a-photo::before{ background:linear-gradient(180deg, rgba(6,10,16,.05), rgba(6,10,16,.6) 52%, rgba(6,10,16,.95)); }
+  .bm-une b{ font-size:20px; text-wrap:balance; text-shadow:0 1px 8px rgba(0,0,0,.55); }
+  /* Le premier du classement et des meneurs ressort. */
+  .bm-tab tbody tr.is-top td{ background:linear-gradient(rgba(248,80,0,.1), rgba(248,80,0,.1)) !important; }
+  .bm-tab tbody tr:active td{ background:rgba(255,255,255,.05) !important; }
+}
+@media (max-width:899px) and (prefers-reduced-motion: no-preference){
+  .bm-sec{ transition:opacity .45s ease-out, translate .5s cubic-bezier(.2,.8,.2,1); }
+  .bm-sec.bm-attend{ opacity:0; translate:0 22px; }
+  .bm-sc{ transition:transform .15s, border-color .15s; }
+  .bm-app.anime .bm-sc{ animation:bv-carte .45s cubic-bezier(.2,.8,.2,1) calc(min(var(--i, 0), 4) * 60ms) backwards; }
+  /* Est/Ouest, ATT/DÉF/GAR : les rangées arrivent l'une après l'autre. */
+  .bm-tab tbody tr{ animation:bv-rangee .3s ease-out backwards; }
+  .bm-tab tbody tr:nth-child(2){ animation-delay:35ms; } .bm-tab tbody tr:nth-child(3){ animation-delay:70ms; }
+  .bm-tab tbody tr:nth-child(4){ animation-delay:105ms; } .bm-tab tbody tr:nth-child(5){ animation-delay:140ms; }
+  .bm-dock-ico, .bm-dock-cal, .bm-outil img{ transition:transform .15s; }
+}
+@keyframes bv-carte{ from{ opacity:0; transform:translateX(26px); } }
+@keyframes bv-rangee{ from{ opacity:0; } }

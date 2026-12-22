@@ -41,11 +41,14 @@
   const photoUrl = (id, w) => `https://lh3.googleusercontent.com/d/${id}=w${w}`;
   function photo(a, w, cls){
     const box = el('span', cls);
+    // Sans photo (ou photo qui ne se charge pas) : le logo de l'équipe qui publie, sinon celui de la ligue.
+    const eq = a && (window.LNHQ_TEAMS || []).find(t => t.name === a.equipe || t.code === a.equipe);
+    const sans = () => { box.classList.add('sans'); if(eq) box.style.backgroundImage = `url("Logos/${eq.code}.png")`; };
     if(a && a.photos.length){
       const i = el('img'); i.src = photoUrl(a.photos[0], w); i.alt = ''; i.loading = 'lazy';
-      i.onerror = () => { i.remove(); box.classList.add('sans'); };
+      i.onerror = () => { i.remove(); sans(); };
       box.append(i);
-    }else box.classList.add('sans');
+    }else sans();
     return box;
   }
 
