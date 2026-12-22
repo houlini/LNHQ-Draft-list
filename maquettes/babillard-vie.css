@@ -103,3 +103,156 @@
 }
 @keyframes bv-carte{ from{ opacity:0; transform:translateX(26px); } }
 @keyframes bv-rangee{ from{ opacity:0; } }
+
+/* =========================================================================
+   5. Réalisme (ordinateur) : chaque objet ajouté prend la matière et la lumière de la photo.
+   Le bois, le laiton, le trombone et le signet sont des morceaux de la photo elle-même (babillard-fond.webp).
+   :where(.bb-scene) garde la priorité aux effets de survol.
+   ========================================================================= */
+.bb-scene{ --photo:url("babillard-fond.webp?v=1"); }
+
+/* Mur du haut : le lambris de la photo, en deux morceaux raccordés sur un montant. */
+.bb-mur-haut{ z-index:1; overflow:hidden; pointer-events:none; }
+.bb-mur-haut i{ position:absolute; top:0; bottom:0; left:0; width:67.25%; background:var(--photo) 0 -45.15cqw / 100cqw 56.25cqw no-repeat; }
+.bb-mur-haut i + i{ left:67.18%; width:32.82%; background-position-x:-25.3cqw; }
+.bb-mur-haut::after{ content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(8,3,0,.72), rgba(8,3,0,.3) 45%, rgba(8,3,0,.12) 80%, rgba(8,3,0,.6)); }
+
+/* Panneau DEL : un seul boîtier de métal vissé au mur, deux écrans derrière une vitre, du vrai grain de DEL. */
+.bb-scene .bb-ruban-del.is-mur{
+  --ht:max(3.2cqw, calc(var(--rogne) + clamp(.55cqw, 3.2cqw - var(--rogne) * .5, 1.1cqw)));
+  --hb:clamp(.8cqw, calc(2.6cqw - max(0px, var(--rogne) - 2cqw) * .6), 2.6cqw);
+  --hg:max(2.6cqw, calc((100cqw - 100vw) / 2 + 1.8cqw)); --hd:max(2.6cqw, calc((100cqw - 100vw) / 2 + 80px));
+  padding:var(--ht) var(--hd) var(--hb) var(--hg); gap:.34cqw; background:none; box-shadow:none;
+}
+.bb-scene .bb-ruban-del.is-mur:hover{ filter:none; }
+.bb-scene .bb-ruban-del.is-mur::before{
+  content:''; position:absolute; inset:calc(var(--ht) - .5cqw) calc(var(--hd) - .62cqw) calc(var(--hb) - .5cqw) calc(var(--hg) - .62cqw); border-radius:.22cqw;
+  background:
+    radial-gradient(circle, #b9a071 0 .07cqw, #4b3c23 .1cqw .13cqw, transparent .15cqw) .06cqw .02cqw / .5cqw .5cqw no-repeat,
+    radial-gradient(circle, #b9a071 0 .07cqw, #4b3c23 .1cqw .13cqw, transparent .15cqw) calc(100% - .06cqw) .02cqw / .5cqw .5cqw no-repeat,
+    radial-gradient(circle, #8d7850 0 .07cqw, #33291a .1cqw .13cqw, transparent .15cqw) .06cqw calc(100% - .02cqw) / .5cqw .5cqw no-repeat,
+    radial-gradient(circle, #8d7850 0 .07cqw, #33291a .1cqw .13cqw, transparent .15cqw) calc(100% - .06cqw) calc(100% - .02cqw) / .5cqw .5cqw no-repeat,
+    var(--grain), linear-gradient(180deg, #4d4030, #2c241a 14%, #1e1812 82%, #110d09);
+  box-shadow:inset 0 .06cqw 0 rgba(255,226,170,.28), inset 0 -.08cqw .1cqw rgba(0,0,0,.8), 0 .12cqw .2cqw rgba(0,0,0,.7), 0 .65cqw 1.1cqw rgba(0,0,0,.72);
+}
+.bb-scene .is-mur > :is(.bb-ruban-tous, .bb-ruban-ecran){
+  position:relative; border-radius:.08cqw; background:linear-gradient(#0d0906, #080503);
+  box-shadow:inset 0 .16cqw .4cqw #000, inset 0 0 .1cqw #000, 0 .05cqw 0 rgba(255,220,165,.16);
+}
+.bb-scene .is-mur > .bb-ruban-tous:is(:hover, :focus-visible){ box-shadow:inset 0 .16cqw .4cqw #000, inset 0 0 1.4cqw rgba(255,120,30,.3); }
+.bb-scene .is-mur > .bb-ruban-tous::before, .bb-scene .is-mur > .bb-ruban-ecran::after{
+  content:''; position:absolute; inset:0; z-index:2; pointer-events:none; border-radius:inherit;
+  background:linear-gradient(176deg, rgba(255,240,215,.1), rgba(255,240,215,.025) 38%, transparent 39%), radial-gradient(circle, transparent 36%, rgba(6,3,1,.46) 76%) 0 0 / 3px 3px;
+}
+
+/* Laiton des plaques : le métal brossé de la plaque du bureau, étiré à leur taille. */
+:where(.bb-scene) .bb-plaque-equipes{
+  color:#241503; filter:brightness(.8) saturate(.9);
+  background:
+    radial-gradient(circle at 45% 38%, #fbe6a4 0 .06cqw, #a77c2c .12cqw, #4a300c .19cqw, transparent .23cqw) .2cqw 50% / .7cqw .7cqw no-repeat,
+    radial-gradient(circle at 45% 38%, #fbe6a4 0 .06cqw, #a77c2c .12cqw, #4a300c .19cqw, transparent .23cqw) calc(100% - .2cqw) 50% / .7cqw .7cqw no-repeat,
+    linear-gradient(180deg, rgba(255,240,190,.16), transparent 30%, rgba(40,20,0,.3)),
+    var(--photo) -151.5cqw -13.6cqw / 220cqw 31.5cqw no-repeat, #a9802f;
+  box-shadow:0 .1cqw .14cqw rgba(0,0,0,.75), 0 .3cqw .5cqw rgba(0,0,0,.5), inset 0 .05cqw 0 rgba(255,240,190,.55), inset 0 -.05cqw 0 rgba(50,28,4,.7);
+  text-shadow:0 .05cqw 0 rgba(255,232,165,.5), 0 -.03cqw .03cqw rgba(0,0,0,.55);
+}
+:where(.bb-scene) .bb-o-fente{
+  filter:brightness(.74) saturate(.85);
+  background:linear-gradient(180deg, rgba(255,240,190,.2), transparent 35%, rgba(40,20,0,.35)), var(--photo) -82.4cqw -13.6cqw / 120cqw 31.5cqw no-repeat, #a9802f;
+}
+:where(.bb-scene) .bb-o-fente small{ margin-top:.14cqw; font-size:.47cqw; letter-spacing:.05em; color:#1c0f02; text-shadow:0 .03cqw 0 rgba(255,232,165,.4); }
+
+/* Médailles des équipes : ivoire vieilli serti dans le laiton, dans la pénombre du lambris. */
+:where(.bb-scene) .bb-medaille{
+  filter:brightness(.8) saturate(.86) sepia(.1);
+  background:
+    radial-gradient(circle at 42% 30%, rgba(255,250,230,.5), transparent 46%),
+    radial-gradient(circle, #e3d6ba 0 44%, #cdbb97 54%, #8f7a52 59%, #3d2708 60.5%, transparent 62%),
+    conic-gradient(from 215deg, #6d4a14, #c89b41 12%, #f6df9a 24%, #b98b34 36%, #7a551a 50%, #4c310b 64%, #8e6825 78%, #5b3d10 90%, #6d4a14);
+  box-shadow:inset 0 0 .06cqw .02cqw rgba(45,26,4,.85), 0 .05cqw .08cqw rgba(8,3,0,.85), .05cqw .26cqw .36cqw rgba(6,2,0,.75);
+}
+body:not(.theme-ecran) .bb-scene .bb-medaille::after{ content:none; }
+:where(.bb-scene) .bb-medaille img{ width:56%; height:56%; mix-blend-mode:multiply; filter:contrast(.96); }
+
+/* Punaises : la taille et le laiton de celles de la photo. */
+.bb-scene .bb-zone{ --pin:.6cqw; }
+.bb-scene .bb-punaise{
+  background:radial-gradient(circle at 38% 28%, #fff3cf 0 7%, #d9ab52 22%, #a87728 52%, #5d3e10 82%, #35210a 100%);
+  box-shadow:0 .04cqw .05cqw rgba(15,6,0,.7), .05cqw .17cqw .16cqw rgba(18,7,0,.6);
+}
+
+/* Papier : légères ondulations, bords moins nets. */
+.bb-scene .bb-feuille::after{
+  content:''; position:absolute; inset:0; z-index:3; pointer-events:none;
+  background:
+    linear-gradient(101deg, rgba(88,56,22,.1), transparent 15%, rgba(255,250,232,.13) 31%, transparent 47%, rgba(88,56,22,.075) 69%, rgba(255,250,232,.08) 84%, rgba(88,56,22,.09)),
+    linear-gradient(180deg, transparent 88%, rgba(70,42,14,.13));
+}
+.bb-scene .bb-zone:nth-of-type(even) .bb-feuille::after{ transform:scaleX(-1); }
+/* Encre : les logos sont imprimés dans le papier, les traits de feutre et les tampons ont un bord irrégulier. */
+.bb-scene .bb-feuille :is(.cl-table, .me-liste, .mo-equipes) img{ mix-blend-mode:multiply; filter:saturate(.72) contrast(.92) sepia(.12); }
+.bb-scene :is(.mc-ico, .mo-tampon, .ca-mois, .me-titre, .mc-titre){ filter:url(#encre); }
+.bb-scene .ca-case.auj::after{ border-width:.8cqi .65cqi .7cqi .9cqi; box-shadow:none; }
+.bb-scene .mc-ico{ width:20cqi; height:20cqi; color:#2b3a55; opacity:.78; }
+
+/* Trombone et signet : ceux de la photo, repris exactement à leur place (il y en avait deux de chaque). */
+.bb-scene .bb-trombone{
+  left:21%; top:-7.1%; width:12.9%; height:25.1%; background:var(--photo) 55.39% 55.55% / 10240% 2360.7% no-repeat;
+  --m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12.5 30.5' preserveAspectRatio='none'%3E%3Crect x='1.95' y='1.45' width='8.7' height='27.3' rx='4.35' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E");
+  -webkit-mask:var(--m) 0 0 / 100% 100%; mask:var(--m) 0 0 / 100% 100%; filter:none;
+}
+.bb-scene .bb-trombone > *{ display:none; }
+.bb-scene .bb-signet{
+  left:71.1%; right:auto; top:-.6%; width:13.75%; height:23.3%; background:var(--photo) 59.25% 56.53% / 9624% 2544% no-repeat;
+  clip-path:polygon(4% 0, 97% 0, 97% 96%, 50% 77%, 4% 96%);
+}
+.bb-scene .mo{ padding-top:23cqi; }
+.bb-scene .mo-entete{ padding-right:0; }
+.bb-scene .mo-date{ margin-top:1.2cqi; font-size:6.4cqi; }
+.bb-scene .mo-equipes{ margin:2.5cqi 0 2cqi; } .bb-scene .mo-equipes img{ width:21cqi; height:21cqi; }
+.bb-scene .mo-items{ font-size:7.6cqi; line-height:1.24; }
+
+/* Enseigne « En direct » éteinte : acrylique fumé opaque, lettres dépolies sans lumière. */
+:where(.bb-scene) .bb-o-enseigne:not(.is-allume){
+  border:.2cqw solid; border-color:#6a5230 #3f2f19 #2b1f10 #4d3b21; border-radius:.14cqw;
+  background:linear-gradient(180deg, rgba(255,235,210,.09), transparent 45%), var(--grain), linear-gradient(#2a1110, #190908);
+  box-shadow:inset 0 .1cqw .3cqw rgba(0,0,0,.9), 0 .1cqw .14cqw rgba(0,0,0,.8), .06cqw .36cqw .55cqw rgba(0,0,0,.65);
+}
+:where(.bb-scene) .bb-enseigne-texte{ font-size:.68cqw; }
+.bb-o-enseigne:not(.is-allume) .bb-enseigne-texte{ color:#8d5a50; text-shadow:0 -.04cqw .03cqw #000; }
+.bb-o-enseigne:not(.is-allume) .bb-enseigne-qui{ font-size:.46cqw; letter-spacing:.08em; color:#80655a; }
+
+/* Avis et note : papier dans l'ombre du mur, ruban plus transparent, texte qui respire. */
+:where(.bb-scene) .bb-o-avis{
+  border-top:0; padding:.75cqw .5cqw .45cqw; filter:brightness(.88) sepia(.1);
+  background:
+    linear-gradient(180deg, rgba(255,214,140,.32), transparent 34%, rgba(50,28,10,.2)),
+    linear-gradient(98deg, rgba(88,56,22,.12), transparent 22%, rgba(255,250,232,.16) 40%, transparent 62%, rgba(88,56,22,.12)),
+    var(--fibre), var(--grain), linear-gradient(172deg, #efe5ce, #dac8a6);
+  box-shadow:0 .06cqw .1cqw rgba(0,0,0,.6), .1cqw .3cqw .5cqw rgba(0,0,0,.6), -.2cqw .62cqw .6cqw -.36cqw rgba(0,0,0,.7), .2cqw .62cqw .6cqw -.36cqw rgba(0,0,0,.7);
+}
+:where(.bb-scene) .bb-o-avis .bb-avis-titre{ flex:none; margin:auto 0; font-size:.7cqw; -webkit-line-clamp:4; max-height:calc(.22cqw + 4.74em); }
+.bb-scene .bb-o-avis .bb-avis-ruban{ top:-.36cqw; width:1.75cqw; height:.62cqw; background:linear-gradient(90deg, rgba(222,206,164,.42), rgba(236,224,188,.62) 50%, rgba(214,196,152,.42)); }
+:where(.bb-scene) .bb-o-note{
+  padding:.5cqw .3cqw .3cqw; gap:.18cqw; transform:perspective(62cqw) rotateY(-21deg) rotateZ(-.8deg); filter:brightness(.86) sepia(.14);
+  box-shadow:0 .05cqw .08cqw rgba(15,6,0,.45), -.1cqw .22cqw .34cqw rgba(15,6,0,.4);
+}
+.bb-scene .bb-o-note::before, .bb-scene .bb-o-note::after{ top:-.28cqw; width:1.3cqw; height:.5cqw; background:linear-gradient(90deg, rgba(222,206,164,.42), rgba(236,224,188,.64) 50%, rgba(214,196,152,.42)); }
+.bb-scene .bb-o-note b{ font-size:.78cqw; } .bb-scene .bb-o-note span:not(.bb-etiquette){ font-size:.54cqw; white-space:nowrap; }
+
+/* DEL allumées : un peu plus vives, puisque la grille en cache une partie. */
+.bb-scene .is-mur .bb-ruban-tous{ color:#ff9a3d; }
+.bb-scene .is-mur .bb-ruban-cote{ color:#a08458; } .bb-scene .is-mur .bb-ruban-cote.is-gagnant{ color:#ffd58a; }
+.bb-scene .is-mur .bb-ruban-item.is-dispo{ color:#b5eab0; }
+
+/* Livre des règlements : cuir plus sombre, dorure usée ; tablette du même bois que le mur. */
+:where(.bb-scene) .bb-o-livret{ filter:brightness(.78) saturate(.88); }
+.bb-scene .bb-o-livret :is(b, small, span:not(.bb-etiquette)){ color:#d3ac5b; text-shadow:0 .05cqw .05cqw rgba(30,4,2,.9); }
+.bb-scene .bb-o-livret b{ font-size:.47cqw; }
+.bb-scene .bb-o-livret::after{ background:linear-gradient(180deg, rgba(255,210,160,.16), transparent 30%, rgba(0,0,0,.4)), var(--photo) -8cqw -53.2cqw / 100cqw 56.25cqw; box-shadow:0 .3cqw .5cqw rgba(0,0,0,.75), inset 0 .05cqw 0 rgba(255,205,150,.3); }
+.bb-scene .bb-o-livret::before{
+  background:linear-gradient(to bottom left, #8a672a 0 45%, transparent 48%) left / .55cqw 100% no-repeat, linear-gradient(to bottom right, #6d4f1e 0 45%, transparent 48%) right / .55cqw 100% no-repeat;
+}
+
+/* Même grain et mêmes bords assombris sur toute la scène : objets et photo semblent pris par le même appareil. */
+.bb-air{ background:var(--grain), radial-gradient(ellipse 78% 80% at 46% 44%, transparent 58%, rgba(10,4,0,.34)); }

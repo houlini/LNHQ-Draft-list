@@ -41,7 +41,7 @@
 <link rel="stylesheet" href="maquettes/ecran-ligue.css?v=2" media="(max-width:899px)">
 <link rel="stylesheet" href="maquettes/app-ecran.css?v=34" media="(max-width:899px)">
 <link rel="stylesheet" href="maquettes/babillard-mobile.css?v=1" media="(max-width:899px)">
-<link rel="stylesheet" href="maquettes/babillard-vie.css?v=1">
+<link rel="stylesheet" href="maquettes/babillard-vie.css?v=2">
 </head>
 <body>
 <script>
@@ -106,6 +106,7 @@
 </div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="encre" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="2" seed="4" result="b"/><feDisplacementMap in="SourceGraphic" in2="b" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter>
   <symbol id="trombone" viewBox="0 0 24 60"><path d="M8 22V9a4 4 0 0 1 8 0v37a6 6 0 0 1-12 0V15" fill="none" stroke="#c4cad2" stroke-width="2.6" stroke-linecap="round"/><path d="M8 22V9a4 4 0 0 1 8 0v37a6 6 0 0 1-12 0V15" fill="none" stroke="#7d848c" stroke-width=".8" stroke-linecap="round" transform="translate(.6 .6)"/></symbol>
 </svg>
 
@@ -117,7 +118,7 @@
     var h = location.hash.slice(1), n = /^n-/.test(h) ? h.slice(2) : '';
     history.replaceState(null, '', '/' + (f === 'annonces' ? '#annonces' + (n ? '?n=' + n : '') : '#journal?fil=' + f + (n ? '&n=' + n : '')));
   })();
-</script><script src="maquettes/babillard.js?v=44"></script>
+</script><script src="maquettes/babillard.js?v=45"></script>
 <script src="maquettes/babillard-nouvelles.js?v=6"></script>
 <script src="maquettes/babillard-saison.js?v=7"></script>
 <script src="maquettes/babillard-stats.js?v=2"></script>

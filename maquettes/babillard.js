@@ -1125,7 +1125,7 @@
     { id: 'annonces', type: 'avis', boite: [1052, 440, 96, 120], href: lien('annonces'), etiquette: 'Avis de la ligue · annonces officielles' },
     { id: 'reglements', type: 'livret', boite: [1063, 576, 76, 98], href: lien('reglements'), etiquette: 'Règlements de la ligue' },
     { id: 'inscription', type: 'note', boite: [1334, 286, 66, 78], href: lien('inscription'), etiquette: 'Inscription DG' },
-    { id: 'resultat', type: 'fente', boite: [1318, 571, 100, 17], href: URL_RESULTAT, etiquette: 'Soumettre un résultat (DG)' },
+    { id: 'resultat', type: 'fente', boite: [1314, 567, 108, 23], href: URL_RESULTAT, etiquette: 'Soumettre un résultat (DG)' },
   ];
   const slugEq = c => (EQUIPES.get(c) || {}).slug || '';
   const lienEquipe = c => lien('equipe', { team: slugEq(c) });
@@ -1279,7 +1279,10 @@
   (function(){
     const b = el('div', 'bb-ruban-del is-mur bb-pos'); b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Panneau : équipes disponibles et derniers résultats (chaque match ouvre sa fiche)');
     Object.entries(URL_FONDS).forEach(([k, v]) => b.style.setProperty('--' + k, v));
-    $('scene').append(b);
+    // Mur derrière le panneau : le lambris de la photo (voir babillard-vie.css).
+    const mur = el('div', 'bb-mur-haut bb-pos'); mur.append(el('i'), el('i')); mur.setAttribute('aria-hidden', 'true');
+    Object.entries(URL_FONDS).forEach(([k, v]) => mur.style.setProperty('--' + k, v));
+    $('scene').append(mur, b);
     const m = el('div', 'bb-ruban-del is-mobile'); m.setAttribute('role', 'region'); m.setAttribute('aria-label', b.getAttribute('aria-label'));
     $('colonne').prepend(m);
     remplirRuban().catch(() => {});
